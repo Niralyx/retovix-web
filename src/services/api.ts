@@ -11,11 +11,19 @@ export function unwrapData<T>(payload: T | { data: T }): T {
   return payload as T;
 }
 
+const mockFetchAdapter: typeof globalThis.fetch | undefined = env.mock
+  ? async (input, init) => {
+      const { mockFetch } = await import('@/mocks/mock-fetch');
+      return mockFetch(input, init);
+    }
+  : undefined;
+
 /** The client every feature service uses. */
 export const api = createApiClient({
   baseUrl: env.apiUrl,
   getToken: session.getToken,
   onSessionEnd: session.end,
+  fetch: mockFetchAdapter,
   refresh: async () => {
     try {
       const response = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(

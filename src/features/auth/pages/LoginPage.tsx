@@ -31,7 +31,7 @@ export function LoginPage() {
     <AuthPage
       title="Sign in"
       description={`to access ${appConfig.name} POS`}
-      footer={<>New here? <TextLink to={ROUTES.register}>Create an account</TextLink></>}
+      footer={<span className="text-xs text-muted">Need a {appConfig.name} POS workspace? Contact our team to get provisioned.</span>}
     >
       {state?.message && <Alert variant="success">{state.message}</Alert>}
       <Form form={form} onSubmit={submit} className="gap-3.5">

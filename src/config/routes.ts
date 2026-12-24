@@ -2,10 +2,11 @@
 export const ROUTES = {
   home: '/',
   login: '/login',
-  register: '/register',
-  verifyEmail: '/verify-email',
+  acceptInvite: '/invitations/accept',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  selectBusiness: '/select-business',
+  onboarding: '/onboarding',
   profile: '/profile',
   notifications: '/notifications',
   settings: '/settings',

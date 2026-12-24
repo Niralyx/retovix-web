@@ -4,4 +4,5 @@
 
 - [~] 1. Setup: config, theme and packages
 - [~] 2. Layout: sidebar, navbar and page frame
-- [~] 3. Part: auth-pages
+- [~] 3. Part: auth-pages (login, invite acceptance, forgot/reset password — admin-provisioned)
+- [~] 4. Feature: onboarding (select-business, 8-step shop setup wizard)

@@ -5,8 +5,10 @@ import { RouteErrorPage } from '@/app/pages/StatusPages';
 import { PageLoader } from '@/components/ui/loader';
 import { ROUTES } from '@/config/routes';
 import { GuestRoute, ProtectedRoute } from '@/features/auth';
+import { OnboardingShell } from '@/features/onboarding';
 import { appRoutes } from './app.routes';
 import { authRoutes } from './auth.routes';
+import { onboardingRoutes } from './onboarding.routes';
 
 /** The whole tree: who may open what, and which frame is around it. */
 export const routes: RouteObject[] = [
@@ -21,6 +23,10 @@ export const routes: RouteObject[] = [
       {
         element: <ProtectedRoute loader={<PageLoader />} loginPath={ROUTES.login} />,
         children: [
+          {
+            element: <OnboardingShell />,
+            children: onboardingRoutes,
+          },
           {
             element: <AppShell />,
             children: appRoutes,

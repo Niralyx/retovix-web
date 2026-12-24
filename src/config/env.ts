@@ -1,9 +1,13 @@
-/** Checked at startup, so a missing value fails early with a clear message. */
-function required(name: string, value: unknown): string {
-  if (typeof value !== 'string' || !value) throw new Error(`Missing environment variable ${name}`);
-  return value;
+const apiUrl = typeof import.meta.env.VITE_API_URL === 'string'
+  ? import.meta.env.VITE_API_URL.replace(/\/+$/, '')
+  : '';
+const mock = !apiUrl || import.meta.env.VITE_API_MOCK === 'true';
+
+if (!apiUrl && !mock) {
+  throw new Error('Missing environment variable VITE_API_URL');
 }
 
 export const env = {
-  apiUrl: required('VITE_API_URL', import.meta.env.VITE_API_URL).replace(/\/+$/, ''),
+  apiUrl: apiUrl || 'http://localhost:3000/v1',
+  mock,
 };

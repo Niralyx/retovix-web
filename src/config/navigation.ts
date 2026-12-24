@@ -1,4 +1,4 @@
-import { SquaresFourIcon } from '@phosphor-icons/react';
+import { BuildingsIcon, ListChecksIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import type { NavGroup } from '@/components/layout/navigation';
 import { ROUTES } from './routes';
 
@@ -8,7 +8,14 @@ export const APP_NAV: NavGroup[] = [
     id: 'main',
     items: [
       { id: 'home', label: 'Dashboard', to: ROUTES.home, icon: SquaresFourIcon, exact: true },
-      // features
+    ],
+  },
+  {
+    id: 'workspace',
+    label: 'Workspace',
+    items: [
+      { id: 'select-business', label: 'Businesses', to: ROUTES.selectBusiness, icon: BuildingsIcon },
+      { id: 'onboarding', label: 'Shop setup', to: ROUTES.onboarding, icon: ListChecksIcon },
     ],
   },
 ];
