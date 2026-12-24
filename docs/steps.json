@@ -1,0 +1,41 @@
+{
+  "options": {
+    "name": "web",
+    "title": "Retovix",
+    "color": "#dc2626",
+    "layout": "sidebar",
+    "locale": "en-IN",
+    "currency": "INR",
+    "country": "IN",
+    "dark": false,
+    "primary": "#dc2626"
+  },
+  "hashes": {
+    "index.html": "712763e43d7a",
+    "src/styles/index.css": "f3aa247e83b6",
+    "src/app/pages/HomePage.tsx": "b578823f988f",
+    "src/app/router/app.routes.tsx": "bfaf52d82b75",
+    "src/app/router/routes.tsx": "7fa68be35906",
+    "src/app/router/router.tsx": "2fc6d2890716",
+    "src/app/App.tsx": "eff79e863a18",
+    "src/app/App.test.tsx": "576cb36ee433",
+    "src/main.tsx": "3d66fecc25c2",
+    "src/config/navigation.ts": "816f48bcef80",
+    "src/app/layouts/AppShell.tsx": "4d0507e8508f",
+    "src/app/router/auth.routes.tsx": "fe0d2d7a88db"
+  },
+  "steps": [
+    {
+      "id": "setup",
+      "state": "built"
+    },
+    {
+      "id": "layout",
+      "state": "built"
+    },
+    {
+      "id": "block:auth-pages",
+      "state": "built"
+    }
+  ]
+}
