@@ -10,9 +10,9 @@
   --color-line: #e4e4e7;
   --color-control-line: #d4d4d8;
 
-  --color-primary: #dc2626;
-  --color-primary-hover: #b91c1c;
-  --color-primary-subtle: #fef2f2;
+  --color-primary: #0075ef;
+  --color-primary-hover: #005ec4;
+  --color-primary-subtle: #eff6ff;
   --color-on-primary: #ffffff;
   --color-secondary: #e4e4e7;
   --color-secondary-hover: #d4d4d8;
@@ -22,8 +22,8 @@
   --color-danger: #b91c1c;
   --color-danger-hover: #991b1b;
   --color-on-danger: #ffffff;
-  --color-info: #0369a1;
-  --color-focus: #dc2626;
+  --color-info: #0075ef;
+  --color-focus: #0075ef;
   --color-backdrop: rgb(9 9 11 / 0.6);
 
   --spacing-control-sm: 2rem;

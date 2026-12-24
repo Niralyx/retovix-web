@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 48" role="img" aria-label="Retovix POS">
   <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M 24 42 L 11 42 A 6 6 0 0 1 5 36 L 5 12 A 6 6 0 0 1 11 6 L 35 6 A 6 6 0 0 1 41 12 L 41 21" stroke="#09090B" />
-    <path d="M 17 34 L 17 16 A 2 2 0 0 1 19 14 L 27 14 A 5.5 5.5 0 0 1 32.5 19.5 L 32.5 20 A 5.5 5.5 0 0 1 27 25.5 L 17 25.5" stroke="#DC2626" />
-    <path d="M 26 25.5 L 41 42" stroke="#DC2626" />
+    <path d="M 17 34 L 17 16 A 2 2 0 0 1 19 14 L 27 14 A 5.5 5.5 0 0 1 32.5 19.5 L 32.5 20 A 5.5 5.5 0 0 1 27 25.5 L 17 25.5" stroke="#0075EF" />
+    <path d="M 26 25.5 L 41 42" stroke="#0075EF" />
   </g>
   <text x="54" y="19" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" fill="#27272A" letter-spacing="-0.1">Retovix</text>
   <text x="53" y="42" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="800" fill="#09090B" letter-spacing="-0.6">POS</text>

@@ -31,10 +31,10 @@
     <line x1="239" y1="185" x2="239" y2="229" />
     <!-- Striped Awning with subtle Retovix Red tint -->
     <path d="M76 246h213l12 32H64l12-32Z" fill="#FAFAFA" />
-    <path d="M98 246l-6 32h22l4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M142 246l-3 32h22l2-32h-21Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M185 246l1 32h22l-2-32h-21Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M229 246l3 32h22l-5-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M98 246l-6 32h22l4-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M142 246l-3 32h22l2-32h-21Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M185 246l1 32h22l-2-32h-21Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M229 246l3 32h22l-5-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
     <path d="M64 278a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0" fill="#FFFFFF" />
     <!-- Ground floor window & door -->
     <rect x="104" y="294" width="84" height="62" rx="2" fill="#FAFAFA" />
@@ -42,7 +42,7 @@
     <line x1="118" y1="322" x2="136" y2="340" stroke="#E4E4E7" />
     <rect x="206" y="294" width="52" height="84" rx="2" fill="#F4F4F5" />
     <rect x="215" y="304" width="34" height="38" fill="#FFFFFF" />
-    <circle cx="244" cy="348" r="2.5" fill="#DC2626" fill-opacity="0.35" stroke="none" />
+    <circle cx="244" cy="348" r="2.5" fill="#0075EF" fill-opacity="0.35" stroke="none" />
   </g>
 
   <!-- Street Lamp, Bench & Potted Plant -->
@@ -50,7 +50,7 @@
     <line x1="325" y1="226" x2="325" y2="378" />
     <rect x="319" y="352" width="12" height="26" fill="#F4F4F5" />
     <path d="M315 226h20l-4-16h-12l-4 16Z" fill="#FAFAFA" />
-    <circle cx="325" cy="206" r="3" fill="#DC2626" fill-opacity="0.2" />
+    <circle cx="325" cy="206" r="3" fill="#0075EF" fill-opacity="0.2" />
     <!-- Bench -->
     <rect x="358" y="330" width="86" height="8" rx="1" fill="#FAFAFA" />
     <rect x="358" y="342" width="86" height="8" rx="1" fill="#FAFAFA" />
@@ -66,13 +66,13 @@
     <rect x="502" y="274" width="128" height="104" fill="#FFFFFF" />
     <rect x="496" y="264" width="140" height="12" rx="2" fill="#F4F4F5" />
     <rect x="520" y="246" width="92" height="18" rx="2" fill="#FAFAFA" />
-    <line x1="538" y1="255" x2="594" y2="255" stroke="#DC2626" stroke-opacity="0.28" stroke-width="2" />
+    <line x1="538" y1="255" x2="594" y2="255" stroke="#0075EF" stroke-opacity="0.28" stroke-width="2" />
     <rect x="518" y="294" width="54" height="46" fill="#FAFAFA" />
     <rect x="584" y="294" width="32" height="84" fill="#F4F4F5" />
     <!-- Produce crate -->
     <rect x="516" y="348" width="58" height="30" fill="#F4F4F5" />
     <circle cx="528" cy="346" r="5" fill="#FAFAFA" />
-    <circle cx="540" cy="346" r="5" fill="#DC2626" fill-opacity="0.14" />
+    <circle cx="540" cy="346" r="5" fill="#0075EF" fill-opacity="0.14" />
     <circle cx="552" cy="346" r="5" fill="#FAFAFA" />
     <circle cx="564" cy="346" r="5" fill="#FAFAFA" />
   </g>
@@ -91,7 +91,7 @@
     <rect x="820" y="310" width="38" height="68" fill="#F4F4F5" />
     <!-- Right Umbrella -->
     <path d="M888 328c0-18 16-28 36-28s36 10 36 28h-72Z" fill="#FAFAFA" />
-    <path d="M908 328c0-16 8-27 16-28 8 1 16 12 16 28h-32Z" fill="#DC2626" fill-opacity="0.1" />
+    <path d="M908 328c0-16 8-27 16-28 8 1 16 12 16 28h-32Z" fill="#0075EF" fill-opacity="0.1" />
     <line x1="924" y1="300" x2="924" y2="378" />
     <line x1="906" y1="348" x2="942" y2="348" />
   </g>
@@ -121,7 +121,7 @@
     <!-- Scooter body & delivery box -->
     <path d="M1132 356h36l10-22h16l10 24h-22" fill="#FAFAFA" />
     <path d="M1188 320l-6-16h12" />
-    <rect x="1122" y="320" width="30" height="24" rx="2" fill="#DC2626" fill-opacity="0.18" />
+    <rect x="1122" y="320" width="30" height="24" rx="2" fill="#0075EF" fill-opacity="0.18" />
     <!-- Rider helmet silhouette -->
     <circle cx="1172" cy="306" r="8" fill="#F4F4F5" />
     <path d="M1164 334l8-18 14 8" />
@@ -160,14 +160,14 @@
     <rect x="1800" y="190" width="34" height="40" rx="2" fill="#FAFAFA" />
     <!-- Awning with subtle Retovix Red tint -->
     <path d="M1682 248h178l10 32h-198l10-32Z" fill="#FAFAFA" />
-    <path d="M1704 248l-4 32h20l4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M1746 248l-2 32h20l2-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M1788 248l2 32h20l-2-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
-    <path d="M1830 248l4 32h20l-4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M1704 248l-4 32h20l4-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M1746 248l-2 32h20l2-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M1788 248l2 32h20l-2-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
+    <path d="M1830 248l4 32h20l-4-32h-20Z" fill="#0075EF" fill-opacity="0.12" />
     <!-- Storefront -->
     <rect x="1706" y="294" width="76" height="60" rx="2" fill="#FAFAFA" />
     <rect x="1796" y="294" width="42" height="84" rx="2" fill="#F4F4F5" />
-    <circle cx="1804" cy="342" r="2.5" fill="#DC2626" fill-opacity="0.35" stroke="none" />
+    <circle cx="1804" cy="342" r="2.5" fill="#0075EF" fill-opacity="0.35" stroke="none" />
     <!-- Far Right Street Lamp -->
     <line x1="1886" y1="226" x2="1886" y2="378" />
     <rect x="1880" y="352" width="12" height="26" fill="#F4F4F5" />
