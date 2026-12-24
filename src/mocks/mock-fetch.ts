@@ -60,28 +60,28 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = readJson(init);
 
-  if (path === '/auth/login' && method === 'POST') {
+  if (path === '/organization/auth/login' && method === 'POST') {
     signedOut = false;
     if (typeof body.email === 'string' && body.email) currentUser = { ...currentUser, email: body.email };
     return json({ accessToken: 'mock-access-token' });
   }
-  if (path === '/auth/refresh' && method === 'POST') {
+  if (path === '/organization/auth/refresh' && method === 'POST') {
     return signedOut
       ? json({ error: { code: 'UNAUTHENTICATED', message: 'Signed out' } }, 401)
       : json({ accessToken: 'mock-access-token' });
   }
-  if (path === '/auth/logout' && method === 'POST') {
+  if (path === '/organization/auth/logout' && method === 'POST') {
     signedOut = true;
     return json({ ok: true });
   }
-  if ((path === '/auth/forgot-password' || path === '/auth/reset-password') && method === 'POST') {
+  if ((path === '/organization/auth/forgot-password' || path === '/organization/auth/reset-password') && method === 'POST') {
     return json({ ok: true });
   }
-  if (path === '/me' && method === 'GET') {
+  if (path === '/organization/account' && method === 'GET') {
     return json(currentUser);
   }
 
-  if (path === '/me/tenants' && method === 'GET') {
+  if (path === '/organizations' && method === 'GET') {
     return json({ tenants: memberships, pendingInvitations: invitations });
   }
   if (path === '/auth/select-tenant' && method === 'POST') {

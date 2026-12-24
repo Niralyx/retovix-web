@@ -8,7 +8,7 @@ import type {
 
 export const onboardingService = {
   async listMyTenants(signal?: AbortSignal): Promise<TenantsOverview> {
-    const res = await api.get<TenantsOverview | { data: TenantsOverview }>('/me/tenants', { signal });
+    const res = await api.get<TenantsOverview | { data: TenantsOverview }>('/organizations', { signal });
     return unwrapData(res);
   },
 

@@ -27,7 +27,7 @@ export const api = createApiClient({
   refresh: async () => {
     try {
       const response = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(
-        '/auth/refresh',
+        '/organization/auth/refresh',
         undefined,
         { skipAuth: true },
       );

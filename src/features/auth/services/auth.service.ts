@@ -25,13 +25,13 @@ function toAuthUser(profile: ApiProfile): AuthUser {
 export const authService = {
   async signIn(credentials: Credentials): Promise<AuthUser> {
     const loginRes = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(
-      '/auth/login',
+      '/organization/auth/login',
       credentials,
       { skipAuth: true },
     );
     const { accessToken } = unwrapData(loginRes);
     session.setToken(accessToken);
-    const meRes = await api.get<ApiProfile | { data: ApiProfile }>('/me');
+    const meRes = await api.get<ApiProfile | { data: ApiProfile }>('/organization/account');
     return toAuthUser(unwrapData(meRes));
   },
 
@@ -39,11 +39,11 @@ export const authService = {
   async restore(): Promise<AuthUser | null> {
     const token = await api.refresh();
     if (!token) return null;
-    const meRes = await api.get<ApiProfile | { data: ApiProfile }>('/me');
+    const meRes = await api.get<ApiProfile | { data: ApiProfile }>('/organization/account');
     return toAuthUser(unwrapData(meRes));
   },
 
   async signOut(): Promise<void> {
-    await api.post('/auth/logout', undefined, { skipAuth: true });
+    await api.post('/organization/auth/logout', undefined, { skipAuth: true });
   },
 };
