@@ -1,4 +1,4 @@
-import { Check, Eye, EyeOff, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Lock, X } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { fieldText } from '@/constants/field-text';
 import { cn } from '@/lib/cn';
@@ -18,6 +18,8 @@ export const defaultPasswordRules: PasswordRule[] = [
 ];
 
 export interface PasswordInputProps extends Omit<InputProps, 'type' | 'action' | 'footer'> {
+  /** Shows leading lock icon inside the control. */
+  showIcon?: boolean;
   /** Shows the strength bar. Use when a password is being created. */
   showStrength?: boolean;
   /** Shows a live checklist. */
@@ -27,7 +29,7 @@ export interface PasswordInputProps extends Omit<InputProps, 'type' | 'action' |
 const tones = ['bg-danger', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
 
 export function PasswordInput(props: PasswordInputProps) {
-  const { showStrength, rules, value, onChange, onKeyUp, onBlur, ...rest } = props;
+  const { showIcon = false, showStrength, rules, leftIcon, value, onChange, onKeyUp, onBlur, ...rest } = props;
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [inner, setInner] = useState(String(rest.defaultValue ?? ''));
@@ -39,6 +41,7 @@ export function PasswordInput(props: PasswordInputProps) {
       autoComplete={showStrength || rules ? 'new-password' : 'current-password'}
       autoCapitalize="none"
       {...rest}
+      leftIcon={leftIcon ?? (showIcon ? Lock : undefined)}
       {...(value === undefined ? {} : { value })}
       type={visible ? 'text' : 'password'}
       spellCheck={false}

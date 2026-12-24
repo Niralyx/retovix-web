@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { Form, FormActions, FormField } from '@/components/form';
 import { Alert } from '@/components/ui/alert';
-import { Checkbox, Input, PasswordInput } from '@/components/ui/fields';
+import { Checkbox, EmailInput, PasswordInput } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { ApiError } from '@/services/api-error';
@@ -34,12 +34,14 @@ export function LoginPage() {
       footer={<>New here? <TextLink to={ROUTES.register}>Create an account</TextLink></>}
     >
       {state?.message && <Alert variant="success">{state.message}</Alert>}
-      <Form form={form} onSubmit={submit} className="gap-4">
+      <Form form={form} onSubmit={submit} className="gap-3.5">
         <FormField control={form.control} name="email" rules={emailRules}
-          render={(field) => <Input {...field} type="email" autoComplete="username" label={authText.email} required />} />
+          render={(field) => (
+            <EmailInput {...field} showIcon clearable autoComplete="username" label={authText.email} required />
+          )} />
         <FormField control={form.control} name="password" rules={{ required: authText.enterPassword }}
           render={(field) => (
-            <PasswordInput {...field} autoComplete="current-password" label={authText.password} required
+            <PasswordInput {...field} showIcon clearable autoComplete="current-password" label={authText.password} required
               labelAction={<TextLink to={ROUTES.forgotPassword}>Forgot password?</TextLink>} />
           )} />
         <FormField control={form.control} name="remember"

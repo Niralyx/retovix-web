@@ -28,15 +28,17 @@ export interface FrameState {
   readOnly: boolean;
 }
 
-/** The box around every control. `grow` lets chips wrap onto more lines. */
+/** The box around every control. Single crisp border — no double outline gap. */
 export const frameClass = (state: FrameState, grow = false, className?: string) =>
   cn(
     'relative flex w-full items-center rounded-md border bg-surface text-base text-foreground md:text-sm',
     'transition-colors duration-150',
-    'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus',
+    'focus-within:outline-none',
     grow ? minHeightClass[state.size] : heightClass[state.size],
-    state.invalid ? 'border-danger' : 'border-control-line',
-    !state.disabled && !state.readOnly && !state.invalid && 'hover:border-foreground',
+    state.invalid
+      ? 'border-danger focus-within:border-danger'
+      : 'border-control-line focus-within:border-primary',
+    !state.disabled && !state.readOnly && !state.invalid && 'hover:border-muted',
     (state.readOnly || state.disabled) && 'bg-subtle',
     state.disabled && 'cursor-not-allowed text-muted',
     className,

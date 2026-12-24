@@ -49,7 +49,7 @@ export function CheckboxBox(props: BoxProps) {
         ref={mergedRef}
         type="checkbox"
         onChange={(event) => onChange(event.target.checked)}
-        className={cn(choiceBoxClass, 'rounded-md', invalid && 'border-danger')}
+        className={cn(choiceBoxClass, 'rounded-none', invalid && 'border-danger')}
       />
       <Icon
         aria-hidden

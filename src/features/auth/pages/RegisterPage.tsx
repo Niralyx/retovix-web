@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Form, FormActions, FormField } from '@/components/form';
-import { Checkbox, Input, PasswordInput } from '@/components/ui/fields';
+import { Checkbox, EmailInput, Input, PasswordInput } from '@/components/ui/fields';
 import { ROUTES } from '@/config/routes';
 import { AuthPage, TextLink } from '../components/AuthPage';
 import { accountService } from '../services/account.service';
@@ -25,12 +25,12 @@ export function RegisterPage() {
         <FormField control={form.control} name="name" rules={{ required: 'Enter your name' }}
           render={(field) => <Input {...field} autoComplete="name" label="Full name" required />} />
         <FormField control={form.control} name="email" rules={emailRules}
-          render={(field) => <Input {...field} type="email" autoComplete="username" label={authText.email} required />} />
+          render={(field) => <EmailInput {...field} showIcon clearable autoComplete="username" label={authText.email} required />} />
         <FormField control={form.control} name="password" rules={newPasswordRules}
-          render={(field) => <PasswordInput {...field} autoComplete="new-password" label={authText.password} required showStrength helperText={authText.shortPassword} />} />
+          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.password} required showStrength helperText={authText.shortPassword} />} />
         <FormField control={form.control} name="terms" rules={{ validate: (v) => v || 'Accept the terms to continue' }}
           render={(field) => <Checkbox {...field} label="I accept the terms and the privacy policy" required />} />
-        <FormActions submitLabel="Create account" />
+        <FormActions submitLabel="Create account" fullWidth />
       </Form>
     </AuthPage>
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Form, FormActions, FormField } from '@/components/form';
-import { Input } from '@/components/ui/fields';
+import { EmailInput } from '@/components/ui/fields';
 import { ROUTES } from '@/config/routes';
 import { AuthPage, TextLink } from '../components/AuthPage';
 import { accountService } from '../services/account.service';
@@ -32,8 +32,8 @@ export function ForgotPasswordPage() {
         }}
       >
         <FormField control={form.control} name="email" rules={emailRules}
-          render={(field) => <Input {...field} type="email" autoComplete="username" label={authText.email} required />} />
-        <FormActions submitLabel="Send link" />
+          render={(field) => <EmailInput {...field} showIcon clearable autoComplete="username" label={authText.email} required />} />
+        <FormActions submitLabel="Send link" fullWidth />
       </Form>
     </AuthPage>
   );

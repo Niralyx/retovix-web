@@ -16,13 +16,13 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 - `@/components/layout/sidebar` Sidebar, MobileSidebar, SidebarNav, SidebarProvider
 - `@/components/shared/confirm` ConfirmProvider
 - `@/components/shared/error-boundary` ErrorBoundary
-- `@/components/shared/states` EmptyState, NoResults, ErrorState, AsyncView, OfflineBanner
+- `@/components/shared/states` EmptyState, NoResults, ErrorState, AsyncView, OfflineBanner, StatusIllustration
 - `@/components/ui/alert` Alert
 - `@/components/ui/avatar` Avatar
 - `@/components/ui/badge` Badge
 - `@/components/ui/button` Button, IconButton
 - `@/components/ui/dropdown-menu` DropdownMenu
-- `@/components/ui/fields` FieldShell, CheckboxBox, Checkbox, CheckboxGroup, RadioGroup, Switch, DateControl, DatePicker, DateRangePicker, DateTimePicker, MonthPicker, YearPicker, TimePicker, AddressFields, CitySelect, CountrySelect, CountryMultiSelect, PhoneInput, StateSelect, CurrencyInput, NumberInput, PercentInput, Rating, Slider, RangeSlider, ColorPicker, Dropdown, Combobox, MultiDropdown, TransferList, TreeSelect, TimezoneSelect, CurrencySelect, LanguageSelect, InlineEdit, Input, MaskedInput, OtpInput, PasswordInput, SearchInput, Chip, TagsInput, Textarea, FileUpload, ImageUpload, AvatarUpload, SignaturePad
+- `@/components/ui/fields` FieldShell, CheckboxBox, Checkbox, CheckboxGroup, RadioGroup, Switch, DateControl, DatePicker, DateRangePicker, DateTimePicker, MonthPicker, YearPicker, TimePicker, AddressFields, CitySelect, CountrySelect, CountryMultiSelect, PhoneInput, StateSelect, CurrencyInput, NumberInput, PercentInput, Rating, Slider, RangeSlider, ColorPicker, Dropdown, Combobox, MultiDropdown, TransferList, TreeSelect, TimezoneSelect, CurrencySelect, LanguageSelect, EmailInput, InlineEdit, Input, MaskedInput, OtpInput, PasswordInput, SearchInput, Chip, TagsInput, Textarea, FileUpload, ImageUpload, AvatarUpload, SignaturePad
 - `@/components/ui/loader` PageLoader, SectionLoader, LoadingOverlay, TopProgressBar, Progress, Spinner
 - `@/components/ui/modal` Dialog, Modal, Drawer
 - `@/components/ui/skeleton` Skeleton, TextSkeleton, CardSkeleton, FormSkeleton, TableSkeleton, PageSkeleton

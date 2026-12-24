@@ -3,6 +3,7 @@ export { FieldShell } from './base/FieldShell';
 export { useField } from './base/useField';
 
 export * from './text/Input';
+export * from './text/EmailInput';
 export * from './text/PasswordInput';
 export * from './text/SearchInput';
 export * from './text/Textarea';

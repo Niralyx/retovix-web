@@ -36,6 +36,18 @@ describe('text', () => {
     expect(onChange).toHaveBeenCalledTimes(5);
   });
 
+  it('EmailInput trims and lowercases on blur and clears', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<F.EmailInput label="Email" showIcon clearable onChange={onChange} />);
+    const box = screen.getByLabelText('Email');
+    await user.type(box, '  Owner@Retovix.COM  ');
+    await user.tab();
+    expect(box).toHaveValue('owner@retovix.com');
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(box).toHaveValue('');
+  });
+
   it('PasswordInput shows and hides', async () => {
     const user = userEvent.setup();
     render(<F.PasswordInput label="Password" showStrength />);

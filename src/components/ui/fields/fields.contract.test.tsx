@@ -13,6 +13,7 @@ const options = [
 type AnyField = ComponentType<any>;
 const named: [string, AnyField, object?][] = [
   ['Input', F.Input],
+  ['EmailInput', F.EmailInput],
   ['PasswordInput', F.PasswordInput],
   ['SearchInput', F.SearchInput],
   ['Textarea', F.Textarea],
