@@ -113,6 +113,7 @@ function mount(initialEntry: string) {
     status: 'signedIn',
     user: { id: 'u1', name: 'Karthik', email: 'k@siva.in', role: 'admin' },
     signIn: vi.fn(),
+    signedInAs: vi.fn(),
     signOut: vi.fn(),
     retry: vi.fn(),
     updateUser: vi.fn(),

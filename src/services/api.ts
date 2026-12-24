@@ -11,10 +11,22 @@ export function unwrapData<T>(payload: T | { data: T }): T {
   return payload as T;
 }
 
-const mockFetchAdapter: typeof globalThis.fetch | undefined = env.mock
+/** The shape of every successful answer. */
+export interface ApiAnswer<T> {
+  success: true;
+  message: string;
+  data: T;
+}
+
+/** Not in the API yet. Remove each one when it is built. */
+const NOT_BUILT = ['/auth/select-tenant', '/invitations/accept', '/tenant/', '/staff/invitations'];
+
+const fetchWithSamples: typeof globalThis.fetch | undefined = env.mock
   ? async (input, init) => {
+      const path = String(input).replace(env.apiUrl, '');
+      if (!NOT_BUILT.some((start) => path.startsWith(start))) return globalThis.fetch(input, init);
       const { mockFetch } = await import('@/mocks/mock-fetch');
-      return mockFetch(input, init);
+      return mockFetch(path, init);
     }
   : undefined;
 
@@ -23,7 +35,7 @@ export const api = createApiClient({
   baseUrl: env.apiUrl,
   getToken: session.getToken,
   onSessionEnd: session.end,
-  fetch: mockFetchAdapter,
+  fetch: fetchWithSamples,
   refresh: async () => {
     try {
       const response = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(

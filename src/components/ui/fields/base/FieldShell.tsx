@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { fieldText } from '@/constants/field-text';
 import { cn } from '@/lib/cn';
@@ -30,11 +30,11 @@ function InfoTip({ children }: { children: ReactNode }) {
   );
 }
 
-function Message(props: { icon: LucideIcon; tone: string; children: ReactNode }) {
+function Message(props: { icon?: LucideIcon; tone: string; children: ReactNode }) {
   const { icon: Icon, tone, children } = props;
   return (
     <p className={cn('flex items-start gap-1 text-xs', tone)}>
-      <Icon aria-hidden className="mt-px size-3.5 shrink-0" />
+      {Icon && <Icon aria-hidden className="mt-px size-3.5 shrink-0" />}
       <span className="min-w-0 break-words">{children}</span>
     </p>
   );
@@ -118,7 +118,7 @@ export function FieldShell(props: FieldShellProps) {
         {footer}
         <div aria-live="polite" id={ids.message} className="flex flex-col gap-1 empty:hidden">
           {errors.map((e) => (
-            <Message key={e} icon={CircleAlert} tone="text-danger">
+            <Message key={e} tone="text-danger">
               {e}
             </Message>
           ))}

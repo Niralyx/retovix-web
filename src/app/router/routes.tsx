@@ -9,6 +9,7 @@ import { OnboardingShell } from '@/features/onboarding';
 import { appRoutes } from './app.routes';
 import { authRoutes } from './auth.routes';
 import { onboardingRoutes } from './onboarding.routes';
+import { organizationRoutes } from './organization.routes';
 
 /** The whole tree: who may open what, and which frame is around it. */
 export const routes: RouteObject[] = [
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
     HydrateFallback: PageLoader,
     errorElement: <RouteErrorPage />,
     children: [
+      ...organizationRoutes,
       {
         element: <GuestRoute loader={<PageLoader />} />,
         children: [{ element: <AuthLayout />, children: authRoutes }],

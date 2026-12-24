@@ -1,4 +1,4 @@
-import authMeData from './data/auth-me.json';
+import { env } from '@/config/env';
 import meTenantsData from './data/me-tenants.json';
 import onboardingData from './data/tenant-onboarding.json';
 
@@ -17,8 +17,6 @@ interface MockTenantRecord {
   onboardingStep: number;
 }
 
-let signedOut = false;
-let currentUser = { ...authMeData };
 let memberships: MockTenantRecord[] = structuredClone(meTenantsData.tenants);
 let invitations = structuredClone(meTenantsData.pendingInvitations);
 let onboardingState = structuredClone(onboardingData);
@@ -53,39 +51,23 @@ function readJson(init?: RequestInit): Record<string, unknown> {
   }
 }
 
+/** Businesses from the real API, so a new one can be opened with its own name. */
+async function realOrganizations(init?: RequestInit): Promise<MockTenantRecord[]> {
+  const authorization = new Headers(init?.headers).get('Authorization') ?? '';
+  const answer = await globalThis.fetch(`${env.apiUrl}/organizations`, { headers: { Authorization: authorization }, signal: init?.signal ?? null });
+  if (!answer.ok) return [];
+  return ((await answer.json()) as { data: { tenants: MockTenantRecord[] } }).data.tenants;
+}
+
 export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   await wait(240, init?.signal);
   const url = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost');
-  const path = url.pathname.replace(/^\/v1/, '');
+  const path = url.pathname;
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = readJson(init);
 
-  if (path === '/organization/auth/login' && method === 'POST') {
-    signedOut = false;
-    if (typeof body.email === 'string' && body.email) currentUser = { ...currentUser, email: body.email };
-    return json({ accessToken: 'mock-access-token' });
-  }
-  if (path === '/organization/auth/refresh' && method === 'POST') {
-    return signedOut
-      ? json({ error: { code: 'UNAUTHENTICATED', message: 'Signed out' } }, 401)
-      : json({ accessToken: 'mock-access-token' });
-  }
-  if (path === '/organization/auth/logout' && method === 'POST') {
-    signedOut = true;
-    return json({ ok: true });
-  }
-  if ((path === '/organization/auth/forgot-password' || path === '/organization/auth/reset-password') && method === 'POST') {
-    return json({ ok: true });
-  }
-  if (path === '/organization/account' && method === 'GET') {
-    return json(currentUser);
-  }
-
-  if (path === '/organizations' && method === 'GET') {
-    return json({ tenants: memberships, pendingInvitations: invitations });
-  }
   if (path === '/auth/select-tenant' && method === 'POST') {
-    const found = memberships.find((m) => m.tenantId === body.tenantId);
+    const found = [...memberships, ...(await realOrganizations(init))].find((m) => m.tenantId === body.tenantId);
     if (!found) return json({ error: { code: 'NOT_FOUND', message: 'Business not found' } }, 404);
     onboardingState = {
       ...onboardingState,
@@ -103,9 +85,6 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
     const tenantName = invite?.tenantName ?? 'Provisioned Demo Store';
     if (invite) {
       invitations = invitations.filter((i) => i.id !== invite.id);
-    }
-    if (typeof body.name === 'string' && body.name.trim()) {
-      currentUser = { ...currentUser, name: body.name.trim() };
     }
     const joined: MockTenantRecord = {
       id: `mem_${Date.now()}`,

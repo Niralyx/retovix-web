@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { ROUTES } from '@/config/routes';
 import { session } from '@/services/session';
 import { AuthProvider, CanAccess, GuestRoute, PermissionRoute, ProtectedRoute, useAuth } from './index';
 import { authService } from './services/auth.service';
@@ -38,7 +39,7 @@ function start(path: string) {
         <MemoryRouter initialEntries={[path]}>
           <Routes>
             <Route element={<GuestRoute />}>
-              <Route path="/login" element={<Login />} />
+              <Route path={ROUTES.login} element={<Login />} />
             </Route>
             <Route element={<ProtectedRoute loader={<p>Loading</p>} />}>
               <Route path="/" element={<Home />} />

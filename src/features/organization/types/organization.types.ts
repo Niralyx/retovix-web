@@ -1,0 +1,85 @@
+import type { BillingCycle, PlanCode } from '../data/options';
+
+export interface SignupInput {
+  name: string;
+  email: string;
+  password: string;
+  industry: string;
+  phone: string;
+  state: string;
+  terms: boolean;
+  plan: PlanCode;
+  billing: BillingCycle;
+}
+
+export interface Verification {
+  verificationId: string;
+  email: string;
+  codeExpiresInSeconds: number;
+  resendAfterSeconds: number;
+}
+
+export interface BusinessSetupInput {
+  vertical: 'retail' | 'restaurant';
+  businessName: string;
+  phone: string;
+  businessType: string;
+  country: string;
+  state: string;
+  gstin?: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  timezone: string;
+  currency: string;
+  fiscalYearStartMonth: number;
+  inventoryStartDate: string;
+  plan: PlanCode;
+  billing: BillingCycle;
+}
+
+export type OrganizationStatus = 'provisioning' | 'provisioning_failed' | 'active' | 'suspended' | 'archived';
+
+export interface Provisioning {
+  tenantId: string;
+  status: OrganizationStatus;
+  steps: { code: string; label: string; state: 'waiting' | 'running' | 'done' | 'failed' }[];
+  dashboardUrl: string | null;
+}
+
+export interface Subscription {
+  plan: PlanCode;
+  planName: string;
+  billing: BillingCycle;
+  status: 'active' | 'trialing' | 'trial_ended';
+  trialEndsAt: string | null;
+  trialDaysLeft: number;
+  locations: number;
+  currency: string;
+  perMonthMinor: number;
+  perPeriodMinor: number;
+}
+
+export interface Organization {
+  id: string;
+  tenantId: string;
+  orgId: string;
+  name: string;
+  status: OrganizationStatus;
+  role: string;
+  isDefault: boolean;
+  country: string;
+  state: string;
+  createdAt: string;
+  subscription: Subscription;
+  dashboardUrl: string | null;
+}
+
+export interface Plan {
+  code: PlanCode;
+  name: string;
+  currency: string;
+  monthlyMinor: number;
+  yearlyMinor: number;
+  trialDays: number;
+}

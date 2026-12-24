@@ -6,6 +6,9 @@ export interface AuthUser {
   email: string;
   role: string;
   avatarUrl?: string;
+  phone?: string;
+  /** Chosen at sign-up; fills in the business setup. */
+  signup?: { industry: string; state: string; plan: string; billing: string };
   /** Sent by the server when it decides permissions itself. */
   permissions?: Permission[];
 }

@@ -3,6 +3,7 @@ export const PERMISSIONS = ['users.read', 'users.write', 'users.delete', 'settin
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
+  owner: PERMISSIONS,
   admin: PERMISSIONS,
   editor: ['users.read', 'users.write'],
   viewer: ['users.read'],

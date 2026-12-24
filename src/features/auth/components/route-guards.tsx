@@ -4,6 +4,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { StatusIllustration } from '@/components/shared/states/StatusIllustration';
 import { Button } from '@/components/ui/button';
 import type { Permission } from '@/config/permissions';
+import { ROUTES } from '@/config/routes';
 import { useAuth, usePermission } from '../hooks/auth-context';
 import { safePath } from '../utils/safe-path';
 
@@ -15,7 +16,7 @@ interface GuardProps {
   loginPath?: string;
 }
 
-const defaultError = (retry: () => void, loginPath = '/login') => (
+const defaultError = (retry: () => void, loginPath: string) => (
   <div
     role="alert"
     className="relative grid min-h-dvh w-full place-items-center overflow-hidden bg-page p-4 sm:p-6"
@@ -72,7 +73,7 @@ const defaultForbidden = (
 );
 
 /** Signed-in people only. */
-export function ProtectedRoute({ loader = null, error, loginPath = '/login' }: GuardProps) {
+export function ProtectedRoute({ loader = null, error, loginPath = ROUTES.login }: GuardProps) {
   const { status, retry } = useAuth();
   const { pathname, search, hash } = useLocation();
   if (status === 'loading') return loader;
@@ -84,13 +85,15 @@ export function ProtectedRoute({ loader = null, error, loginPath = '/login' }: G
 }
 
 /** Login and register: signed-in people go back to where they came from. */
-export function GuestRoute({ loader = null }: Pick<GuardProps, 'loader'>) {
+export function GuestRoute({ loader = null, signedInPath }: Pick<GuardProps, 'loader'> & { signedInPath?: (search: string) => string }) {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'loading') return loader;
   if (status === 'signedIn') {
     const state = location.state as { from?: unknown } | null;
-    return <Navigate to={safePath(state?.from)} replace />;
+    const from = safePath(state?.from);
+    // Home needs a business, so it is not a page to go back to.
+    return <Navigate to={from === '/' ? (signedInPath?.(location.search) ?? from) : from} replace />;
   }
   return <Outlet />;
 }

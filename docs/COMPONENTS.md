@@ -48,3 +48,4 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 
 - `@/features/auth`
 - `@/features/onboarding`
+- `@/features/organization`
