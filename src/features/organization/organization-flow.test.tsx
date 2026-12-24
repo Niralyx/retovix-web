@@ -228,3 +228,10 @@ it('sets a new password from the email link without leaving the token in the add
   expect(await screen.findByText('Password changed. Sign in with the new one.')).toBeVisible();
   expect(sent('POST /organization/auth/reset-password')[0]?.body).toEqual({ token: 'secret-token', password: 'Another-tree-91' });
 });
+
+it('leads the old business list to my organizations', async () => {
+  Object.assign(answers, signedIn, { 'GET /organizations': { data: { tenants: [organization] } } });
+  const { at } = start('/select-business');
+  expect(await screen.findByText('Siva Mart')).toBeVisible();
+  expect(at()).toBe('/organizations');
+});

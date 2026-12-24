@@ -13,7 +13,6 @@ export const ROUTES = {
   openOrganization: '/organization/open',
   billing: '/organization/billing/:organizationId',
   acceptInvite: '/invitations/accept',
-  selectBusiness: '/select-business',
   onboarding: '/onboarding',
   profile: '/profile',
   notifications: '/notifications',

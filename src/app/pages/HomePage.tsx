@@ -28,9 +28,9 @@ export function HomePage() {
         }
         badge={launchedPlan ? <Badge variant="info">{launchedPlan.toUpperCase()}</Badge> : undefined}
         actions={
-          <Link to={ROUTES.selectBusiness}>
+          <Link to={ROUTES.organizations}>
             <Button variant="outline" leftIcon={Building2}>
-              Switch business
+              Switch organization
             </Button>
           </Link>
         }
@@ -108,13 +108,11 @@ export function HomePage() {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                 <span className="text-xs text-muted">
-                  {overview.pendingInvitations.length > 0
-                    ? `${overview.pendingInvitations.length} pending invitation waiting`
-                    : 'Need another branch or company? Contact Retovix support'}
+                  Need another company? Create it in My organizations.
                 </span>
-                <Link to={ROUTES.selectBusiness}>
+                <Link to={ROUTES.organizations}>
                   <Button size="sm" variant="outline" rightIcon={ArrowRight}>
-                    View businesses
+                    My organizations
                   </Button>
                 </Link>
               </div>

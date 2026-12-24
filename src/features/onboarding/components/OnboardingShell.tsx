@@ -22,7 +22,7 @@ export function OnboardingShell({ children, backTo, backLabel }: OnboardingShell
       <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface">
         <div className="mx-auto flex h-header w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-4">
-            <Link to={ROUTES.selectBusiness} className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            <Link to={ROUTES.organizations} className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
               <AppLogo />
             </Link>
             {backTo && backLabel && (

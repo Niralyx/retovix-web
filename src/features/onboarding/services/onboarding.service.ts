@@ -20,14 +20,6 @@ export const onboardingService = {
     return unwrapData(res);
   },
 
-  async acceptInvitation(token: string): Promise<{ tenant: TenantMembership }> {
-    const res = await api.post<{ tenant: TenantMembership } | { data: { tenant: TenantMembership } }>(
-      '/invitations/accept',
-      { token },
-    );
-    return unwrapData(res);
-  },
-
   async getOnboardingState(signal?: AbortSignal): Promise<OnboardingState> {
     const res = await api.get<OnboardingState | { data: OnboardingState }>('/tenant/onboarding', { signal });
     return unwrapData(res);

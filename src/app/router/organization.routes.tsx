@@ -28,6 +28,7 @@ export const organizationRoutes: RouteObject[] = [
       { path: ROUTES.billing, lazy: async () => ({ Component: (await pages()).OrganizationBillingPage }) },
     ],
   },
-  // The address before the move.
+  // Old addresses.
   { path: '/login', loader: () => redirect(ROUTES.login) },
+  { path: '/select-business', loader: () => redirect(ROUTES.organizations) },
 ];

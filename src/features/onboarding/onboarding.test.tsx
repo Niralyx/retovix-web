@@ -1,13 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AuthContext, type Auth } from '@/features/auth/hooks/auth-context';
 import { OnboardingWizardPage } from './pages/OnboardingWizardPage';
-import { SelectBusinessPage } from './pages/SelectBusinessPage';
 import { onboardingService } from './services/onboarding.service';
-import type { OnboardingState, TenantsOverview } from './types/onboarding.types';
+import type { OnboardingState } from './types/onboarding.types';
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -15,7 +14,6 @@ vi.mock('./services/onboarding.service', () => ({
   onboardingService: {
     listMyTenants: vi.fn(),
     selectTenant: vi.fn(),
-    acceptInvitation: vi.fn(),
     getOnboardingState: vi.fn(),
     saveOnboarding: vi.fn(),
     toggleModule: vi.fn(),
@@ -25,36 +23,6 @@ vi.mock('./services/onboarding.service', () => ({
 }));
 
 const service = vi.mocked(onboardingService);
-
-const sampleOverview: TenantsOverview = {
-  tenants: [
-    {
-      id: 'mem_01',
-      tenantId: 'ten_bakery',
-      name: 'Siva Bakery',
-      slug: 'siva-bakery',
-      businessType: 'bakery',
-      businessTypeLabel: 'Bakery & Sweet Shop',
-      status: 'active',
-      role: 'Owner',
-      branchesCount: 1,
-      currency: 'INR',
-      onboardingCompleted: false,
-      onboardingStep: 1,
-    },
-  ],
-  pendingInvitations: [
-    {
-      id: 'inv_01',
-      token: 'tok-1',
-      tenantName: 'Kovai Mart',
-      branchName: 'Main',
-      role: 'Manager',
-      invitedBy: 'Priya',
-      expiresAt: '2026-12-31T00:00:00Z',
-    },
-  ],
-};
 
 const sampleWizard: OnboardingState = {
   tenantId: 'ten_bakery',
@@ -121,7 +89,6 @@ function mount(initialEntry: string) {
   const router = createMemoryRouter(
     [
       { path: '/', element: <><LocationSpy /><div>DashboardHome</div></> },
-      { path: '/select-business', element: <><LocationSpy /><SelectBusinessPage /></> },
       { path: '/onboarding', element: <><LocationSpy /><OnboardingWizardPage /></> },
     ],
     { initialEntries: [initialEntry] },
@@ -135,27 +102,6 @@ function mount(initialEntry: string) {
   );
   return userEvent.setup();
 }
-
-it('lists admin-provisioned businesses and invitations without self-serve creation', async () => {
-  service.listMyTenants.mockResolvedValue(sampleOverview);
-  service.selectTenant.mockResolvedValue({ tenant: sampleOverview.tenants[0]! });
-  service.getOnboardingState.mockResolvedValue(sampleWizard);
-  const user = mount('/select-business');
-
-  expect(await screen.findByText('Siva Bakery')).toBeVisible();
-  expect(screen.getByText('Kovai Mart')).toBeVisible();
-  expect(screen.queryByRole('button', { name: /Create business/ })).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Continue setup' }));
-  await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/onboarding'));
-});
-
-it('shows contact-support empty state when no workspace is assigned yet', async () => {
-  service.listMyTenants.mockResolvedValue({ tenants: [], pendingInvitations: [] });
-  mount('/select-business');
-
-  expect(await screen.findByText('No workspace assigned yet')).toBeVisible();
-  expect(screen.getByText(/contact Retovix support/i)).toBeVisible();
-});
 
 it('saves step 1 in onboarding wizard and advances to currency/tax step', async () => {
   service.getOnboardingState.mockResolvedValue(sampleWizard);

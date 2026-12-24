@@ -70,7 +70,7 @@ export function OnboardingWizardPage() {
               <PageHeader
                 title={`${state.tenantName} setup`}
                 description="Complete the 8-step workspace setup. Progress saves automatically at each step."
-                backTo={ROUTES.selectBusiness}
+                backTo={ROUTES.organizations}
                 badge={state.completed ? <Badge variant="success">Completed</Badge> : <Badge variant="info">In progress</Badge>}
               />
 

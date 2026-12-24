@@ -14,7 +14,7 @@ export const APP_NAV: NavGroup[] = [
     id: 'workspace',
     label: 'Workspace',
     items: [
-      { id: 'select-business', label: 'Businesses', to: ROUTES.selectBusiness, icon: BuildingsIcon },
+      { id: 'organizations', label: 'My organizations', to: ROUTES.organizations, icon: BuildingsIcon },
       { id: 'onboarding', label: 'Shop setup', to: ROUTES.onboarding, icon: ListChecksIcon },
     ],
   },

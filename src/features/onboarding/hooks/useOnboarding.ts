@@ -20,17 +20,7 @@ export function useSelectTenant() {
   return useMutation({
     mutationFn: (tenantId: string) => onboardingService.selectTenant(tenantId),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: onboardingKeys.wizard() });
-    },
-  });
-}
-
-export function useAcceptInvitation() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (token: string) => onboardingService.acceptInvitation(token),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: onboardingKeys.tenants() });
+      void qc.invalidateQueries({ queryKey: onboardingKeys.all });
     },
   });
 }
