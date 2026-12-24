@@ -3,6 +3,14 @@ import { createApiClient } from './api-client';
 import { ApiError } from './api-error';
 import { session } from './session';
 
+/** Unwraps `{ data, meta }` envelopes returned by Retovix API while preserving direct payloads. */
+export function unwrapData<T>(payload: T | { data: T }): T {
+  if (payload && typeof payload === 'object' && 'data' in payload) {
+    return (payload as { data: T }).data;
+  }
+  return payload as T;
+}
+
 /** The client every feature service uses. */
 export const api = createApiClient({
   baseUrl: env.apiUrl,
@@ -10,7 +18,12 @@ export const api = createApiClient({
   onSessionEnd: session.end,
   refresh: async () => {
     try {
-      const { accessToken } = await api.post<{ accessToken: string }>('/auth/refresh', undefined, { skipAuth: true });
+      const response = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(
+        '/auth/refresh',
+        undefined,
+        { skipAuth: true },
+      );
+      const { accessToken } = unwrapData(response);
       session.setToken(accessToken);
       return accessToken;
     } catch (error) {

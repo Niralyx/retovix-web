@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 420" fill="none" aria-hidden="true">
+  <!-- Subtle sky clouds & distant airplane -->
+  <g fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1.5">
+    <path d="M110 120c0-18 15-32 33-32 13 0 24 7 29 18 4-2 9-3 14-3 16 0 29 13 29 29H110v-12Z" />
+    <path d="M350 75c0-11 9-20 21-20 8 0 15 4 19 11 3-1 6-2 9-2 10 0 18 8 18 18h-67v-7Z" />
+    <path d="M1480 145c0-14 11-25 25-25 10 0 19 6 23 14 3-1 7-2 11-2 13 0 23 10 23 23h-82v-10Z" />
+    <path d="M1695 88c0-18 14-32 32-32 13 0 24 8 29 19 4-2 8-3 13-3 16 0 29 13 29 29h-103v-13Z" />
+  </g>
+  <g stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M275 182l58-11 10-7-28 19-24 6-16-7Z" fill="#FAFAFA" />
+    <path d="M298 178l-8-12 10-2 11 11" />
+  </g>
+
+  <!-- Street & Sidewalk Baseline -->
+  <line x1="0" y1="378" x2="1920" y2="378" stroke="#D4D4D8" stroke-width="2" />
+  <line x1="0" y1="392" x2="1920" y2="392" stroke="#E4E4E7" stroke-width="1.5" />
+  <line x1="0" y1="408" x2="1920" y2="408" stroke="#E4E4E7" stroke-width="1.5" stroke-dasharray="18 14" />
+
+  <!-- LEFT SECTION: Two-Story Bakery & Sweet Shop -->
+  <g stroke="#D4D4D8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Chimney & Building body -->
+    <rect x="115" y="135" width="20" height="28" fill="#FAFAFA" />
+    <rect x="85" y="163" width="195" height="215" fill="#FFFFFF" />
+    <rect x="75" y="153" width="215" height="14" rx="2" fill="#F4F4F5" />
+    <!-- Upper windows -->
+    <rect x="108" y="185" width="38" height="44" rx="2" fill="#FAFAFA" />
+    <line x1="127" y1="185" x2="127" y2="229" />
+    <rect x="164" y="185" width="38" height="44" rx="2" fill="#FAFAFA" />
+    <line x1="183" y1="185" x2="183" y2="229" />
+    <rect x="220" y="185" width="38" height="44" rx="2" fill="#FAFAFA" />
+    <line x1="239" y1="185" x2="239" y2="229" />
+    <!-- Striped Awning with subtle Retovix Red tint -->
+    <path d="M76 246h213l12 32H64l12-32Z" fill="#FAFAFA" />
+    <path d="M98 246l-6 32h22l4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M142 246l-3 32h22l2-32h-21Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M185 246l1 32h22l-2-32h-21Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M229 246l3 32h22l-5-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M64 278a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0a12 10 0 0 0 24 0" fill="#FFFFFF" />
+    <!-- Ground floor window & door -->
+    <rect x="104" y="294" width="84" height="62" rx="2" fill="#FAFAFA" />
+    <line x1="118" y1="306" x2="145" y2="333" stroke="#E4E4E7" />
+    <line x1="118" y1="322" x2="136" y2="340" stroke="#E4E4E7" />
+    <rect x="206" y="294" width="52" height="84" rx="2" fill="#F4F4F5" />
+    <rect x="215" y="304" width="34" height="38" fill="#FFFFFF" />
+    <circle cx="244" cy="348" r="2.5" fill="#DC2626" fill-opacity="0.35" stroke="none" />
+  </g>
+
+  <!-- Street Lamp, Bench & Potted Plant -->
+  <g stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="325" y1="226" x2="325" y2="378" />
+    <rect x="319" y="352" width="12" height="26" fill="#F4F4F5" />
+    <path d="M315 226h20l-4-16h-12l-4 16Z" fill="#FAFAFA" />
+    <circle cx="325" cy="206" r="3" fill="#DC2626" fill-opacity="0.2" />
+    <!-- Bench -->
+    <rect x="358" y="330" width="86" height="8" rx="1" fill="#FAFAFA" />
+    <rect x="358" y="342" width="86" height="8" rx="1" fill="#FAFAFA" />
+    <rect x="354" y="354" width="94" height="6" rx="1" fill="#F4F4F5" />
+    <line x1="366" y1="330" x2="366" y2="378" />
+    <line x1="436" y1="330" x2="436" y2="378" />
+    <!-- Waste Bin -->
+    <rect x="464" y="344" width="18" height="34" rx="1" fill="#FAFAFA" />
+  </g>
+
+  <!-- Left-Mid: Grocery Kiosk -->
+  <g stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="502" y="274" width="128" height="104" fill="#FFFFFF" />
+    <rect x="496" y="264" width="140" height="12" rx="2" fill="#F4F4F5" />
+    <rect x="520" y="246" width="92" height="18" rx="2" fill="#FAFAFA" />
+    <line x1="538" y1="255" x2="594" y2="255" stroke="#DC2626" stroke-opacity="0.28" stroke-width="2" />
+    <rect x="518" y="294" width="54" height="46" fill="#FAFAFA" />
+    <rect x="584" y="294" width="32" height="84" fill="#F4F4F5" />
+    <!-- Produce crate -->
+    <rect x="516" y="348" width="58" height="30" fill="#F4F4F5" />
+    <circle cx="528" cy="346" r="5" fill="#FAFAFA" />
+    <circle cx="540" cy="346" r="5" fill="#DC2626" fill-opacity="0.14" />
+    <circle cx="552" cy="346" r="5" fill="#FAFAFA" />
+    <circle cx="564" cy="346" r="5" fill="#FAFAFA" />
+  </g>
+
+  <!-- Center-Left: Cafe Bistro Umbrellas & Low Storefront -->
+  <g stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left Umbrella -->
+    <path d="M664 328c0-18 16-28 36-28s36 10 36 28h-72Z" fill="#FAFAFA" />
+    <line x1="700" y1="300" x2="700" y2="378" />
+    <line x1="682" y1="348" x2="718" y2="348" />
+    <path d="M674 358h14v20M712 358h14v20" />
+    <!-- Low shop behind center-left -->
+    <rect x="748" y="294" width="128" height="84" fill="#FFFFFF" />
+    <rect x="744" y="286" width="136" height="9" fill="#F4F4F5" />
+    <rect x="762" y="310" width="44" height="38" fill="#FAFAFA" />
+    <rect x="820" y="310" width="38" height="68" fill="#F4F4F5" />
+    <!-- Right Umbrella -->
+    <path d="M888 328c0-18 16-28 36-28s36 10 36 28h-72Z" fill="#FAFAFA" />
+    <path d="M908 328c0-16 8-27 16-28 8 1 16 12 16 28h-32Z" fill="#DC2626" fill-opacity="0.1" />
+    <line x1="924" y1="300" x2="924" y2="378" />
+    <line x1="906" y1="348" x2="942" y2="348" />
+  </g>
+
+  <!-- Center-Right: Boutique Shop + Delivery Scooter + Tall City Store -->
+  <g stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="976" y="274" width="136" height="104" fill="#FFFFFF" />
+    <rect x="970" y="264" width="148" height="12" rx="2" fill="#F4F4F5" />
+    <rect x="992" y="294" width="56" height="48" fill="#FAFAFA" />
+    <rect x="1062" y="294" width="34" height="84" fill="#F4F4F5" />
+    <!-- Tall Background Retail Building -->
+    <rect x="1220" y="218" width="108" height="160" fill="#FFFFFF" />
+    <rect x="1214" y="208" width="120" height="10" fill="#F4F4F5" />
+    <rect x="1238" y="234" width="24" height="28" fill="#FAFAFA" />
+    <rect x="1286" y="234" width="24" height="28" fill="#FAFAFA" />
+    <rect x="1238" y="276" width="24" height="28" fill="#FAFAFA" />
+    <rect x="1286" y="276" width="24" height="28" fill="#FAFAFA" />
+    <rect x="1244" y="324" width="60" height="54" fill="#F4F4F5" />
+  </g>
+
+  <!-- Delivery Scooter (in front of center-right) -->
+  <g stroke="#A1A1AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="1136" cy="364" r="13" fill="#FFFFFF" />
+    <circle cx="1136" cy="364" r="5" fill="#F4F4F5" />
+    <circle cx="1200" cy="364" r="13" fill="#FFFFFF" />
+    <circle cx="1200" cy="364" r="5" fill="#F4F4F5" />
+    <!-- Scooter body & delivery box -->
+    <path d="M1132 356h36l10-22h16l10 24h-22" fill="#FAFAFA" />
+    <path d="M1188 320l-6-16h12" />
+    <rect x="1122" y="320" width="30" height="24" rx="2" fill="#DC2626" fill-opacity="0.18" />
+    <!-- Rider helmet silhouette -->
+    <circle cx="1172" cy="306" r="8" fill="#F4F4F5" />
+    <path d="M1164 334l8-18 14 8" />
+  </g>
+
+  <!-- Right-Mid: A-frame Sign + Electronics / General Mart -->
+  <g stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A-frame sign -->
+    <path d="M1354 378l12-44 12 44M1358 364h16" fill="#FAFAFA" />
+    <!-- Electronics shop -->
+    <rect x="1406" y="256" width="160" height="122" fill="#FFFFFF" />
+    <rect x="1398" y="246" width="176" height="12" rx="2" fill="#F4F4F5" />
+    <rect x="1446" y="228" width="80" height="18" rx="2" fill="#FAFAFA" />
+    <rect x="1424" y="276" width="72" height="58" fill="#FAFAFA" />
+    <rect x="1510" y="276" width="38" height="102" fill="#F4F4F5" />
+    <!-- Plant -->
+    <rect x="1576" y="352" width="18" height="26" fill="#F4F4F5" />
+    <circle cx="1585" cy="340" r="13" fill="#FAFAFA" />
+  </g>
+
+  <!-- Bicycle -->
+  <g stroke="#A1A1AA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="1618" cy="364" r="13" fill="none" />
+    <circle cx="1658" cy="364" r="13" fill="none" />
+    <path d="M1618 364l16-22h16l8 22M1634 342l8 22h-24" />
+    <line x1="1648" y1="336" x2="1654" y2="336" />
+  </g>
+
+  <!-- FAR RIGHT: Two-Story Department Store + Street Lamp -->
+  <g stroke="#D4D4D8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1688" y="170" width="166" height="208" fill="#FFFFFF" />
+    <rect x="1680" y="158" width="182" height="14" rx="2" fill="#F4F4F5" />
+    <!-- Upper windows -->
+    <rect x="1712" y="190" width="34" height="40" rx="2" fill="#FAFAFA" />
+    <rect x="1756" y="190" width="34" height="40" rx="2" fill="#FAFAFA" />
+    <rect x="1800" y="190" width="34" height="40" rx="2" fill="#FAFAFA" />
+    <!-- Awning with subtle Retovix Red tint -->
+    <path d="M1682 248h178l10 32h-198l10-32Z" fill="#FAFAFA" />
+    <path d="M1704 248l-4 32h20l4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M1746 248l-2 32h20l2-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M1788 248l2 32h20l-2-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <path d="M1830 248l4 32h20l-4-32h-20Z" fill="#DC2626" fill-opacity="0.12" />
+    <!-- Storefront -->
+    <rect x="1706" y="294" width="76" height="60" rx="2" fill="#FAFAFA" />
+    <rect x="1796" y="294" width="42" height="84" rx="2" fill="#F4F4F5" />
+    <circle cx="1804" cy="342" r="2.5" fill="#DC2626" fill-opacity="0.35" stroke="none" />
+    <!-- Far Right Street Lamp -->
+    <line x1="1886" y1="226" x2="1886" y2="378" />
+    <rect x="1880" y="352" width="12" height="26" fill="#F4F4F5" />
+    <path d="M1876 226h20l-4-16h-12l-4 16Z" fill="#FAFAFA" />
+  </g>
+</svg>

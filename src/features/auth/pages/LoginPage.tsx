@@ -2,7 +2,8 @@ import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { Form, FormActions, FormField } from '@/components/form';
 import { Alert } from '@/components/ui/alert';
-import { Input, PasswordInput } from '@/components/ui/fields';
+import { Checkbox, Input, PasswordInput } from '@/components/ui/fields';
+import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { ApiError } from '@/services/api-error';
 import { AuthPage, TextLink } from '../components/AuthPage';
@@ -14,9 +15,9 @@ export function LoginPage() {
   const { signIn } = useAuth();
   const location = useLocation();
   const state = location.state as { message?: string; email?: string } | null;
-  const form = useForm({ defaultValues: { email: state?.email ?? '', password: '' } });
+  const form = useForm({ defaultValues: { email: state?.email ?? '', password: '', remember: false } });
 
-  const submit = async (values: { email: string; password: string }) => {
+  const submit = async (values: { email: string; password: string; remember: boolean }) => {
     try {
       await signIn(values);
     } catch (error) {
@@ -27,7 +28,11 @@ export function LoginPage() {
   };
 
   return (
-    <AuthPage title="Sign in" footer={<>New here? <TextLink to={ROUTES.register}>Create an account</TextLink></>}>
+    <AuthPage
+      title="Sign in"
+      description={`to access ${appConfig.name} POS`}
+      footer={<>New here? <TextLink to={ROUTES.register}>Create an account</TextLink></>}
+    >
       {state?.message && <Alert variant="success">{state.message}</Alert>}
       <Form form={form} onSubmit={submit}>
         <FormField control={form.control} name="email" rules={emailRules}
@@ -37,7 +42,9 @@ export function LoginPage() {
             <PasswordInput {...field} autoComplete="current-password" label={authText.password} required
               labelAction={<TextLink to={ROUTES.forgotPassword}>Forgot password?</TextLink>} />
           )} />
-        <FormActions submitLabel="Sign in" />
+        <FormField control={form.control} name="remember"
+          render={(field) => <Checkbox {...field} label="Keep me signed in for 30 days" />} />
+        <FormActions submitLabel="Sign in" fullWidth />
       </Form>
     </AuthPage>
   );

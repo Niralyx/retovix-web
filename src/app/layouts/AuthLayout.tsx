@@ -1,13 +1,20 @@
 import { Suspense, type ReactNode } from 'react';
 import { Outlet } from 'react-router-dom';
+import { AppLogo } from '@/components/layout/logo';
 import { SectionLoader } from '@/components/ui/loader';
 
-/** Login, register and reset pages. */
+/** Login, register and reset pages with bottom retail streetscape illustration. */
 export function AuthLayout({ logo, children }: { logo?: ReactNode; children?: ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
-      {logo}
-      <div className="w-full max-w-md rounded-md border border-line bg-surface p-6">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-hidden bg-page p-4 sm:p-6">
+      <img
+        src="/images/auth-street-bg.svg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none md:left-0 md:translate-x-0"
+      />
+      <div className="relative z-10 w-full max-w-md rounded-md border border-line bg-surface p-6 sm:p-8">
+        <div className="mb-6">{logo ?? <AppLogo />}</div>
         <Suspense fallback={<SectionLoader />}>{children ?? <Outlet />}</Suspense>
       </div>
     </main>
