@@ -1,4 +1,4 @@
-import { Check, Minus } from 'lucide-react';
+import { Minus } from 'lucide-react';
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { fieldText } from '@/constants/field-text';
 import { useControllableState } from '@/hooks/useControllableState';
@@ -13,6 +13,13 @@ export const choiceBoxClass = cn(
   'peer size-4 shrink-0 appearance-none border border-control-line bg-surface',
   'checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary',
   'disabled:cursor-not-allowed disabled:bg-subtle disabled:checked:border-muted disabled:checked:bg-muted',
+  focusRing,
+);
+
+const checkboxBoxClass = cn(
+  'peer size-4 shrink-0 appearance-none rounded-none border border-control-line bg-surface transition-colors',
+  'hover:border-muted checked:border-control-line checked:bg-surface indeterminate:border-primary indeterminate:bg-surface',
+  'disabled:cursor-not-allowed disabled:bg-subtle disabled:checked:border-line disabled:checked:bg-subtle',
   focusRing,
 );
 
@@ -41,7 +48,6 @@ export function CheckboxBox(props: BoxProps) {
   useEffect(() => {
     if (boxRef.current) boxRef.current.indeterminate = indeterminate;
   }, [indeterminate]);
-  const Icon = indeterminate ? Minus : Check;
   return (
     <span className="relative inline-flex align-middle">
       <input
@@ -49,13 +55,30 @@ export function CheckboxBox(props: BoxProps) {
         ref={mergedRef}
         type="checkbox"
         onChange={(event) => onChange(event.target.checked)}
-        className={cn(choiceBoxClass, 'rounded-none', invalid && 'border-danger')}
+        className={cn(checkboxBoxClass, invalid && 'border-danger')}
       />
-      <Icon
-        aria-hidden
-        strokeWidth={3}
-        className="pointer-events-none absolute inset-0 m-auto hidden size-3 text-on-primary peer-checked:block peer-indeterminate:block"
-      />
+      {indeterminate ? (
+        <Minus
+          aria-hidden
+          strokeWidth={2.75}
+          className="pointer-events-none absolute inset-0 m-auto hidden size-3 text-primary peer-indeterminate:block peer-disabled:text-muted"
+        />
+      ) : (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 18 16"
+          fill="none"
+          className="pointer-events-none absolute -top-0.5 -right-1 hidden size-[17px] text-primary peer-checked:block peer-disabled:text-muted"
+        >
+          <path
+            d="M3.5 8.5L7.2 12.2L16.2 2"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
     </span>
   );
 }
