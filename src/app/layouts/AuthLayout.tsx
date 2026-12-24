@@ -3,10 +3,16 @@ import { Outlet } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
 import { SectionLoader } from '@/components/ui/loader';
 
-/** Login, register and reset pages with bottom retail streetscape illustration. */
+/** Login, register and reset pages framed by top cloud/POS accents and bottom retail streetscape. */
 export function AuthLayout({ logo, children }: { logo?: ReactNode; children?: ReactNode }) {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-hidden bg-page p-4 sm:p-6">
+      <img
+        src="/images/auth-top-bg.svg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none md:left-0 md:translate-x-0"
+      />
       <img
         src="/images/auth-street-bg.svg"
         alt=""
