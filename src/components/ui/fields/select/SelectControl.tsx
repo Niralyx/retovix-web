@@ -336,7 +336,7 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
         popup={popup}
         moveFocus={searchable}
         initialFocus={searchRef}
-        className={cn('flex flex-col overflow-hidden', bare && 'w-72')}
+        className={cn('flex flex-col overflow-hidden', bare && 'w-64')}
         {...(searchable ? { role: 'dialog', 'aria-labelledby': labelId, 'aria-label': ariaLabel } : {})}
       >
         {searchable && (
@@ -402,7 +402,8 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
                   onMouseMove={() => active !== i && setActive(i)}
                   onClick={() => void pick(row)}
                   className={cn(
-                    'flex min-h-control items-center gap-2 rounded-md px-2 py-1.5',
+                    'flex items-center gap-2 rounded-md px-2',
+                    bare ? 'min-h-8 py-1 text-sm' : 'min-h-control py-1.5',
                     off ? 'cursor-not-allowed text-muted opacity-60' : 'cursor-pointer',
                     i === active && !off && 'bg-subtle',
                     isSelected && 'font-medium',
@@ -411,7 +412,7 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
                   {row.kind === 'create' && <Plus aria-hidden className="size-4 shrink-0" />}
                   {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
                   {option?.badge && (
-                    <span className="w-8 shrink-0 text-xs text-muted">{option.badge}</span>
+                    <span className="w-6 shrink-0 font-mono text-xs text-muted">{option.badge}</span>
                   )}
                   <span className="min-w-0 flex-1 break-words">
                     {row.kind === 'all' && fieldText.selectAll}

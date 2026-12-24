@@ -114,9 +114,11 @@ export function PhoneControl(props: PhoneInputProps) {
             </span>
           )}
           renderOption={(o) => (
-            <span className="flex justify-between gap-2">
-              <span>{o.label}</span>
-              <span className="text-muted">+{getCountryCallingCode(asCountry(o.value))}</span>
+            <span className="flex items-center justify-between gap-2">
+              <span className="truncate">{o.label}</span>
+              <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
+                +{getCountryCallingCode(asCountry(o.value))}
+              </span>
             </span>
           )}
         />
