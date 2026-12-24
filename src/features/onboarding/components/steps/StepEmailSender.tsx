@@ -28,7 +28,7 @@ export function StepEmailSender({ initial, isSaving, onBack, onSkip, onSave }: P
   const form = useForm<EmailSenderData>({ defaultValues: initial });
   const mode = useWatch({ control: form.control, name: 'mode' });
   const fromEmail = useWatch({ control: form.control, name: 'fromEmail' });
-  const [testDone, setTestDone] = useState(Boolean(initial.testSent));
+  const [testDone, setTestDone] = useState(false);
   const testEmail = useSendTestEmail();
 
   const sendTest = async () => {
@@ -43,7 +43,7 @@ export function StepEmailSender({ initial, isSaving, onBack, onSkip, onSave }: P
   };
 
   return (
-    <Form form={form} onSubmit={(values) => onSave({ ...values, testSent: testDone, skipped: false })}>
+    <Form form={form} onSubmit={onSave}>
       <FormSection
         title="Invoice & receipt email sender"
         description="Customers receive receipts and credit statements from this sender."

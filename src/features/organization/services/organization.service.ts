@@ -1,5 +1,6 @@
 import { toAuthUser, type ApiAccount } from '@/features/auth/services/auth.service';
 import { api, type ApiAnswer } from '@/services/api';
+import type { OpenBusiness } from '@/services/session';
 import type {
   BusinessSetupInput, Organization, Plan, Provisioning, SignupInput, Subscription, Verification,
 } from '../types/organization.types';
@@ -25,6 +26,9 @@ export const organizationService = {
     data(api.post<ApiAnswer<Provisioning>>('/organizations', input, { headers: { 'Idempotency-Key': requestKey } })),
   provisioning: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<Provisioning>>(`/organizations/${id}/provisioning`, { signal })),
   list: async (signal?: AbortSignal) => (await data(api.get<ApiAnswer<{ tenants: Organization[] }>>('/organizations', { signal }))).tenants,
+  /** A token for this business. */
+  open: (tenantId: string) =>
+    data(api.post<ApiAnswer<{ accessToken: string; tenant: OpenBusiness }>>('/organization/auth/select-tenant', { tenantId })),
 
   plans: (signal?: AbortSignal) => data(api.get<ApiAnswer<Plan[]>>('/organization/plans', { signal, ...open })),
   changePlan: (id: string, plan: Pick<Subscription, 'plan' | 'billing'>) =>

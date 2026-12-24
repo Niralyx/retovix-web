@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { organizationRoutes } from '@/app/router/organization.routes';
-import { AuthProvider } from '@/features/auth';
+import { AuthProvider, BusinessRoute, ProtectedRoute } from '@/features/auth';
+import { api } from '@/services/api';
 import { session } from '@/services/session';
 // The routes load the pages on demand, which takes longer the first time than the tests wait.
 import './index';
@@ -21,7 +22,7 @@ const subscription = {
   trialDaysLeft: 15, locations: 1, currency: 'INR', perMonthMinor: 129_900, perPeriodMinor: 1_558_800,
 };
 const organization = {
-  id: 'm1', tenantId: 't1', orgId: '60148273915', name: 'Siva Mart', status: 'active', role: 'Owner', isDefault: true,
+  id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', isDefault: true,
   country: 'IN', state: 'Tamil Nadu', createdAt: '2026-12-24T06:00:00.000Z', subscription, dashboardUrl: 'http://localhost:5173/?tenant=siva-mart',
 };
 const provisioning = (status: string, state: string) => ({
@@ -39,7 +40,7 @@ beforeEach(() => {
   answers = {
     'POST /organization/auth/refresh': signedOut,
     'GET /organization/plans': { data: [{ code: 'professional', name: 'Professional', currency: 'INR', monthlyMinor: 159_900, yearlyMinor: 129_900, trialDays: 15 }] },
-    'POST /auth/select-tenant': { data: { tenant: {} } },
+    'POST /organization/auth/select-tenant': { data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } },
   };
   calls = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit = {}) => {
@@ -63,7 +64,10 @@ afterEach(() => {
 const sent = (key: string) => calls.filter((call) => call.key === key);
 
 function start(path: string) {
-  const router = createMemoryRouter([{ path: '/', element: <p>Dashboard</p> }, ...organizationRoutes], { initialEntries: [path] });
+  const router = createMemoryRouter([
+    { element: <ProtectedRoute />, children: [{ element: <BusinessRoute />, children: [{ path: '/', element: <p>Dashboard</p> }] }] },
+    ...organizationRoutes,
+  ], { initialEntries: [path] });
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AuthProvider>
@@ -119,7 +123,7 @@ it('goes from a chosen plan through sign-up, code and business setup into the ne
   await user.click(screen.getByRole('button', { name: 'Get Started' }));
   expect(await screen.findByText('Dashboard', undefined, { timeout: 5000 })).toBeVisible();
   expect(at()).toBe('/?tenant=siva-mart');
-  expect(sent('POST /auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't1' }]);
+  expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't1' }]);
 
   const [created] = sent('POST /organizations');
   expect(created?.body).toMatchObject({
@@ -180,12 +184,12 @@ it.each([
 it('opens a business from the list, and stays there when it cannot', async () => {
   Object.assign(answers, signedIn, {
     'GET /organizations': { data: { tenants: [organization, { ...organization, id: 'm2', tenantId: 't2', name: 'Siva Cafe' }] } },
-    'POST /auth/select-tenant': [{ status: 404, code: 'NOT_FOUND', message: 'Business not found' }, { data: { tenant: {} } }],
+    'POST /organization/auth/select-tenant': [{ status: 404, code: 'NOT_FOUND', message: 'Not found.' }, { data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } }],
   });
   const { user, at } = start('/organizations');
   expect((await screen.findAllByText('Professional trial: 15 days left'))[0]).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Go to Siva Mart' }));
-  await waitFor(() => expect(sent('POST /auth/select-tenant')).toHaveLength(1));
+  await waitFor(() => expect(sent('POST /organization/auth/select-tenant')).toHaveLength(1));
   expect(at()).toBe('/organizations');
   await user.click(await screen.findByRole('button', { name: 'Go to Siva Mart' }));
   await waitFor(() => expect(at()).toBe('/?tenant=siva-mart'));
@@ -234,4 +238,59 @@ it('leads the old business list to my organizations', async () => {
   const { at } = start('/select-business');
   expect(await screen.findByText('Siva Mart')).toBeVisible();
   expect(at()).toBe('/organizations');
+});
+
+const cafe = { ...organization, id: 'm2', tenantId: 't2', slug: 'siva-cafe', name: 'Siva Cafe', dashboardUrl: 'http://localhost:5173/?tenant=siva-cafe' };
+
+it('a dashboard link opens its own business, also while another one is open', async () => {
+  Object.assign(answers, signedIn, {
+    'POST /organization/auth/refresh': { data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } },
+    'GET /organizations': { data: { tenants: [organization, cafe] } },
+    'POST /organization/auth/select-tenant': { data: { accessToken: 'token-t2', tenant: { id: 't2', slug: 'siva-cafe' } } },
+  });
+  session.setBusiness({ id: 't1', slug: 'siva-mart' });
+  const { at } = start('/?tenant=siva-cafe');
+  expect(await screen.findByText('Dashboard')).toBeVisible();
+  expect(at()).toBe('/?tenant=siva-cafe');
+  expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't2' }]);
+  expect(session.getToken()).toBe('token-t2');
+});
+
+it('a reload keeps the open business, and one that may not be opened any more leads to the list', async () => {
+  Object.assign(answers, signedIn, {
+    'POST /organization/auth/refresh': [{ data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } }],
+    'GET /organizations': { data: { tenants: [{ ...organization, status: 'suspended', dashboardUrl: null }, cafe] } },
+  });
+  session.setBusiness({ id: 't1', slug: 'siva-mart' });
+  start('/');
+  expect(await screen.findByText('Dashboard')).toBeVisible();
+  expect(sent('POST /organization/auth/refresh')[0]?.body).toEqual({ tenantId: 't1' });
+  cleanup();
+
+  answers['POST /organization/auth/refresh'] = { data: { accessToken: 'token', tenant: null } };
+  const { at } = start('/');
+  await waitFor(() => expect(at()).toBe('/organizations'));
+  expect(session.getBusiness()).toBeNull();
+});
+
+it('a renewal that ends after switching does not bring the old business back', async () => {
+  session.setBusiness({ id: 't1', slug: 'siva-mart' });
+  answers['POST /organization/auth/refresh'] = { data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } };
+  const renewed = api.refresh();
+  session.setToken('token-t2');
+  session.setBusiness({ id: 't2', slug: 'siva-cafe' });
+  expect(await renewed).toBe('token-t2');
+  expect(session.getBusiness()?.id).toBe('t2');
+});
+
+it('keeps saved logins out of the sign-in fields until the person enters the form', async () => {
+  const { user } = start('/organization/login');
+  const email = await screen.findByLabelText(/^Email/);
+  const password = screen.getByLabelText(/^Password/);
+  expect([email, password].map((field) => field.hasAttribute('readonly'))).toEqual([true, true]);
+  await user.tab();
+  // Both at once, so a chosen login fills both.
+  expect([email, password].map((field) => field.hasAttribute('readonly'))).toEqual([false, false]);
+  expect(email).toHaveAttribute('autocomplete', 'username');
+  expect(password).toHaveAttribute('autocomplete', 'current-password');
 });

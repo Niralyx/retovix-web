@@ -64,6 +64,7 @@ export interface Organization {
   id: string;
   tenantId: string;
   orgId: string;
+  slug: string;
   name: string;
   status: OrganizationStatus;
   role: string;

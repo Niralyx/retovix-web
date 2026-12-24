@@ -1,7 +1,7 @@
 import { env } from '@/config/env';
 import { createApiClient } from './api-client';
 import { ApiError } from './api-error';
-import { session } from './session';
+import { session, type OpenBusiness } from './session';
 
 /** Unwraps `{ data, meta }` envelopes returned by Retovix API while preserving direct payloads. */
 export function unwrapData<T>(payload: T | { data: T }): T {
@@ -19,7 +19,7 @@ export interface ApiAnswer<T> {
 }
 
 /** Not in the API yet. Remove each one when it is built. */
-const NOT_BUILT = ['/auth/select-tenant', '/invitations/accept', '/tenant/', '/staff/invitations'];
+const NOT_BUILT = ['/invitations/accept', '/tenant/email/', '/staff/invitations'];
 
 const fetchWithSamples: typeof globalThis.fetch | undefined = env.mock
   ? async (input, init) => {
@@ -37,19 +37,24 @@ export const api = createApiClient({
   onSessionEnd: session.end,
   fetch: fetchWithSamples,
   refresh: async () => {
+    const before = session.getBusiness()?.id;
     try {
-      const response = await api.post<{ accessToken: string } | { data: { accessToken: string } }>(
+      const { data } = await api.post<ApiAnswer<{ accessToken: string; tenant: OpenBusiness | null }>>(
         '/organization/auth/refresh',
-        undefined,
+        before ? { tenantId: before } : undefined,
         { skipAuth: true },
       );
-      const { accessToken } = unwrapData(response);
+      // Another business was opened meanwhile: its token is the right one.
+      if (session.getBusiness()?.id !== before && session.getToken()) return session.getToken();
+      const { accessToken, tenant } = data;
       session.setToken(accessToken);
+      session.setBusiness(tenant ?? null);
       return accessToken;
     } catch (error) {
       // Only a clear "no" ends the session. Network failures do not.
       if (error instanceof ApiError && [400, 401, 403].includes(error.status)) {
         session.setToken(null);
+        session.setBusiness(null);
         return null;
       }
       throw error;

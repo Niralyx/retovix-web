@@ -1,6 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelectTenant } from '@/features/onboarding';
+import { session } from '@/services/session';
+import { organizationKeys, organizationService } from '../services/organization.service';
 
 interface Openable {
   tenantId: string;
@@ -10,12 +12,16 @@ interface Openable {
 /** Chooses the business on the server, then opens its dashboard inside this app. */
 export function useOpenOrganization() {
   const navigate = useNavigate();
-  const { mutateAsync: select } = useSelectTenant();
+  const client = useQueryClient();
   return useCallback(
     async ({ tenantId, dashboardUrl }: Openable) => {
-      await select(tenantId);
+      const { accessToken, tenant } = await organizationService.open(tenantId);
+      session.setToken(accessToken);
+      session.setBusiness(tenant);
+      // Data of the business before must never show in this one.
+      client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== organizationKeys.list[0] });
       await navigate(dashboardUrl ? `/${new URL(dashboardUrl).search}` : '/', { replace: true });
     },
-    [navigate, select],
+    [navigate, client],
   );
 }

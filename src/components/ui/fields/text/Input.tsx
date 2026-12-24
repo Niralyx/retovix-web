@@ -16,6 +16,8 @@ export interface InputProps
   type?: 'text' | 'email' | 'tel' | 'url' | 'password' | 'search';
   value?: string | number | null;
   defaultValue?: string | number;
+  /** The browser does not fill in saved logins while this is true. Turn it off when the person enters the form. */
+  holdAutofill?: boolean;
   /** Button at the far right of the box. */
   action?: ReactNode;
   /** Content between the box and its messages. */
@@ -28,7 +30,7 @@ export function Input(props: InputProps) {
   const { shell, aria, state, controlClassName, rest } = useField(props);
   const {
     leftIcon, rightIcon, prefix, suffix, clearable, onClear, maxLength, showCount,
-    action, footer, type = 'text', value, defaultValue, onChange, ref, ...input
+    action, footer, holdAutofill = false, type = 'text', value, defaultValue, onChange, ref, ...input
   } = rest;
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -70,7 +72,7 @@ export function Input(props: InputProps) {
           type={type}
           maxLength={maxLength}
           disabled={state.disabled}
-          readOnly={state.readOnly}
+          readOnly={state.readOnly || holdAutofill}
           {...(value === undefined ? { defaultValue } : { value: text })}
           onChange={(event) => {
             setInner(event.target.value);

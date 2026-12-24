@@ -2,7 +2,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Form, FormField, FormSection, RepeatableFields } from '@/components/form';
 import { Alert } from '@/components/ui/alert';
 import { CurrencyInput, Dropdown, Input, PercentInput, TagsInput, type Option } from '@/components/ui/fields';
-import type { CatalogSetupData } from '../../types/onboarding.types';
+import type { CatalogSetupData, StarterProductItem } from '../../types/onboarding.types';
 import { StepActions } from './StepActions';
 
 const UNIT_OPTIONS: Option<string>[] = [
@@ -11,8 +11,11 @@ const UNIT_OPTIONS: Option<string>[] = [
   { value: 'g', label: 'Gram (g)' },
   { value: 'pack', label: 'Pack' },
   { value: 'box', label: 'Box' },
-  { value: 'litre', label: 'Litre (L)' },
+  { value: 'l', label: 'Litre (L)' },
+  { value: 'ml', label: 'Millilitre (ml)' },
 ];
+
+const emptyProduct: StarterProductItem = { name: '', sku: '', category: null, unit: 'piece', price: null, taxRate: null };
 
 interface Props {
   initial: CatalogSetupData;
@@ -23,7 +26,10 @@ interface Props {
 }
 
 export function StepProducts({ initial, currency, isSaving, onBack, onSave }: Props) {
-  const form = useForm<CatalogSetupData>({ defaultValues: initial });
+  const form = useForm<CatalogSetupData>({
+    // The first product is already open to fill in.
+    defaultValues: initial.starterProducts.length ? initial : { ...initial, starterProducts: [emptyProduct] },
+  });
   const categories = useWatch({ control: form.control, name: 'categories' }) ?? [];
   const categoryOptions: Option<string>[] = categories.map((c) => ({ value: c, label: c }));
 
@@ -56,7 +62,7 @@ export function StepProducts({ initial, currency, isSaving, onBack, onSave }: Pr
         name="starterProducts"
         label="Starter products"
         itemLabel="Product"
-        newItem={{ name: '', sku: '', category: categories[0] ?? null, unit: 'piece', price: null, taxRate: 5 }}
+        newItem={{ ...emptyProduct, category: categories[0] ?? null }}
         min={1}
         render={(index) => (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

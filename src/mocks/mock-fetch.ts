@@ -1,6 +1,4 @@
-import { env } from '@/config/env';
 import meTenantsData from './data/me-tenants.json';
-import onboardingData from './data/tenant-onboarding.json';
 
 interface MockTenantRecord {
   id: string;
@@ -17,9 +15,7 @@ interface MockTenantRecord {
   onboardingStep: number;
 }
 
-let memberships: MockTenantRecord[] = structuredClone(meTenantsData.tenants);
 let invitations = structuredClone(meTenantsData.pendingInvitations);
-let onboardingState = structuredClone(onboardingData);
 
 function wait(ms: number, signal?: AbortSignal | null) {
   return new Promise<void>((resolve, reject) => {
@@ -51,14 +47,6 @@ function readJson(init?: RequestInit): Record<string, unknown> {
   }
 }
 
-/** Businesses from the real API, so a new one can be opened with its own name. */
-async function realOrganizations(init?: RequestInit): Promise<MockTenantRecord[]> {
-  const authorization = new Headers(init?.headers).get('Authorization') ?? '';
-  const answer = await globalThis.fetch(`${env.apiUrl}/organizations`, { headers: { Authorization: authorization }, signal: init?.signal ?? null });
-  if (!answer.ok) return [];
-  return ((await answer.json()) as { data: { tenants: MockTenantRecord[] } }).data.tenants;
-}
-
 export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   await wait(240, init?.signal);
   const url = new URL(typeof input === 'string' ? input : input.toString(), 'http://localhost');
@@ -66,19 +54,6 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = readJson(init);
 
-  if (path === '/auth/select-tenant' && method === 'POST') {
-    const found = [...memberships, ...(await realOrganizations(init))].find((m) => m.tenantId === body.tenantId);
-    if (!found) return json({ error: { code: 'NOT_FOUND', message: 'Business not found' } }, 404);
-    onboardingState = {
-      ...onboardingState,
-      tenantId: found.tenantId,
-      tenantName: found.name,
-      businessType: found.businessType,
-      completed: found.onboardingCompleted,
-      currentStep: found.onboardingStep || 1,
-    };
-    return json({ accessToken: `mock-tenant-${found.tenantId}`, tenant: found });
-  }
   if (path === '/invitations/accept' && method === 'POST') {
     const token = typeof body.token === 'string' ? body.token : '';
     const invite = invitations.find((i) => i.token === token || i.id === token);
@@ -100,30 +75,9 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
       onboardingCompleted: false,
       onboardingStep: 1,
     };
-    memberships = [joined, ...memberships];
     return json({ tenant: joined });
   }
 
-  if (path === '/tenant/onboarding' && method === 'GET') return json(onboardingState);
-  if (path === '/tenant/onboarding' && method === 'PATCH') {
-    onboardingState = { ...onboardingState, ...body } as typeof onboardingState;
-    memberships = memberships.map((m) =>
-      m.tenantId === onboardingState.tenantId
-        ? { ...m, onboardingCompleted: onboardingState.completed, onboardingStep: onboardingState.currentStep }
-        : m,
-    );
-    return json(onboardingState);
-  }
-  const modMatch = path.match(/^\/tenant\/modules\/([^/]+)$/);
-  if (modMatch && method === 'PUT') {
-    onboardingState = {
-      ...onboardingState,
-      modules: onboardingState.modules.map((mod) =>
-        mod.code === modMatch[1] ? { ...mod, enabled: Boolean(body.enabled) } : mod,
-      ),
-    };
-    return json({ ok: true });
-  }
   if (path === '/tenant/email/test' && method === 'POST') return json({ sent: true });
   if (path === '/staff/invitations' && method === 'POST') {
     return json({ sentCount: Array.isArray(body.invites) ? body.invites.length : 1 });

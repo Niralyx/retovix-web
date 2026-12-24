@@ -26,6 +26,7 @@ export const authService = {
   async signIn(credentials: Credentials): Promise<AuthUser> {
     const { data } = await api.post<ApiAnswer<{ accessToken: string }>>('/organization/auth/login', credentials, { skipAuth: true });
     session.setToken(data.accessToken);
+    session.setBusiness(null);
     return account();
   },
 

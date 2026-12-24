@@ -4,7 +4,7 @@ import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { RouteErrorPage } from '@/app/pages/StatusPages';
 import { PageLoader } from '@/components/ui/loader';
 import { ROUTES } from '@/config/routes';
-import { GuestRoute, ProtectedRoute } from '@/features/auth';
+import { BusinessRoute, GuestRoute, ProtectedRoute } from '@/features/auth';
 import { OnboardingShell } from '@/features/onboarding';
 import { appRoutes } from './app.routes';
 import { authRoutes } from './auth.routes';
@@ -26,8 +26,8 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute loader={<PageLoader />} loginPath={ROUTES.login} />,
         children: [
           {
-            element: <OnboardingShell />,
-            children: onboardingRoutes,
+            element: <BusinessRoute />,
+            children: [{ element: <OnboardingShell />, children: onboardingRoutes }],
           },
           {
             element: <AppShell />,

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { onboardingService } from '../services/onboarding.service';
-import type { OnboardingState, StaffInviteRow } from '../types/onboarding.types';
+import type { OnboardingStep, StaffInviteRow } from '../types/onboarding.types';
 
 export const onboardingKeys = {
   all: ['onboarding'] as const,
@@ -15,16 +15,6 @@ export function useMyTenants() {
   });
 }
 
-export function useSelectTenant() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (tenantId: string) => onboardingService.selectTenant(tenantId),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: onboardingKeys.all });
-    },
-  });
-}
-
 export function useOnboardingWizard() {
   return useQuery({
     queryKey: onboardingKeys.wizard(),
@@ -35,17 +25,12 @@ export function useOnboardingWizard() {
 export function useSaveOnboarding() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (patch: Partial<OnboardingState>) => onboardingService.saveOnboarding(patch),
+    mutationFn: (input: OnboardingStep | { skip: number }) =>
+      'skip' in input ? onboardingService.skipStep(input.skip) : onboardingService.saveStep(input),
     onSuccess: (next) => {
       qc.setQueryData(onboardingKeys.wizard(), next);
       void qc.invalidateQueries({ queryKey: onboardingKeys.tenants() });
     },
-  });
-}
-
-export function useToggleModule() {
-  return useMutation({
-    mutationFn: ({ code, enabled }: { code: string; enabled: boolean }) => onboardingService.toggleModule(code, enabled),
   });
 }
 

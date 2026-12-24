@@ -1,5 +1,5 @@
 import { ArrowRight, Building2, CheckCircle2, ListChecks } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { PageContainer, PageHeader } from '@/components/layout/page';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
@@ -10,23 +10,14 @@ import { ROUTES } from '@/config/routes';
 import { useMyTenants, useOnboardingWizard } from '@/features/onboarding';
 
 export function HomePage() {
-  const [params] = useSearchParams();
-  const launchedTenant = params.get('tenant');
-  const launchedName = params.get('name');
-  const launchedPlan = params.get('plan');
   const tenants = useMyTenants();
   const wizard = useOnboardingWizard();
 
   return (
     <PageContainer>
       <PageHeader
-        title={launchedName ? `${launchedName} — Dashboard` : 'Dashboard'}
-        description={
-          launchedTenant
-            ? `Active tenant workspace: ${launchedTenant}. Complete your shop setup and start POS billing.`
-            : 'Open your provisioned business workspace, complete initial shop setup, and manage daily POS operations.'
-        }
-        badge={launchedPlan ? <Badge variant="info">{launchedPlan.toUpperCase()}</Badge> : undefined}
+        title={wizard.data?.tenantName ?? 'Dashboard'}
+        description="Complete your shop setup and start POS billing."
         actions={
           <Link to={ROUTES.organizations}>
             <Button variant="outline" leftIcon={Building2}>

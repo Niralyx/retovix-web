@@ -17,11 +17,7 @@ import { StepModules } from '../components/steps/StepModules';
 import { StepOpeningStock } from '../components/steps/StepOpeningStock';
 import { StepProducts } from '../components/steps/StepProducts';
 import { useOnboardingWizard, useSaveOnboarding, useSendStaffInvites } from '../hooks/useOnboarding';
-import type { OnboardingState } from '../types/onboarding.types';
-
-function mergeCompleted(existing: number[], step: number) {
-  return existing.includes(step) ? existing : [...existing, step].sort((a, b) => a - b);
-}
+import type { OnboardingStep } from '../types/onboarding.types';
 
 export function OnboardingWizardPage() {
   const navigate = useNavigate();
@@ -30,27 +26,21 @@ export function OnboardingWizardPage() {
   const sendInvites = useSendStaffInvites();
   const [stepOverride, setStepOverride] = useState<number | null>(null);
 
-  const persist = async (patch: Partial<OnboardingState>, completedStep: number, nextStep: number, finish = false) => {
-    const current = wizard.data;
-    if (!current) return;
-    const completedSteps = mergeCompleted(current.completedSteps, completedStep);
-    try {
-      await saveOnboarding.mutateAsync({
-        ...patch,
-        completedSteps,
-        currentStep: finish ? 8 : nextStep,
-        completed: finish || current.completed,
-      });
-      if (finish) {
-        toast.success('Shop onboarding complete. Your POS workspace is ready.');
-        await navigate(ROUTES.home);
-      } else {
-        setStepOverride(nextStep);
-      }
-    } catch (error) {
-      toast.error(getErrorMessage(error));
+  /** Errors go back to the form, which shows them below the fields. */
+  const save = async (input: OnboardingStep | { skip: number }) => {
+    const step = 'skip' in input ? input.skip : input.step;
+    const next = await saveOnboarding.mutateAsync(input);
+    if (step < 8) return setStepOverride(step + 1);
+    if (next.completed) {
+      toast.success('Shop setup complete.');
+      await navigate(ROUTES.home);
+    } else {
+      toast.info(`Saved. Step ${next.currentStep} is still open.`);
+      setStepOverride(next.currentStep);
     }
   };
+  /** For buttons outside a form. */
+  const saveOrToast = (input: OnboardingStep | { skip: number }) => save(input).catch((error: unknown) => void toast.error(getErrorMessage(error)));
 
   return (
     <PageContainer>
@@ -85,7 +75,7 @@ export function OnboardingWizardPage() {
                   <StepBusinessDetails
                     initial={state.businessDetails}
                     isSaving={saveOnboarding.isPending}
-                    onSave={(businessDetails) => persist({ businessDetails }, 1, 2)}
+                    onSave={(values) => save({ step: 1, values })}
                   />
                 )}
                 {activeStep === 2 && (
@@ -93,7 +83,7 @@ export function OnboardingWizardPage() {
                     initial={state.currencyTax}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(1)}
-                    onSave={(currencyTax) => persist({ currencyTax }, 2, 3)}
+                    onSave={(values) => save({ step: 2, values })}
                   />
                 )}
                 {activeStep === 3 && (
@@ -101,7 +91,7 @@ export function OnboardingWizardPage() {
                     initial={state.branch}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(2)}
-                    onSave={(branch) => persist({ branch }, 3, 4)}
+                    onSave={(values) => save({ step: 3, values })}
                   />
                 )}
                 {activeStep === 4 && (
@@ -110,7 +100,7 @@ export function OnboardingWizardPage() {
                     businessType={state.businessType}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(3)}
-                    onSave={(modules) => persist({ modules }, 4, 5)}
+                    onSave={(values) => saveOrToast({ step: 4, values })}
                   />
                 )}
                 {activeStep === 5 && (
@@ -119,7 +109,7 @@ export function OnboardingWizardPage() {
                     currency={currency}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(4)}
-                    onSave={(catalog) => persist({ catalog }, 5, 6)}
+                    onSave={(values) => save({ step: 5, values })}
                   />
                 )}
                 {activeStep === 6 && (
@@ -128,8 +118,8 @@ export function OnboardingWizardPage() {
                     currency={currency}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(5)}
-                    onSkip={() => void persist({ openingStock: { ...state.openingStock, skipped: true } }, 6, 7)}
-                    onSave={(openingStock) => persist({ openingStock }, 6, 7)}
+                    onSkip={() => void saveOrToast({ skip: 6 })}
+                    onSave={(values) => save({ step: 6, values })}
                   />
                 )}
                 {activeStep === 7 && (
@@ -137,8 +127,8 @@ export function OnboardingWizardPage() {
                     initial={state.emailSender}
                     isSaving={saveOnboarding.isPending}
                     onBack={() => setStepOverride(6)}
-                    onSkip={() => void persist({ emailSender: { ...state.emailSender, skipped: true } }, 7, 8)}
-                    onSave={(emailSender) => persist({ emailSender }, 7, 8)}
+                    onSkip={() => void saveOrToast({ skip: 7 })}
+                    onSave={(values) => save({ step: 7, values })}
                   />
                 )}
                 {activeStep === 8 && (
@@ -147,12 +137,10 @@ export function OnboardingWizardPage() {
                     defaultBranch={state.branch.branchName}
                     isSaving={saveOnboarding.isPending || sendInvites.isPending}
                     onBack={() => setStepOverride(7)}
-                    onSkip={() => void persist({ staffInvites: { ...state.staffInvites, skipped: true } }, 8, 8, true)}
-                    onSave={async (staffInvites) => {
-                      if (staffInvites.invites.length > 0) {
-                        await sendInvites.mutateAsync(staffInvites.invites);
-                      }
-                      await persist({ staffInvites }, 8, 8, true);
+                    onSkip={() => void saveOrToast({ skip: 8 })}
+                    onSave={async (values) => {
+                      if (values.invites.length > 0) await sendInvites.mutateAsync(values.invites);
+                      await save({ step: 8, values });
                     }}
                   />
                 )}

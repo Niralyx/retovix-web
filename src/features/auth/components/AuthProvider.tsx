@@ -62,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signedInAs: (accessToken, user) => {
         client.clear();
         session.setToken(accessToken);
+        session.setBusiness(null);
         setState({ status: 'signedIn', user });
       },
       signOut: async () => {

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
@@ -14,19 +15,22 @@ export function OrganizationLoginPage() {
   const { signIn } = useAuth();
   const state = useLocation().state as { message?: string } | null;
   const form = useForm({ defaultValues: { email: '', password: '', remember: false } });
+  // Browsers put a saved login into the fields when the page opens. Here it is only offered once the person enters the form.
+  const [entered, setEntered] = useState(false);
+  const enter = () => setEntered(true);
 
   return (
     <AuthLayout>
-      <h2 className="text-center text-lg font-bold text-foreground">Sign in to your organization</h2>
+      <h2 className="text-lg font-bold text-foreground">Sign in to your organization</h2>
       {state?.message && <Alert variant="success" className="mt-3">{state.message}</Alert>}
-      <Form form={form} onSubmit={signIn} className="mt-4 gap-3">
+      <Form form={form} onSubmit={signIn} onFocusCapture={enter} onPointerDownCapture={enter} className="mt-4 gap-3">
         <FormField control={form.control} name="email" rules={emailRules}
           render={(field) => (
-            <EmailInput {...field} showIcon clearable label="Email" hideLabel placeholder="you@company.com" autoComplete="username" required />
+            <EmailInput {...field} holdAutofill={!entered} showIcon clearable label="Email" hideLabel placeholder="you@company.com" autoComplete="username" required />
           )} />
         <FormField control={form.control} name="password" rules={{ required: 'Enter your password' }}
           render={(field) => (
-            <PasswordInput {...field} showIcon label="Password" hideLabel placeholder="Password" autoComplete="current-password" required />
+            <PasswordInput {...field} holdAutofill={!entered} showIcon label="Password" hideLabel placeholder="Password" autoComplete="current-password" required />
           )} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <FormField control={form.control} name="remember" render={(field) => <Checkbox {...field} label="Keep me signed in" />} />

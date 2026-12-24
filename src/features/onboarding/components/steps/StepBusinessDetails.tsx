@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useFormState } from 'react-hook-form';
 import { Form, FormField, FormSection } from '@/components/form';
 import { AddressFields, EmailInput, Input, PhoneInput } from '@/components/ui/fields';
 import type { BusinessDetailsData } from '../../types/onboarding.types';
@@ -12,6 +12,11 @@ interface Props {
 
 export function StepBusinessDetails({ initial, isSaving, onSave }: Props) {
   const form = useForm<BusinessDetailsData>({ defaultValues: initial });
+  const { errors } = useFormState({ control: form.control });
+  const addressErrors = errors.address && {
+    country: errors.address.country?.message, state: errors.address.state?.message, city: errors.address.city?.message,
+    line1: errors.address.line1?.message, line2: errors.address.line2?.message, postalCode: errors.address.postalCode?.message,
+  };
 
   return (
     <Form form={form} onSubmit={onSave}>
@@ -77,6 +82,7 @@ export function StepBusinessDetails({ initial, isSaving, onSave }: Props) {
               onChange={field.onChange}
               onBlur={field.onBlur}
               name={field.name}
+              {...(addressErrors ? { errors: addressErrors } : {})}
               required
             />
           )}

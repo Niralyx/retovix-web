@@ -25,7 +25,7 @@ export function StepInviteStaff({ initial, defaultBranch, isSaving, onBack, onSk
   const form = useForm<StaffInvitesData>({ defaultValues: initial });
 
   return (
-    <Form form={form} onSubmit={(values) => onSave({ ...values, skipped: false })}>
+    <Form form={form} onSubmit={onSave}>
       <Alert variant="info" title="Final step (optional)">
         Invite cashiers or branch managers now by email, or finish setup and invite your team anytime from Staff &amp; Invitations.
       </Alert>

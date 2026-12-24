@@ -18,7 +18,7 @@ export function StepOpeningStock({ initial, currency, isSaving, onBack, onSkip, 
   const form = useForm<OpeningStockData>({ defaultValues: initial });
 
   return (
-    <Form form={form} onSubmit={(values) => onSave({ ...values, skipped: false })}>
+    <Form form={form} onSubmit={onSave}>
       <Alert variant="info" title="Optional step">
         Enter starting shelf quantities and average unit cost for your first branch, or skip and receive stock later via Purchase Orders.
       </Alert>
