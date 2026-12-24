@@ -6,7 +6,7 @@ import { SectionLoader } from '@/components/ui/loader';
 /** Login, register and reset pages framed by top cloud/POS accents and bottom retail streetscape. */
 export function AuthLayout({ logo, children }: { logo?: ReactNode; children?: ReactNode }) {
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-start overflow-x-hidden bg-page px-4 pt-[7vh] pb-10 sm:px-6 sm:pt-[9vh]">
+    <main className="relative flex min-h-dvh flex-col items-center justify-start overflow-x-hidden bg-page px-4 pt-[11vh] pb-10 sm:px-6 sm:pt-[14vh]">
       <img
         src="/images/auth-top-bg.svg"
         alt=""

@@ -37,9 +37,9 @@ export function ResetPasswordPage() {
         }}
       >
         <FormField control={form.control} name="password" rules={newPasswordRules}
-          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.newPassword} required showStrength helperText={authText.shortPassword} />} />
+          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.newPassword} placeholder="Enter a new password" required showStrength helperText={authText.shortPassword} />} />
         <FormField control={form.control} name="repeat" rules={repeatRules}
-          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.repeatPassword} required />} />
+          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.repeatPassword} placeholder="Re-enter your password" required />} />
         <FormActions submitLabel="Save password" fullWidth />
       </Form>
     </AuthPage>

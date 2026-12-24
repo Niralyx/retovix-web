@@ -5,6 +5,8 @@ export const fieldText = {
   clear: 'Clear',
   remove: (name: string) => `Remove ${name}`,
   loading: 'Loading',
+  emailPlaceholder: 'you@company.com',
+  passwordPlaceholder: 'Enter your password',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
   capsLock: 'Caps Lock is on',

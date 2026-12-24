@@ -29,7 +29,18 @@ export interface PasswordInputProps extends Omit<InputProps, 'type' | 'action' |
 const tones = ['bg-danger', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
 
 export function PasswordInput(props: PasswordInputProps) {
-  const { showIcon = false, showStrength, rules, leftIcon, value, onChange, onKeyUp, onBlur, ...rest } = props;
+  const {
+    showIcon = false,
+    showStrength,
+    rules,
+    leftIcon,
+    placeholder = fieldText.passwordPlaceholder,
+    value,
+    onChange,
+    onKeyUp,
+    onBlur,
+    ...rest
+  } = props;
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [inner, setInner] = useState(String(rest.defaultValue ?? ''));
@@ -41,6 +52,7 @@ export function PasswordInput(props: PasswordInputProps) {
       autoComplete={showStrength || rules ? 'new-password' : 'current-password'}
       autoCapitalize="none"
       {...rest}
+      placeholder={placeholder}
       leftIcon={leftIcon ?? (showIcon ? Lock : undefined)}
       {...(value === undefined ? {} : { value })}
       type={visible ? 'text' : 'password'}

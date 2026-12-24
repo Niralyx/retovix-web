@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react';
 import { type FocusEvent } from 'react';
+import { fieldText } from '@/constants/field-text';
 import { setNativeValue } from '@/utils/dom';
 import { Input, type InputProps } from './Input';
 
@@ -16,6 +17,7 @@ export function EmailInput(props: EmailInputProps) {
     showIcon = false,
     normalizeOnBlur = true,
     leftIcon,
+    placeholder = fieldText.emailPlaceholder,
     autoComplete = 'email',
     autoCapitalize = 'none',
     spellCheck = false,
@@ -38,6 +40,7 @@ export function EmailInput(props: EmailInputProps) {
       {...rest}
       type="email"
       inputMode="email"
+      placeholder={placeholder}
       autoComplete={autoComplete}
       autoCapitalize={autoCapitalize}
       spellCheck={spellCheck}

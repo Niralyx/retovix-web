@@ -41,6 +41,7 @@ describe('text', () => {
     const onChange = vi.fn();
     render(<F.EmailInput label="Email" showIcon clearable onChange={onChange} />);
     const box = screen.getByLabelText('Email');
+    expect(box).toHaveAttribute('placeholder', 'you@company.com');
     await user.type(box, '  Owner@Retovix.COM  ');
     await user.tab();
     expect(box).toHaveValue('owner@retovix.com');
@@ -52,6 +53,7 @@ describe('text', () => {
     const user = userEvent.setup();
     render(<F.PasswordInput label="Password" showStrength />);
     const box = screen.getByLabelText('Password');
+    expect(box).toHaveAttribute('placeholder', 'Enter your password');
     await user.type(box, 'Abcdef1!');
     expect(screen.getByText('Strong')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Show password' }));

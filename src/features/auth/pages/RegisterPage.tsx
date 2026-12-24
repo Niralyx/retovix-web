@@ -23,11 +23,11 @@ export function RegisterPage() {
         }}
       >
         <FormField control={form.control} name="name" rules={{ required: 'Enter your name' }}
-          render={(field) => <Input {...field} autoComplete="name" label="Full name" required />} />
+          render={(field) => <Input {...field} autoComplete="name" label="Full name" placeholder="Enter your full name" required />} />
         <FormField control={form.control} name="email" rules={emailRules}
           render={(field) => <EmailInput {...field} showIcon clearable autoComplete="username" label={authText.email} required />} />
         <FormField control={form.control} name="password" rules={newPasswordRules}
-          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.password} required showStrength helperText={authText.shortPassword} />} />
+          render={(field) => <PasswordInput {...field} showIcon clearable autoComplete="new-password" label={authText.password} placeholder="Create a password" required showStrength helperText={authText.shortPassword} />} />
         <FormField control={form.control} name="terms" rules={{ validate: (v) => v || 'Accept the terms to continue' }}
           render={(field) => <Checkbox {...field} label="I accept the terms and the privacy policy" required />} />
         <FormActions submitLabel="Create account" fullWidth />
