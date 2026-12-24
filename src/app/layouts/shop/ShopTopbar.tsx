@@ -19,7 +19,7 @@ export function ShopTopbar() {
   const organization = useCurrentOrganization();
   const setup = pathname === ROUTES.gettingStarted;
   return (
-    <header className={cn('flex h-header shrink-0 items-center gap-3 border-b border-line bg-surface px-3 md:px-6', (page?.ownHeader || (page?.add && page.add.to === pathname)) && 'lg:hidden')}>
+    <header className={cn('flex h-header shrink-0 items-center gap-3 border-b border-line bg-surface px-3 md:px-6', (page?.ownHeader || (page?.add && page.to !== pathname)) && 'lg:hidden')}>
       <IconButton icon={Menu} label={uiText.openMenu} aria-expanded={isMobileOpen} aria-haspopup="dialog" className="lg:hidden" onClick={openMobile} />
       {page?.id === 'home' ? (
         <nav aria-label="Home pages" className="flex h-full gap-6">

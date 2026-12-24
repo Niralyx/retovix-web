@@ -145,11 +145,7 @@ const pagesOf = (items: NavItem[]): NavItem[] => items.flatMap((item) => (item.c
 
 export const APP_NAV: NavGroup[] = ALL_AREAS.map(({ id, label, items }) => ({ id, label, items }));
 export const ALL_PAGES = pagesOf(ALL_AREAS.flatMap((area) => area.items));
-export const PLANNED_PAGES: NavItem[] = [
-  ...ALL_PAGES.filter((page) => page.planned),
-  // Not in the menu: opened from Getting Started.
-  { id: 'import-items', label: 'Import Items', to: ROUTES.importItems, planned: 'Add many items at once from a .csv, .tsv or .xls file.' },
-];
+export const PLANNED_PAGES = ALL_PAGES.filter((page) => page.planned);
 /** The area a path belongs to; the first one if none. */
 export const areaOf = (path: string) => ALL_AREAS.find(({ items }) => items.some((item) => isActive(item, path))) ?? (NAV_AREAS[0] as NavArea);
 /** The first page of an area, which its icon opens. */

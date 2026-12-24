@@ -19,7 +19,7 @@ export interface ApiAnswer<T> {
 }
 
 /** Not in the API yet. Remove each one when it is built. */
-const NOT_BUILT = ['/invitations/accept', '/tenant/email/', '/staff/invitations'];
+const NOT_BUILT = ['/invitations/accept', '/tenant/email/', '/staff/invitations', '/tenant/imports'];
 
 const fetchWithSamples: typeof globalThis.fetch | undefined = env.mock
   ? async (input, init) => {

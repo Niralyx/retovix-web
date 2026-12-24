@@ -14,6 +14,9 @@ export const appRoutes: RouteObject[] = [
       { path: ROUTES.home, lazy: async () => ({ Component: (await import('@/app/pages/HomePage')).HomePage }) },
       ...onboardingRoutes,
       { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/NewItemPage')).NewItemPage }) },
+      { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
+      { path: ROUTES.itemImportHistory, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportHistoryPage }) },
+      { path: ROUTES.itemImport, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportResultPage }) },
       { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
       { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
       {

@@ -10,6 +10,8 @@ const pages = [
   ...ALL_PAGES.map(({ label, to = ROUTES.home }) => ({ label, to })),
   { label: 'Getting Started', to: ROUTES.gettingStarted },
   { label: 'New Item', to: ROUTES.newItem },
+  { label: 'Import Items', to: ROUTES.importItems },
+  { label: 'Item Import History', to: ROUTES.itemImportHistory },
   { label: 'Invite users', to: ROUTES.inviteUsers },
   { label: 'My organizations', to: ROUTES.organizations },
 ];

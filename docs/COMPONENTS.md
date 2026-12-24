@@ -45,11 +45,13 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 - `@/lib/phone` isValidPhone
 - `@/lib/query-client` shouldRetry, queryClient
 - `@/utils/date` toIso, parts, isValidIso, todayIso, daysInMonth, addDays, addMonths, weekday, startOfMonth, formatIso, formatTyped, typedPlaceholder, parseTyped
-- `@/utils/dom` setNativeValue
+- `@/utils/dom` setNativeValue, downloadCsv
 - `@/utils/format-file-size` formatFileSize
+- `@/utils/parse-csv` parseCsv, toCsv
 
 ## Features
 
 - `@/features/auth`
+- `@/features/import`
 - `@/features/onboarding`
 - `@/features/organization`

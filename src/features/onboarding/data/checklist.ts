@@ -29,7 +29,7 @@ export const CHECKLIST: ChecklistStep[] = [
     tip: { text: 'To apply the same GST rate to the majority of items, map the default tax rate accordingly.', link: 'Set Default Tax', to: `${ROUTES.taxRates}?default=1` } },
   { step: 3, label: 'Build your inventory', title: 'Build your inventory', action: 'Add Item', to: ROUTES.newItem,
     text: 'Create the items and services of your business one by one.',
-    bulk: { text: 'Bring in all your items and services at once from a .csv, .tsv or .xls file.', action: 'Import Items', to: ROUTES.importItems },
+    bulk: { text: 'Bring in all your items and services at once from a .csv, .tsv or .xlsx file.', action: 'Import Items', to: ROUTES.importItems },
     tip: { text: 'For precise inventory management, activate batch tracking and serial number tracking.', link: 'Configure Item Preferences', to: ROUTES.storePreferences } },
   { step: 4, label: 'Stock up your inventory', title: 'Stock up your inventory', action: 'Add Stock', other: 'skip', to: ROUTES.adjustments,
     text: 'Enter how many of each item are on your shelves today, and what they cost you.',

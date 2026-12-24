@@ -18,7 +18,7 @@ export interface NavItem {
   external?: string;
   /** Other paths that belong to this item. */
   alsoActive?: string[];
-  /** The "+" beside the chosen item. That page draws its own header. */
+  /** The "+" beside the chosen item. The pages below the item draw their own header. */
   add?: { to: string; label: string };
   /** The page draws its own header, so the bar above it is only for the menu button of small screens. */
   ownHeader?: boolean;
