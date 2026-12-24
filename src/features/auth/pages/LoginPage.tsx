@@ -34,7 +34,7 @@ export function LoginPage() {
       footer={<>New here? <TextLink to={ROUTES.register}>Create an account</TextLink></>}
     >
       {state?.message && <Alert variant="success">{state.message}</Alert>}
-      <Form form={form} onSubmit={submit}>
+      <Form form={form} onSubmit={submit} className="gap-4">
         <FormField control={form.control} name="email" rules={emailRules}
           render={(field) => <Input {...field} type="email" autoComplete="username" label={authText.email} required />} />
         <FormField control={form.control} name="password" rules={{ required: authText.enterPassword }}

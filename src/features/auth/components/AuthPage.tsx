@@ -6,14 +6,14 @@ import { appConfig } from '@/config/app.config';
 export function AuthPage(props: { title: string; description?: ReactNode; children?: ReactNode; footer?: ReactNode }) {
   const { title, description, children, footer } = props;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <title>{`${title} · ${appConfig.name}`}</title>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
+      <div className="flex flex-col gap-0.5">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
         {description && <p className="text-sm break-words text-muted">{description}</p>}
       </div>
       {children}
-      {footer && <p className="text-center text-sm text-muted">{footer}</p>}
+      {footer && <p className="pt-1 text-center text-sm text-muted">{footer}</p>}
     </div>
   );
 }

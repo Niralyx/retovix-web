@@ -24,16 +24,16 @@ const defaultError = (retry: () => void, loginPath = '/login') => (
       src="/images/auth-top-bg.svg"
       alt=""
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none opacity-80 md:left-0 md:translate-x-0"
+      className="pointer-events-none fixed top-0 left-1/2 z-0 max-h-[26vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-top opacity-80 md:left-0 md:translate-x-0"
     />
     <img
       src="/images/auth-street-bg.svg"
       alt=""
       aria-hidden="true"
-      className="pointer-events-none fixed bottom-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none opacity-80 md:left-0 md:translate-x-0"
+      className="pointer-events-none fixed bottom-0 left-1/2 z-0 max-h-[28vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-bottom opacity-80 md:left-0 md:translate-x-0"
     />
-    <div className="relative z-10 flex w-full max-w-md flex-col items-center rounded-md border border-line bg-surface p-6 text-center sm:p-8">
-      <StatusIllustration kind="serverDown" />
+    <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center rounded-md border border-line bg-surface p-6 text-center">
+      <StatusIllustration kind="serverDown" className="h-28 w-auto sm:h-32" />
       <p className="mt-4 rounded-md border border-danger/25 bg-primary-subtle px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-primary">
         CONNECTION ERROR
       </p>

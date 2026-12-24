@@ -40,23 +40,23 @@ export function StatusView({ kind, code, title, description, actions, fullScreen
             src="/images/auth-top-bg.svg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none opacity-80 md:left-0 md:translate-x-0"
+            className="pointer-events-none fixed top-0 left-1/2 z-0 max-h-[26vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-top opacity-80 md:left-0 md:translate-x-0"
           />
           <img
             src="/images/auth-street-bg.svg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none fixed bottom-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none opacity-80 md:left-0 md:translate-x-0"
+            className="pointer-events-none fixed bottom-0 left-1/2 z-0 max-h-[28vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-bottom opacity-80 md:left-0 md:translate-x-0"
           />
         </>
       )}
-      <div className="relative z-10 flex w-full max-w-md flex-col items-center rounded-md border border-line bg-surface p-6 text-center sm:p-8">
+      <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center rounded-md border border-line bg-surface p-6 text-center">
         {fullScreen && (
-          <div className="mb-4">
+          <div className="mb-3">
             <AppLogo />
           </div>
         )}
-        <StatusIllustration kind={kind} />
+        <StatusIllustration kind={kind} className="h-28 w-auto sm:h-32" />
         {code !== undefined && (
           <p className="mt-4 rounded-md border border-danger/25 bg-primary-subtle px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-primary">
             ERROR {code}

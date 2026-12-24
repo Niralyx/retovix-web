@@ -11,16 +11,16 @@ export function AuthLayout({ logo, children }: { logo?: ReactNode; children?: Re
         src="/images/auth-top-bg.svg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none md:left-0 md:translate-x-0"
+        className="pointer-events-none fixed top-0 left-1/2 z-0 max-h-[26vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-top md:left-0 md:translate-x-0"
       />
       <img
         src="/images/auth-street-bg.svg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none fixed bottom-0 left-1/2 z-0 w-full min-w-[960px] -translate-x-1/2 select-none md:left-0 md:translate-x-0"
+        className="pointer-events-none fixed bottom-0 left-1/2 z-0 max-h-[28vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-bottom md:left-0 md:translate-x-0"
       />
-      <div className="relative z-10 w-full max-w-md rounded-md border border-line bg-surface p-6 sm:p-8">
-        <div className="mb-6">{logo ?? <AppLogo />}</div>
+      <div className="relative z-10 w-full max-w-[390px] rounded-md border border-line bg-surface p-6">
+        <div className="mb-5">{logo ?? <AppLogo />}</div>
         <Suspense fallback={<SectionLoader />}>{children ?? <Outlet />}</Suspense>
       </div>
     </main>

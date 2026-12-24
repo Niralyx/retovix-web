@@ -1,4 +1,14 @@
 @layer base {
+  html {
+    font-size: 15px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 14px;
+    }
+  }
+
   body {
     background: var(--color-page);
     color: var(--color-foreground);
