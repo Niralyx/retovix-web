@@ -95,7 +95,6 @@ src/
 | **Retovix Web** | Multi-tenant shop, POS, inventory, purchasing & branch application | [Niralyx/retovix-web](https://github.com/Niralyx/retovix-web) |
 | **Retovix Admin** | Platform Owner Console for tenant lifecycle, reports & operations | [Niralyx/retovix-admin](https://github.com/Niralyx/retovix-admin) |
 | **Retovix API & Worker** | NestJS + Mongoose multi-tenant backend & MongoDB job worker | [Niralyx/retovix-api](https://github.com/Niralyx/retovix-api) |
-| **Retovix Project Flow** | Interactive architecture blueprint, flow diagrams, UI inventory & user guide | [Niralyx/retovix-project-flow](https://github.com/Niralyx/retovix-project-flow) |
 
 ---
 
