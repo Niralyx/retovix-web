@@ -69,3 +69,7 @@ export const BUSINESS_TYPES_BY_VERTICAL = {
     { value: 'bakery', label: 'Bakery Cafe & Dessert Parlor' },
   ],
 } as const;
+
+const monthName = (month: number) => new Date(2000, month, 1).toLocaleString('en', { month: 'long' });
+/** The value is the first month, 1 to 12. */
+export const FISCAL_YEARS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${monthName(i)} - ${monthName(i + 11)}` }));

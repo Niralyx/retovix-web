@@ -31,7 +31,7 @@
 | **AppShell & Layouts** | **Built** | Responsive `AppShell` (360 px mobile drawer + collapsible desktop sidebar), `Navbar`, `PageHeader`, `AuthLayout`, `NotFoundPage`, `ForbiddenPage`, and `RouteErrorPage`. |
 | **Organization** | **Built, real API** | Sign-up, email code, sign-in, forgot and reset password (`/organization/...`), business setup, my organizations, plan and billing. Code in `src/features/organization/`. |
 | **Sample data** | **Until the API has it** | The test email of setup step 7 and invitations (`VITE_API_MOCK=true`, see `src/mocks/README.md`). |
-| **Shop & POS Modules (M2–M6)** | **Planned** | Business selector, 8-step onboarding wizard, branches (with per-branch business type & modules), roles & staff invites, catalog/variants/weighed items, branch stock & transfers, suppliers/POs/GRNs, POS register & checkout, customers, returns, expenses, reports, and tenant SMTP settings. |
+| **Shop & POS Modules (M2–M6)** | **Planned** | Business selector, branches (with per-branch business type & modules), roles & staff invites, catalog/variants/weighed items, branch stock & transfers, suppliers/POs/GRNs, POS register & checkout, customers, returns, expenses, reports, and tenant SMTP settings. |
 
 ---
 

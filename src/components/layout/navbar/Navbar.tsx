@@ -175,10 +175,12 @@ export interface NotificationMenuProps {
   onOpenItem: (item: NotificationItem) => void;
   onMarkAllRead?: () => void;
   onViewAll?: () => void;
+  /** For a dark background. */
+  buttonClassName?: string;
 }
 
 export function NotificationMenu(props: NotificationMenuProps) {
-  const { items, unreadCount, isLoading = false, error, onRetry, onOpenItem, onMarkAllRead, onViewAll } = props;
+  const { items, unreadCount, isLoading = false, error, onRetry, onOpenItem, onMarkAllRead, onViewAll, buttonClassName } = props;
   const [open, setOpen] = useState(false);
   const popup = usePopup({ open, onOpenChange: setOpen, maxHeight: 480 });
   const { setReference, getReferenceProps } = popup;
@@ -187,6 +189,7 @@ export function NotificationMenu(props: NotificationMenuProps) {
       <span ref={setReference} className="relative inline-flex">
         <IconButton
           icon={Bell}
+          {...(buttonClassName ? { className: buttonClassName } : {})}
           label={uiText.unread(unreadCount)}
           {...getReferenceProps({ onClick: () => setOpen(!open) })}
           aria-haspopup="dialog"

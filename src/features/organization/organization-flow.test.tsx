@@ -22,7 +22,7 @@ const subscription = {
   trialDaysLeft: 15, locations: 1, currency: 'INR', perMonthMinor: 129_900, perPeriodMinor: 1_558_800,
 };
 const organization = {
-  id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', isDefault: true,
+  id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', isDefault: true, onboardingCompleted: false,
   country: 'IN', state: 'Tamil Nadu', createdAt: '2026-12-24T06:00:00.000Z', subscription, dashboardUrl: 'http://localhost:5173/?tenant=siva-mart',
 };
 const provisioning = (status: string, state: string) => ({
@@ -65,7 +65,7 @@ const sent = (key: string) => calls.filter((call) => call.key === key);
 
 function start(path: string) {
   const router = createMemoryRouter([
-    { element: <ProtectedRoute />, children: [{ element: <BusinessRoute />, children: [{ path: '/', element: <p>Dashboard</p> }] }] },
+    { element: <ProtectedRoute />, children: [{ element: <BusinessRoute />, children: [{ path: '/', element: <p>Dashboard</p> }, { path: '/getting-started', element: <p>Dashboard</p> }] }] },
     ...organizationRoutes,
   ], { initialEntries: [path] });
   render(
@@ -122,7 +122,7 @@ it('goes from a chosen plan through sign-up, code and business setup into the ne
   await user.type(await screen.findByLabelText(/Business Name/), 'Siva Mart');
   await user.click(screen.getByRole('button', { name: 'Get Started' }));
   expect(await screen.findByText('Dashboard', undefined, { timeout: 5000 })).toBeVisible();
-  expect(at()).toBe('/?tenant=siva-mart');
+  expect(at()).toBe('/getting-started?tenant=siva-mart');
   expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't1' }]);
 
   const [created] = sent('POST /organizations');
@@ -165,7 +165,8 @@ it('asks to sign in, then returns to the page that was wanted', async () => {
 
 it.each([
   ['none', [], '/organization/setup'],
-  ['one', [organization], '/?tenant=siva-mart'],
+  ['one', [organization], '/getting-started?tenant=siva-mart'],
+  ['one with a finished setup', [{ ...organization, onboardingCompleted: true }], '/?tenant=siva-mart'],
   ['one that is suspended', [{ ...organization, status: 'suspended', dashboardUrl: null }], '/organizations'],
   ['several', [organization, { ...organization, id: 'm2', tenantId: 't2', name: 'Siva Cafe' }], '/organizations'],
 ])('opens the right page after signing in with %s', async (_, tenants, page) => {
@@ -192,7 +193,7 @@ it('opens a business from the list, and stays there when it cannot', async () =>
   await waitFor(() => expect(sent('POST /organization/auth/select-tenant')).toHaveLength(1));
   expect(at()).toBe('/organizations');
   await user.click(await screen.findByRole('button', { name: 'Go to Siva Mart' }));
-  await waitFor(() => expect(at()).toBe('/?tenant=siva-mart'));
+  await waitFor(() => expect(at()).toBe('/getting-started?tenant=siva-mart'));
 });
 
 it('leads signed-in people from a plan straight to a new business', async () => {
@@ -251,7 +252,7 @@ it('a dashboard link opens its own business, also while another one is open', as
   session.setBusiness({ id: 't1', slug: 'siva-mart' });
   const { at } = start('/?tenant=siva-cafe');
   expect(await screen.findByText('Dashboard')).toBeVisible();
-  expect(at()).toBe('/?tenant=siva-cafe');
+  expect(at()).toBe('/getting-started?tenant=siva-cafe');
   expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't2' }]);
   expect(session.getToken()).toBe('token-t2');
 });

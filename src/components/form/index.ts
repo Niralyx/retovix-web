@@ -3,3 +3,4 @@ export * from './FormField';
 export * from './FormSection';
 export * from './FormActions';
 export * from './RepeatableFields';
+export * from './FormFooter';

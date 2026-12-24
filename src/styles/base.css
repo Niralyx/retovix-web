@@ -43,3 +43,33 @@
     }
   }
 }
+
+/* A slim, rounded scrollbar without arrows. */
+@utility scrollbar-slim {
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* The transparent border keeps the bar slim and easy to grab. */
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: var(--color-scrollbar) content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background: var(--color-scrollbar-hover) content-box;
+  }
+
+  /* Firefox. Chrome would ignore the rules above if it saw these. */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+}

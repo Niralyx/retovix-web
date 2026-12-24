@@ -136,14 +136,3 @@ export interface OnboardingState {
   emailSender: EmailSenderData;
   staffInvites: StaffInvitesData;
 }
-
-/** What each step saves. */
-export type OnboardingStep =
-  | { step: 1; values: BusinessDetailsData }
-  | { step: 2; values: CurrencyTaxData }
-  | { step: 3; values: BranchHoursData }
-  | { step: 4; values: OnboardingModuleItem[] }
-  | { step: 5; values: CatalogSetupData }
-  | { step: 6; values: OpeningStockData }
-  | { step: 7; values: EmailSenderData }
-  | { step: 8; values: StaffInvitesData };

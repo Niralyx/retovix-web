@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { onboardingService } from '../services/onboarding.service';
-import type { OnboardingStep, StaffInviteRow } from '../types/onboarding.types';
+import type { OnboardingState } from '../types/onboarding.types';
 
 export const onboardingKeys = {
   all: ['onboarding'] as const,
@@ -22,26 +22,16 @@ export function useOnboardingWizard() {
   });
 }
 
+/** `useSaveOnboarding().mutate(() => onboardingService.skipStep(4))` */
 export function useSaveOnboarding() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: OnboardingStep | { skip: number }) =>
-      'skip' in input ? onboardingService.skipStep(input.skip) : onboardingService.saveStep(input),
+    mutationFn: (save: () => Promise<OnboardingState>) => save(),
     onSuccess: (next) => {
       qc.setQueryData(onboardingKeys.wizard(), next);
       void qc.invalidateQueries({ queryKey: onboardingKeys.tenants() });
+      // The menu shows the name of the business.
+      void qc.invalidateQueries({ queryKey: ['organizations'] });
     },
-  });
-}
-
-export function useSendTestEmail() {
-  return useMutation({
-    mutationFn: (toEmail: string) => onboardingService.sendTestEmail(toEmail),
-  });
-}
-
-export function useSendStaffInvites() {
-  return useMutation({
-    mutationFn: (invites: StaffInviteRow[]) => onboardingService.sendStaffInvites(invites),
   });
 }

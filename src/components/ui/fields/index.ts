@@ -15,6 +15,7 @@ export * from './text/InlineEdit';
 export * from './number/NumberInput';
 export * from './number/CurrencyInput';
 export * from './number/PercentInput';
+export * from './number/MeasureInput';
 export * from './number/Slider';
 export * from './number/Rating';
 

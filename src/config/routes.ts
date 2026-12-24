@@ -1,6 +1,7 @@
 // Every path in the app. Never write a path as a string elsewhere.
 export const ROUTES = {
   home: '/',
+  gettingStarted: '/getting-started',
   // The public site links to these: change them there too (its src/config/app-links.ts).
   signup: '/organization/signup',
   login: '/organization/login',
@@ -13,8 +14,23 @@ export const ROUTES = {
   openOrganization: '/organization/open',
   billing: '/organization/billing/:organizationId',
   acceptInvite: '/invitations/accept',
-  onboarding: '/onboarding',
   profile: '/profile',
   notifications: '/notifications',
+  items: '/inventory/items',
+  newItem: '/inventory/items/new',
+  importItems: '/inventory/items/import',
+  adjustments: '/inventory/adjustments',
+  registers: '/channels/registers',
+  mobileStore: '/channels/mobile-store',
   settings: '/settings',
+  businessProfile: '/settings/business/profile',
+  subscription: '/settings/business/subscription',
+  storePreferences: '/settings/store-preferences',
+  users: '/settings/users',
+  inviteUsers: '/settings/users/invite',
+  taxes: '/settings/taxes',
+  taxRates: '/settings/taxes/rates',
+  newTaxRate: '/settings/taxes/rates/new',
+  taxRate: '/settings/taxes/rates/:taxRateId',
+  gstSettings: '/settings/taxes/gst',
 } as const;

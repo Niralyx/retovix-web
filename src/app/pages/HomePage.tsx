@@ -50,16 +50,16 @@ export function HomePage() {
                     </Badge>
                   </div>
                   <p className="mt-2 text-xs text-muted">
-                    Configure business profile, tax rules, branches, branch modules, products, opening stock, SMTP, and staff invites.
+                    Set up your store, taxes, items, stock, preferences, POS register, mobile store and team.
                   </p>
                   <div className="mt-4">
                     <Progress label={`${state.completedSteps.length} of 8 steps completed`} value={pct} variant={state.completed ? 'success' : 'primary'} />
                   </div>
                 </div>
                 <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
-                  <Link to={ROUTES.onboarding}>
+                  <Link to={ROUTES.gettingStarted}>
                     <Button size="sm" rightIcon={ArrowRight}>
-                      {state.completed ? 'Review setup' : 'Continue 8-step setup'}
+                      {state.completed ? 'Review setup' : 'Continue setup'}
                     </Button>
                   </Link>
                 </div>

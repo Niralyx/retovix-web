@@ -2,7 +2,7 @@ import { toAuthUser, type ApiAccount } from '@/features/auth/services/auth.servi
 import { api, type ApiAnswer } from '@/services/api';
 import type { OpenBusiness } from '@/services/session';
 import type {
-  BusinessSetupInput, Organization, Plan, Provisioning, SignupInput, Subscription, Verification,
+  BusinessProfile, BusinessProfileInput, BusinessSetupInput, Organization, Plan, Provisioning, RegionalInput, SignupInput, Subscription, Verification,
 } from '../types/organization.types';
 
 const open = { skipAuth: true } as const;
@@ -30,6 +30,15 @@ export const organizationService = {
   open: (tenantId: string) =>
     data(api.post<ApiAnswer<{ accessToken: string; tenant: OpenBusiness }>>('/organization/auth/select-tenant', { tenantId })),
 
+  profile: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<BusinessProfile>>(`/organizations/${id}/business-profile`, { signal })),
+  saveProfile: (id: string, input: BusinessProfileInput | RegionalInput) => data(api.patch<ApiAnswer<BusinessProfile>>(`/organizations/${id}/business-profile`, input)),
+  saveLogo(id: string, file: File) {
+    const body = new FormData();
+    body.append('logo', file);
+    return data(api.put<ApiAnswer<BusinessProfile>>(`/organizations/${id}/business-profile/logo`, body));
+  },
+  removeLogo: (id: string) => data(api.delete<ApiAnswer<BusinessProfile>>(`/organizations/${id}/business-profile/logo`)),
+
   plans: (signal?: AbortSignal) => data(api.get<ApiAnswer<Plan[]>>('/organization/plans', { signal, ...open })),
   changePlan: (id: string, plan: Pick<Subscription, 'plan' | 'billing'>) =>
     data(api.patch<ApiAnswer<Subscription>>(`/organizations/${id}/subscription`, plan)),
@@ -38,5 +47,6 @@ export const organizationService = {
 export const organizationKeys = {
   list: ['organizations'] as const,
   provisioning: (id: string) => ['organizations', id, 'provisioning'] as const,
+  profile: (id: string) => ['organizations', id, 'profile'] as const,
   plans: ['organization-plans'] as const,
 };

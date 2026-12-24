@@ -1,4 +1,4 @@
-import { CircleCheck, Info, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CircleCheck, CircleQuestionMark, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { fieldText } from '@/constants/field-text';
 import { cn } from '@/lib/cn';
@@ -21,7 +21,7 @@ function InfoTip({ children }: { children: ReactNode }) {
         className={cn(frameButtonClass, '-my-1 size-6')}
         {...getReferenceProps({ onClick: () => setOpen(!open) })}
       >
-        <Info aria-hidden className="size-4" />
+        <CircleQuestionMark aria-hidden className="size-4" />
       </button>
       <PopupPanel popup={popup} className="max-w-xs p-3" role="dialog" aria-label={fieldText.moreInfo}>
         {children}

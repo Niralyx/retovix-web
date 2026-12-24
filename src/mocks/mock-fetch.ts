@@ -78,11 +78,6 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
     return json({ tenant: joined });
   }
 
-  if (path === '/tenant/email/test' && method === 'POST') return json({ sent: true });
-  if (path === '/staff/invitations' && method === 'POST') {
-    return json({ sentCount: Array.isArray(body.invites) ? body.invites.length : 1 });
-  }
-
   console.warn(`[mockFetch] Unhandled ${method} ${path}`);
   return json({ error: { code: 'NOT_FOUND', message: `No mock handler for ${method} ${path}` } }, 404);
 }

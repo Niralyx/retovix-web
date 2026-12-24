@@ -23,6 +23,7 @@ const named: [string, AnyField, object?][] = [
   ['NumberInput', F.NumberInput],
   ['CurrencyInput', F.CurrencyInput],
   ['PercentInput', F.PercentInput],
+  ['MeasureInput', F.MeasureInput, { units: options }],
   ['Slider', F.Slider],
   ['Dropdown', F.Dropdown, { options }],
   ['Combobox', F.Combobox, { options }],

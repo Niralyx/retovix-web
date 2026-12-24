@@ -12,7 +12,7 @@ import { appConfig } from '@/config/app.config';
 import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { useAuth } from '@/features/auth';
-import { BUSINESS_TYPES_BY_VERTICAL, INDIAN_STATES } from '../data/options';
+import { BUSINESS_TYPES_BY_VERTICAL, FISCAL_YEARS, INDIAN_STATES } from '../data/options';
 import { cn } from '@/lib/cn';
 import { todayIso } from '@/utils/date';
 import { ProvisioningProgress } from '../components/ProvisioningProgress';
@@ -20,13 +20,8 @@ import { useOpenOrganization } from '../hooks/useOpenOrganization';
 import { organizationKeys, organizationService } from '../services/organization.service';
 import type { Provisioning } from '../types/organization.types';
 import { initialsOf } from '../utils/format';
+import { gstinRule } from '../utils/rules';
 import { selectedPlan } from '../utils/selected-plan';
-
-const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i;
-
-const monthName = (month: number) => new Date(2000, month, 1).toLocaleString('en', { month: 'long' });
-/** The value is the first month, 1 to 12. */
-const FISCAL_YEARS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${monthName(i)} - ${monthName(i + 11)}` }));
 
 const SIDEBAR_CAPABILITIES = [
   'Inventory Management',
@@ -272,7 +267,7 @@ export function BusinessSetupPage() {
                 <FormField
                   control={form.control}
                   name="gstin"
-                  rules={{ validate: (v) => !v.trim() || GSTIN.test(v.trim()) || 'Enter a valid 15 digit GSTIN number' }}
+                  rules={{ validate: gstinRule }}
                   render={(field) => (
                     <Input
                       {...field}

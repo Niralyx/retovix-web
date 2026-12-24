@@ -15,6 +15,12 @@ export interface AppLayoutProps extends Pick<SidebarProps, 'header' | 'footer' |
   can?: CanSee;
   /** `left` comes after the sidebar button and the location; `trail: false` hides the location. */
   navbar?: Pick<NavbarProps, 'center' | 'right'> & { left?: ReactNode; trail?: boolean };
+  /** Your own menu instead of the sidebar; `useSidebar()` works inside it. */
+  menu?: ReactNode;
+  /** Your own bar instead of the navbar. */
+  topbar?: ReactNode;
+  /** Stays at the bottom right, above the page. */
+  floating?: ReactNode;
   /** Instead of the routed page. */
   children?: ReactNode;
 }
@@ -22,7 +28,7 @@ export interface AppLayoutProps extends Pick<SidebarProps, 'header' | 'footer' |
 const everything: CanSee = () => true;
 
 /** Sidebar, navbar and the page. Only the main area scrolls. */
-export function AppLayout({ nav, can = everything, navbar, children, header = (collapsed: boolean) => <AppLogo compact={collapsed} />, ...sidebar }: AppLayoutProps) {
+export function AppLayout({ nav, can = everything, navbar, menu, topbar, floating, children, header = (collapsed: boolean) => <AppLogo compact={collapsed} />, ...sidebar }: AppLayoutProps) {
   const groups = useMemo(() => filterNav(nav, can), [nav, can]);
   const { pathname, key } = useLocation();
   const type = useNavigationType();
@@ -51,32 +57,39 @@ export function AppLayout({ nav, can = everything, navbar, children, header = (c
         {uiText.skip}
       </a>
       <div className="flex h-dvh overflow-hidden">
-        <Sidebar groups={groups} header={header} {...sidebar} />
-        <MobileSidebar groups={groups} {...sidebar} />
-        <div className="flex min-w-0 flex-1 flex-col bg-page">
+        {menu ?? (
+          <>
+            <Sidebar groups={groups} header={header} {...sidebar} />
+            <MobileSidebar groups={groups} {...sidebar} />
+          </>
+        )}
+        <div className="relative flex min-w-0 flex-1 flex-col bg-page">
           <OfflineBanner />
-          <Navbar
-            left={
-              <>
-                <SidebarToggle />
-                {navbar?.trail !== false && <NavTrail groups={groups} />}
-                {navbar?.left}
-              </>
-            }
-            center={navbar?.center}
-            right={navbar?.right}
-          />
+          {topbar ?? (
+            <Navbar
+              left={
+                <>
+                  <SidebarToggle />
+                  {navbar?.trail !== false && <NavTrail groups={groups} />}
+                  {navbar?.left}
+                </>
+              }
+              center={navbar?.center}
+              right={navbar?.right}
+            />
+          )}
           <main
             ref={main}
             id="main-content"
             tabIndex={-1}
             onScroll={(event) => positions.current.set(key, event.currentTarget.scrollTop)}
-            className="relative min-h-0 flex-1 overflow-auto outline-none"
+            className="scrollbar-slim relative min-h-0 flex-1 overflow-auto outline-none"
           >
             <ErrorBoundary resetKey={pathname}>
               <Suspense fallback={<div className="p-4 md:p-6"><PageSkeleton /></div>}>{children ?? <Outlet />}</Suspense>
             </ErrorBoundary>
           </main>
+          {floating}
         </div>
       </div>
     </SidebarProvider>

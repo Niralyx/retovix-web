@@ -89,7 +89,7 @@ function DialogInner(props: DialogBaseProps) {
                     </div>
                   )}
                 </div>
-                {children && <div className="min-h-0 flex-1 overflow-auto p-4">{children}</div>}
+                {children && <div className="scrollbar-slim min-h-0 flex-1 overflow-auto p-4">{children}</div>}
                 {footer && (
                   <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-line p-4 sm:flex-row sm:justify-end">
                     {footer}

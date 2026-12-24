@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Plus, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, Plus, Search, type LucideIcon } from 'lucide-react';
 import {
   useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref,
 } from 'react';
@@ -29,6 +29,8 @@ export interface SelectFeatures<T extends Value> {
   renderOption?: (option: Option<T>) => ReactNode;
   renderValue?: (option: Option<T>) => ReactNode;
   leftIcon?: LucideIcon;
+  /** A link below the options, such as "Manage categories". The list then has a search box. */
+  listAction?: { label: string; icon?: LucideIcon; onSelect: () => void };
   /** Most options drawn at once. */
   maxVisible?: number;
 }
@@ -75,9 +77,9 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
     aria, state, labelId, ariaLabel, options = [], value, onChange, onBlur, name, ref, multiple,
     selectAll, max, maxChips = Infinity, bare, className, placeholder = fieldText.select,
     clearable, loadOptions, selectedOptions = [], onCreate, emptyText = fieldText.noResults,
-    renderOption, renderValue, leftIcon: Left, maxVisible = 300,
+    renderOption, renderValue, leftIcon: Left, listAction, maxVisible = 300,
   } = props;
-  const searchable = props.searchable || !!loadOptions || !!onCreate;
+  const searchable = props.searchable || !!loadOptions || !!onCreate || !!listAction;
   const editable = !state.disabled && !state.readOnly;
 
   const listId = useId();
@@ -198,7 +200,8 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
     if (event.nativeEvent.isComposing || !editable) return;
     const { key } = event;
     if (key === 'Tab') {
-      if (open) changeOpen(false);
+      // With a link below, Tab goes from the search box to it.
+      if (open && (!listAction || event.shiftKey)) changeOpen(false);
       return;
     }
     if (key === 'Backspace' && multiple && !query && value.length) {
@@ -325,7 +328,7 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
             <ChevronDown
               aria-hidden
               onClick={() => changeOpen(!open)}
-              className={cn('m-1.5 size-4 text-muted transition-transform duration-150', open && 'rotate-180')}
+              className={cn('m-1.5 size-4 transition-transform duration-150', open ? 'rotate-180 text-primary' : 'text-muted')}
             />
           </span>
         )}
@@ -340,7 +343,8 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
         {...(searchable ? { role: 'dialog', 'aria-labelledby': labelId, 'aria-label': ariaLabel } : {})}
       >
         {searchable && (
-          <div className="shrink-0 border-b border-line p-1">
+          <div className="relative shrink-0 p-1.5 pb-0.5">
+            <Search aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-placeholder" />
             <input
               ref={searchRef}
               type="text"
@@ -359,7 +363,7 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
                 setActive(0);
               }}
               onKeyDown={onKeyDown}
-              className="h-control w-full rounded-md bg-transparent px-2 text-base outline-none placeholder:text-placeholder md:text-sm"
+              className="h-control w-full rounded-md border border-control-line bg-transparent ps-9 pe-2 text-base outline-none focus:border-primary placeholder:text-placeholder md:text-sm"
             />
           </div>
         )}
@@ -449,12 +453,25 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
           </div>
         )}
         {!loading && !failed && rows.length === 0 && (
-          <div className="px-3 pb-3 text-muted">{emptyText}</div>
+          <div className={cn('px-4 pt-1 pb-3 text-muted', emptyText === fieldText.noResults && 'uppercase')}>{emptyText}</div>
         )}
         {matches.length > shown.length && (
           <div className="shrink-0 border-t border-line px-3 py-2 text-xs text-muted">
             {fieldText.narrow(maxVisible)}
           </div>
+        )}
+        {listAction && (
+          <button
+            type="button"
+            onClick={() => {
+              changeOpen(false);
+              listAction.onSelect();
+            }}
+            className="flex min-h-control shrink-0 items-center gap-2 border-t border-line px-4 text-start text-primary hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          >
+            {listAction.icon && <listAction.icon aria-hidden className="size-4 shrink-0" />}
+            {listAction.label}
+          </button>
         )}
         <span className="sr-only" role="status">
           {searchable && !loading && query ? fieldText.results(matches.length) : ''}

@@ -26,12 +26,28 @@
   --color-focus: #0075ef;
   --color-backdrop: rgb(9 9 11 / 0.6);
 
+  /* The dark side of the shop: icon rail, menu and plan card. */
+  --color-rail: #030508;
+  --color-menu: #0d1117;
+  --color-menu-active: #2a3040;
+  --color-on-menu: #f4f4f5;
+  --color-on-menu-muted: #a9b1c2;
+  --color-plan-from: #4c1d95;
+  --color-plan-to: #1e4a8f;
+  --color-banner: #f1f6ff;
+
+  /* Visible on the light pages and on the dark menu. */
+  --color-scrollbar: #868b98;
+  --color-scrollbar-hover: #6b7080;
+
   --spacing-control-sm: 2rem;
   --spacing-control: 2.5rem;
   --spacing-control-lg: 3rem;
   --spacing-header: 3.5rem;
   --spacing-sidebar: 16rem;
   --spacing-sidebar-collapsed: 4rem;
+  --spacing-rail: 4.5rem;
+  --spacing-menu: 15rem;
 
   --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
 

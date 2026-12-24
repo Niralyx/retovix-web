@@ -1,7 +1,10 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
+import { SubscriptionRedirect } from '@/app/pages/SubscriptionRedirect';
 import { NotFoundPage } from '@/app/pages/StatusPages';
 import { ROUTES } from '@/config/routes';
+import { PLANNED_PAGES } from '@/config/navigation';
 import { BusinessRoute } from '@/features/auth';
+import { onboardingRoutes } from './onboarding.routes';
 
 /** Pages inside the sidebar and navbar. Every page is loaded on demand. */
 export const appRoutes: RouteObject[] = [
@@ -9,7 +12,24 @@ export const appRoutes: RouteObject[] = [
     element: <BusinessRoute />,
     children: [
       { path: ROUTES.home, lazy: async () => ({ Component: (await import('@/app/pages/HomePage')).HomePage }) },
+      ...onboardingRoutes,
+      { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/NewItemPage')).NewItemPage }) },
+      { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
+      { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
+      {
+        path: ROUTES.taxes,
+        lazy: async () => ({ Component: (await import('@/features/taxes/components/TaxesLayout')).TaxesLayout }),
+        children: [
+          { index: true, element: <Navigate to={ROUTES.taxRates} replace /> },
+          { path: ROUTES.taxRates, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRatesPage')).TaxRatesPage }) },
+          { path: ROUTES.newTaxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
+          { path: ROUTES.taxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
+          { path: ROUTES.gstSettings, lazy: async () => ({ Component: (await import('@/features/taxes/pages/GstSettingsPage')).GstSettingsPage }) },
+        ],
+      },
+      { path: ROUTES.subscription, element: <SubscriptionRedirect /> },
       // features
+      ...PLANNED_PAGES.map(({ to }) => ({ path: to ?? '', lazy: async () => ({ Component: (await import('@/app/pages/PlannedPage')).PlannedPage }) })),
     ],
   },
   { path: '*', element: <NotFoundPage /> },

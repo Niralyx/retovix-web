@@ -69,12 +69,42 @@ export interface Organization {
   status: OrganizationStatus;
   role: string;
   isDefault: boolean;
+  onboardingCompleted: boolean;
   country: string;
   state: string;
   createdAt: string;
   subscription: Subscription;
   dashboardUrl: string | null;
 }
+
+export interface BusinessProfile {
+  tenantId: string;
+  orgId: string;
+  vertical: 'retail' | 'restaurant';
+  businessType: string;
+  businessName: string;
+  phone: string;
+  email: string;
+  website: string;
+  /** The picture itself, as a data URL. */
+  logo: string | null;
+  country: string;
+  state: string;
+  gstin: string;
+  street: string;
+  line2: string;
+  city: string;
+  postalCode: string;
+  language: string;
+  dateFormat: string;
+  timezone: string;
+  currency: string;
+  fiscalYearStartMonth: number;
+}
+
+/** What the form changes. The GSTIN is in the GST settings, currency and time zone in a dialog. */
+export type BusinessProfileInput = Omit<BusinessProfile, 'tenantId' | 'orgId' | 'vertical' | 'email' | 'logo' | 'country' | 'gstin' | 'timezone' | 'currency'>;
+export type RegionalInput = Pick<BusinessProfile, 'timezone' | 'currency'>;
 
 export interface Plan {
   code: PlanCode;
