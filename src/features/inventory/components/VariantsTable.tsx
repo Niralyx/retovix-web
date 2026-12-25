@@ -18,7 +18,8 @@ export function VariantsTable({ names, value, onChange, currency, forSale, forPu
   const set = (name: string, change: Partial<ItemVariant>) => onChange({ ...value, [name]: { ...emptyVariant, ...value[name], ...change } });
   return (
     <div className="flex flex-col gap-2">
-      <div className="scrollbar-slim overflow-x-auto rounded-md border border-line">
+      {/* Relative, so that the hidden labels scroll with the table and do not widen the page. */}
+      <div className="relative scrollbar-slim overflow-x-auto rounded-md border border-line">
         <table className="w-full min-w-2xl text-sm">
           <caption className="sr-only">Variants</caption>
           <thead className="bg-page text-xs text-muted uppercase">

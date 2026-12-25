@@ -17,7 +17,7 @@ const status = ({ status: state, undone, failed }: ImportSummary) => {
   return failed ? <Badge variant="warning">Done with errors</Badge> : <Badge variant="success">Done</Badge>;
 };
 const cell = 'px-3 py-3 text-start align-top md:px-6';
-const number = `${cell} hidden text-end tabular-nums md:table-cell`;
+const number = 'hidden px-3 py-3 text-end align-top tabular-nums md:table-cell md:px-6';
 
 /** Every import of a module: who, when, and what came of it. */
 export function ImportHistoryPage({ module }: { module: ImportModule }) {

@@ -1,9 +1,12 @@
 import type { Measure } from '@/components/ui/fields';
 
+/** Chosen now, or already saved with the item. */
+export type ItemImage = File | { id: string };
+
 export interface ItemImages {
-  front: File | null;
-  rear: File | null;
-  others: File[];
+  front: ItemImage | null;
+  rear: ItemImage | null;
+  others: ItemImage[];
 }
 
 export interface ItemAttribute {

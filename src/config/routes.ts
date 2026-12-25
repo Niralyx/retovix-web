@@ -18,6 +18,7 @@ export const ROUTES = {
   notifications: '/notifications',
   items: '/inventory/items',
   newItem: '/inventory/items/new',
+  editItem: '/inventory/items/:itemId/edit',
   importItems: '/inventory/items/import',
   itemImportHistory: '/inventory/items/import/history',
   itemImport: '/inventory/items/import/history/:importId',

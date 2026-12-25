@@ -10,5 +10,5 @@
 - [x] 6. Setup step 1: Business Profile in the settings (form, logo, settings menu)
 - [x] 7. Setup step 2: taxes in the settings (tax rates, default tax, GST registration)
 - [x] 9. Setup steps: the old wizard is gone; the checklist leads to normal pages (Store preferences and Invite users are new)
-- [~] 8. Setup step 3: New Item form (screens only; saving and the items list need the items API) and the floating Quick Start Checklist
+- [~] 8. Setup step 3: New Item saves with variants and pictures; Items list with search, filter, inactive and delete; the lists behind the dropdowns are saved. New Item and Edit Item share one form
 - [~] 10. Common import (`src/features/import`: wizard, progress, result, history, undo). Items use it, also with variants. The server part answers with sample data (`src/mocks/imports.ts`) until the API is built. Plan: `docs/15-import.md` of the project

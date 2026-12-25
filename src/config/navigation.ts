@@ -21,7 +21,7 @@ export const NAV_AREAS: NavArea[] = [
       {
         id: 'inventory', label: 'Inventory', icon: Package, startsOpen: true,
         children: [
-          { id: 'items', label: 'Items', to: ROUTES.items, add: { to: ROUTES.newItem, label: 'New Item' }, planned: 'Your products with prices, barcodes, units and tax.' },
+          { id: 'items', label: 'Items', to: ROUTES.items, add: { to: ROUTES.newItem, label: 'New Item' } },
           { id: 'categories', label: 'Categories', to: '/inventory/categories', planned: 'Groups that keep products easy to find.' },
           { id: 'adjustments', label: 'Adjustments', to: ROUTES.adjustments, planned: 'Correct the stock after a count, damage or loss.' },
         ],

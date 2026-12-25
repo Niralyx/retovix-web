@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { appRoutes } from '@/app/router/app.routes';
 import { AuthContext, type Auth } from '@/features/auth/hooks/auth-context';
+import { itemsService } from '@/features/inventory/services/items.service';
 import { onboardingService } from '@/features/onboarding/services/onboarding.service';
 import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
 import { organizationService } from '@/features/organization/services/organization.service';
@@ -18,7 +19,7 @@ import '@/features/onboarding/pages/GettingStartedPage';
 
 vi.setConfig({ testTimeout: 30_000 });
 
-const state = { tenantName: 'Siva Mart', currentStep: 3, completedSteps: [1, 2], completed: false } as unknown as OnboardingState;
+const state = { tenantName: 'Siva Mart', currentStep: 3, completedSteps: [1, 2], completed: false, currencyTax: { currency: 'INR' } } as unknown as OnboardingState;
 const organization = {
   id: 'm1', tenantId: 't1', slug: 'siva-mart', name: 'Siva Mart', status: 'active',
   subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9 },
@@ -29,6 +30,7 @@ beforeEach(() => {
   session.setBusiness({ id: 't1', slug: 'siva-mart' });
   vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue(state);
   vi.spyOn(organizationService, 'list').mockResolvedValue([organization]);
+  vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
 });
 afterEach(() => {
   session.end();
@@ -75,11 +77,11 @@ it('skips an optional step and goes on to the next open one', async () => {
 });
 
 it('switches the menu with the rail, collapses it, and says when a page is not built', async () => {
-  const { user, at } = start('/inventory/items');
-  expect(await screen.findByRole('heading', { name: 'Items' })).toBeVisible();
+  const { user, at } = start('/inventory/categories');
+  expect(await screen.findByRole('heading', { name: 'Categories' })).toBeVisible();
   expect(screen.getByText(/still building this part/)).toBeVisible();
   const menu = () => screen.getByRole('navigation', { name: 'Main menu' });
-  expect(within(menu()).getByRole('link', { name: 'Items' })).toHaveAttribute('aria-current', 'page');
+  expect(within(menu()).getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page');
   await user.click(within(menu()).getByRole('button', { name: 'Sales' }));
   expect(within(menu()).getByRole('link', { name: 'Invoices' })).toBeVisible();
 

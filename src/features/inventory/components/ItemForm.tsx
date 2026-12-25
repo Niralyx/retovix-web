@@ -8,8 +8,9 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { Checkbox, CurrencyInput, Dropdown, Input, MeasureInput, NumberInput, RadioGroup, TagsInput, Textarea, type Option } from '@/components/ui/fields';
 import type { TaxRates } from '@/features/taxes/services/taxes.service';
 import {
-  IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, newItem, NO_TAX, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, VALUATIONS, WEIGHT_UNITS,
+  IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, NO_TAX, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, VALUATIONS, WEIGHT_UNITS,
 } from '../data/options';
+import type { ItemList, ItemOptions } from '../services/items.service';
 import type { IdentifierType, ItemFormValues } from '../types/item.types';
 import { MAX_VARIANTS, repeatedSku, variantNames } from '../utils/variants';
 import { ItemImagesField } from './ItemImagesField';
@@ -17,39 +18,45 @@ import { ManageNamesDialog } from './ManageNamesDialog';
 import { VariantsTable } from './VariantsTable';
 
 export interface ItemFormProps {
+  title: string;
+  /** What the form starts with. Later changes are ignored. */
+  initial: ItemFormValues;
   currency: string;
-  categories: string[];
+  options: ItemOptions;
   /** Only for a shop that is registered for GST. */
   taxes: TaxRates | null;
   onSave: (values: ItemFormValues) => void | Promise<void>;
+  /** Change the saved lists at once. */
+  onAddName: (list: ItemList, name: string) => Promise<unknown>;
+  onRemoveName: (list: ItemList, id: string) => Promise<unknown>;
   onClose: () => void;
 }
 
 const LISTS = {
-  category: { label: 'Category', placeholder: 'Select a category', title: 'Manage Categories', noun: 'category' },
-  brand: { label: 'Brand', placeholder: 'Select or Add Brand', title: 'Manage Brands', noun: 'brand' },
-  manufacturer: { label: 'Manufacturer', placeholder: 'Select or Add Manufacturer', title: 'Manage Manufacturers', noun: 'manufacturer' },
+  category: { list: 'categories', label: 'Category', placeholder: 'Select a category', title: 'Manage Categories', noun: 'category' },
+  brand: { list: 'brands', label: 'Brand', placeholder: 'Select or Add Brand', title: 'Manage Brands', noun: 'brand' },
+  manufacturer: { list: 'manufacturers', label: 'Manufacturer', placeholder: 'Select or Add Manufacturer', title: 'Manage Manufacturers', noun: 'manufacturer' },
 } as const;
 type ListName = keyof typeof LISTS;
 
 const row = { layout: 'horizontal' } as const;
 const named = (name: string): Option => ({ value: name, label: name });
 
-export function ItemForm({ currency, categories, taxes, onSave, onClose }: ItemFormProps) {
-  const form = useForm<ItemFormValues>({ defaultValues: newItem(taxes?.rates.find((rate) => rate.isDefault)?.id ?? null) });
+export function ItemForm({ title, initial, currency, options, taxes, onSave, onAddName, onRemoveName, onClose }: ItemFormProps) {
+  const form = useForm<ItemFormValues>({ defaultValues: initial });
   const { control } = form;
   const { isDirty, isSubmitting } = form.formState;
   const confirm = useConfirm();
   const [managed, setManaged] = useState<ListName | null>(null);
-  const [added, setAdded] = useState<Record<ListName, string[]>>({ category: [], brand: [], manufacturer: [] });
+  /** Typed into a dropdown. They are saved together with the item. */
+  const [typed, setTyped] = useState<Record<'brand' | 'manufacturer', string[]>>({ brand: [], manufacturer: [] });
   const [kind, forSale, forPurchase, tracked] = useWatch({ control, name: ['kind', 'forSale', 'forPurchase', 'tracked'] });
   const goods = kind === 'goods';
 
-  const namesOf = (list: ListName) => [...(list === 'category' ? categories : []), ...added[list]];
-  const add = (list: ListName, name: string) => setAdded((old) => ({ ...old, [list]: [...old[list], name] }));
+  const namesOf = (list: ListName) => [...new Set([...options[LISTS[list].list].map(({ name }) => name), ...(list === 'category' ? [] : typed[list])])];
   const close = () => {
     if (!isDirty) return onClose();
-    void confirm({ title: 'Leave without saving?', message: 'What you entered for this item will be lost.', confirmLabel: 'Leave', variant: 'danger', onConfirm: onClose });
+    void confirm({ title: 'Leave without saving?', message: 'Your changes to this item will be lost.', confirmLabel: 'Leave', variant: 'danger', onConfirm: onClose });
   };
 
   const listField = (list: ListName) => {
@@ -60,7 +67,7 @@ export function ItemForm({ currency, categories, taxes, onSave, onClose }: ItemF
         render={(field) => (
           <Dropdown
             {...field} {...row} className="lg:max-w-xl" label={label} placeholder={placeholder} options={namesOf(list).map(named)} clearable
-            {...(list !== 'category' && { onCreate: (name: string) => { add(list, name); return named(name); } })}
+            {...(list !== 'category' && { onCreate: (name: string) => { setTyped((old) => ({ ...old, [list]: [...old[list], name] })); return named(name); } })}
             listAction={{ label: title, icon: Settings, onSelect: () => setManaged(list) }}
           />
         )}
@@ -71,7 +78,7 @@ export function ItemForm({ currency, categories, taxes, onSave, onClose }: ItemF
   return (
     <>
       <header className="sticky top-0 z-(--z-sticky) flex min-h-header shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-4 md:px-6">
-        <h1 className="text-lg font-medium">New Item</h1>
+        <h1 className="text-lg font-medium">{title}</h1>
         <IconButton icon={X} label="Close" onClick={close} />
       </header>
       <Form form={form} onSubmit={onSave} className="flex-1 gap-0">
@@ -87,11 +94,11 @@ export function ItemForm({ currency, categories, taxes, onSave, onClose }: ItemF
             {listField('category')}
             {goods && <>{listField('brand')}{listField('manufacturer')}</>}
           </div>
-          <FormField control={control} name="images" render={({ value, onChange }) => <ItemImagesField value={value} onChange={onChange} />} />
+          <FormField control={control} name="images" render={({ value, onChange, error }) => <ItemImagesField value={value} onChange={onChange} error={error} />} />
         </div>
 
         <div className="flex flex-col divide-y divide-line px-4 pb-32 md:px-6">
-          <Details form={form} currency={currency} goods={goods} forSale={forSale} forPurchase={forPurchase} />
+          <Details form={form} currency={currency} units={options.units} goods={goods} forSale={forSale} forPurchase={forPurchase} />
           <Section title="Item Description">
             <Pair><FormField control={control} name="description" render={(field) => <Textarea {...field} {...row} label="Description" rows={3} maxLength={2000} />} /></Pair>
           </Section>
@@ -156,13 +163,13 @@ export function ItemForm({ currency, categories, taxes, onSave, onClose }: ItemF
       {/* Outside the form: its own form would submit this one too. */}
       {managed && (
         <ManageNamesDialog
-          title={LISTS[managed].title} noun={LISTS[managed].noun} names={namesOf(managed)} added={added[managed]} onClose={() => setManaged(null)}
-          onAdd={(name) => {
-            add(managed, name);
+          title={LISTS[managed].title} noun={LISTS[managed].noun} names={options[LISTS[managed].list]} onClose={() => setManaged(null)}
+          onAdd={async (name) => {
+            await onAddName(LISTS[managed].list, name);
             form.setValue(managed, name, { shouldDirty: true });
           }}
-          onRemove={(name) => {
-            setAdded({ ...added, [managed]: added[managed].filter((other) => other !== name) });
+          onRemove={async ({ id, name }) => {
+            await onRemoveName(LISTS[managed].list, id);
             if (form.getValues(managed) === name) form.setValue(managed, null);
           }}
         />
@@ -188,10 +195,10 @@ interface PartProps {
   currency: string;
 }
 
-function Details({ form, currency, goods, forSale, forPurchase }: PartProps & { goods: boolean; forSale: boolean; forPurchase: boolean }) {
+function Details({ form, currency, units, goods, forSale, forPurchase }: PartProps & { units: ItemOptions['units']; goods: boolean; forSale: boolean; forPurchase: boolean }) {
   const { control } = form;
   const [structure, attributes] = useWatch({ control, name: ['structure', 'attributes'] });
-  const [identifiers, setIdentifiers] = useState<IdentifierType[]>([]);
+  const [identifiers, setIdentifiers] = useState<IdentifierType[]>(() => IDENTIFIERS.map(({ type }) => type).filter((type) => form.getValues(`identifiers.${type}`)));
   const withVariants = goods && structure === 'variants';
   const names = withVariants ? variantNames(attributes) : [];
   const left = IDENTIFIERS.filter(({ type }) => !identifiers.includes(type));
@@ -208,7 +215,7 @@ function Details({ form, currency, goods, forSale, forPurchase }: PartProps & { 
       <Pair>
         <FormField
           control={control} name="unit" rules={{ validate: (unit) => !goods || Boolean(unit) || 'Select a unit' }}
-          render={(field) => <Dropdown {...field} {...row} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={UNITS} onCreate={named} required={goods} />}
+          render={(field) => <Dropdown {...field} {...row} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={units.map(({ code, name }) => UNITS.find(({ value }) => value === code) ?? { value: code, label: name })} onCreate={named} required={goods} />}
         />
         {!withVariants && (
           <>
@@ -279,8 +286,9 @@ function Details({ form, currency, goods, forSale, forPurchase }: PartProps & { 
 }
 
 function SalesFields({ form, currency, taxes }: PartProps & { taxes: TaxRates | null }) {
-  const { control } = form;
-  const options = [{ value: NO_TAX, label: 'No tax' }, ...(taxes?.rates.filter((rate) => rate.active).map(({ id, name, ratePercent }) => ({ value: id, label: `${name} [${ratePercent}%]` })) ?? [])];
+  const { control, formState: { defaultValues } } = form;
+  // An inactive tax stays on the items that already have it.
+  const options = [{ value: NO_TAX, label: 'No tax' }, ...(taxes?.rates.filter((rate) => rate.active || rate.id === defaultValues?.taxRateId).map(({ id, name, ratePercent }) => ({ value: id, label: `${name} [${ratePercent}%]` })) ?? [])];
   return (
     <Pair>
       <FormField
