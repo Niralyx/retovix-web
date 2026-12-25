@@ -1,17 +1,22 @@
-import { ChevronLeft, Printer } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { ChevronLeft, Printer, Undo2 } from 'lucide-react';
+import { generatePath, Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
+import { useMoney } from '@/features/onboarding';
 import { getErrorMessage } from '@/services/api-error';
-import { PrintedReceipt, Receipt } from '../components/Receipt';
+import { formatMoment } from '@/utils/date';
+import { Printed, Receipt } from '../components/Receipt';
 import { useSale } from '../hooks/useSales';
 
 /** One bill, as the customer got it. */
 export function InvoicePage() {
   const { saleId = '' } = useParams();
+  const navigate = useNavigate();
+  const { format } = useMoney();
   const sale = useSale(saleId);
+  const canReturn = sale.data?.lines.some(({ quantity, returned, returnable }) => returnable && quantity > returned);
   const title = sale.data?.number ?? 'Invoice';
   return (
     <div className="flex min-h-full flex-col bg-surface">
@@ -19,13 +24,29 @@ export function InvoicePage() {
       <header className="flex items-center gap-2 border-b border-line px-4 py-3 md:px-6">
         <Link to={ROUTES.invoices} aria-label="Back to invoices" className="-ms-2 grid size-8 place-items-center rounded-md hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"><ChevronLeft aria-hidden className="size-5" /></Link>
         <h1 className="text-lg font-medium">{title}</h1>
-        {sale.data && <Button variant="outline" leftIcon={Printer} className="ms-auto" onClick={() => window.print()}>Print</Button>}
+        <div className="ms-auto flex gap-2">
+          {canReturn && <Button variant="outline" leftIcon={Undo2} onClick={() => void navigate(generatePath(ROUTES.newReturn, { saleId }))}>Return</Button>}
+          {sale.data && <Button variant="outline" leftIcon={Printer} onClick={() => window.print()}>Print</Button>}
+        </div>
       </header>
       <AsyncView data={sale.data} isLoading={sale.isLoading} error={sale.error && getErrorMessage(sale.error)} onRetry={() => void sale.refetch()}>
         {(ready) => (
-          <div className="flex flex-1 justify-center bg-page p-4 md:p-6">
+          <div className="flex flex-1 flex-col items-center gap-4 bg-page p-4 md:p-6">
             <Receipt sale={ready} className="h-fit w-88 rounded-md border border-line p-5" />
-            <PrintedReceipt sale={ready} />
+            {ready.returns.length > 0 && (
+              <section className="w-88 max-w-full rounded-md border border-line bg-surface p-4 text-sm">
+                <h2 className="font-medium">Returned from this bill</h2>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {ready.returns.map(({ id, number, returnedAt, total }) => (
+                    <li key={id} className="flex justify-between gap-3">
+                      <span><Link to={generatePath(ROUTES.return, { returnId: id })} className="rounded-md text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{number}</Link><span className="block text-xs text-muted">{formatMoment(returnedAt)}</span></span>
+                      <span className="tabular-nums">-{format(total)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <Printed><Receipt sale={ready} /></Printed>
           </div>
         )}
       </AsyncView>

@@ -70,6 +70,17 @@ export interface CheckoutRequest extends QuoteRequest {
   expectedTotal: number;
 }
 
+export interface SoldLine {
+  name: string;
+  sku: string;
+  unit: string;
+  hsnCode: string;
+  quantity: number;
+  price: number;
+  amount: number;
+  discount: number;
+  taxRatePercent: number;
+}
 export interface Sale extends Totals {
   id: string;
   number: string;
@@ -80,10 +91,62 @@ export interface Sale extends Totals {
   register: string;
   cashier: string;
   seller: { name: string; legalName: string; address: string[]; phone: string; taxNumber: string };
-  lines: { name: string; sku: string; unit: string; hsnCode: string; quantity: number; price: number; amount: number; discount: number; taxRatePercent: number }[];
+  lines: (SoldLine & {
+    variantId: string;
+    decimals: number;
+    /** How much came back already. */
+    returned: number;
+    returnable: boolean;
+    /** It can go back into the stock. */
+    counted: boolean;
+  })[];
   payments: PaymentRequest[];
   received: number;
   change: number;
+  returns: { id: string; number: string; returnedAt: string; total: number }[];
+}
+
+export interface ReturnLine {
+  variantId: string;
+  quantity: number;
+  /** False: damaged, so it does not go back into the stock. */
+  restock: boolean;
+}
+export interface ReturnRequest {
+  /** The open register that pays the money back. */
+  sessionId: string;
+  lines: ReturnLine[];
+  reason: string;
+  method: PaymentMethod;
+  reference: string;
+  /** The refund that the cashier saw. */
+  expectedTotal: number;
+}
+export interface SaleReturn extends Totals, Pick<Sale, 'id' | 'number' | 'title' | 'branch' | 'register' | 'cashier' | 'seller'> {
+  saleId: string;
+  saleNumber: string;
+  returnedAt: string;
+  reason: string;
+  /** Null: its stock is not counted. */
+  lines: (SoldLine & { restocked: boolean | null })[];
+  refund: PaymentRequest | null;
+}
+export interface ReturnRow {
+  id: string;
+  number: string;
+  saleId: string;
+  saleNumber: string;
+  returnedAt: string;
+  reason: string;
+  cashier: string;
+  method: PaymentMethod | null;
+  total: number;
+}
+export interface ReturnPage {
+  items: ReturnRow[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 export interface SaleRow {
   id: string;
@@ -95,6 +158,8 @@ export interface SaleRow {
   itemsCount: number;
   methods: PaymentMethod[];
   total: number;
+  /** Paid back for returns. */
+  refunded: number;
 }
 export interface SalePage {
   items: SaleRow[];
@@ -120,4 +185,9 @@ export const salesService = {
   checkout: (request: CheckoutRequest, billId: string) => data(api.post<ApiAnswer<Sale>>('/tenant/pos/checkout', request, { headers: { 'Idempotency-Key': billId } })),
   list: (query: SalesQuery, signal?: AbortSignal) => data(api.get<ApiAnswer<SalePage>>('/tenant/sales', { query: { ...query }, signal })),
   get: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<Sale>>(`/tenant/sales/${encodeURIComponent(id)}`, { signal })),
+  quoteReturn: (saleId: string, lines: ReturnLine[], signal?: AbortSignal) => data(api.post<ApiAnswer<Totals>>(`/tenant/sales/${encodeURIComponent(saleId)}/returns/quote`, { lines }, { signal })),
+  /** The same `requestId` never pays back twice. */
+  saveReturn: (saleId: string, request: ReturnRequest, requestId: string) => data(api.post<ApiAnswer<SaleReturn>>(`/tenant/sales/${encodeURIComponent(saleId)}/returns`, request, { headers: { 'Idempotency-Key': requestId } })),
+  returns: (query: SalesQuery, signal?: AbortSignal) => data(api.get<ApiAnswer<ReturnPage>>('/tenant/returns', { query: { ...query }, signal })),
+  getReturn: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<SaleReturn>>(`/tenant/returns/${encodeURIComponent(id)}`, { signal })),
 };

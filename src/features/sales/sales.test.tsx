@@ -13,7 +13,10 @@ import { ApiError } from '@/services/api-error';
 import { InvoicePage } from './pages/InvoicePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { PosEntryPage, PosPage } from './pages/PosPage';
-import { salesService, type PosItem, type QuoteRequest, type Sale } from './services/sales.service';
+import { ReturnFormPage } from './pages/ReturnFormPage';
+import { ReturnPage } from './pages/ReturnPage';
+import { ReturnsPage } from './pages/ReturnsPage';
+import { salesService, type PosItem, type QuoteRequest, type Sale, type SaleReturn } from './services/sales.service';
 import { cashSuggestions } from './utils/sales-text';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -25,7 +28,7 @@ const rice: PosItem = { variantId: 'v2', name: 'Rice', sku: 'RICE', unit: 'Kilog
 const sale: Sale = {
   id: 's1', number: 'C1/26-27/00001', title: 'Tax Invoice', soldAt: '2026-12-25T06:00:00Z', branch: 'Main', register: 'Counter 1', cashier: 'Asha', seller: { name: 'Siva Mart', legalName: 'Siva Foods', address: ['1 Main Road'], phone: '', taxNumber: '33AABCS1429B1ZS' },
   subtotal: 91, discount: 0, taxInclusive: true, taxes: [{ name: 'CGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }, { name: 'SGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }], tax: 13.88, total: 91,
-  lines: [{ name: 'Soap', sku: 'SOAP', unit: 'Piece', hsnCode: '3401', quantity: 2, price: 45.5, amount: 91, discount: 0, taxRatePercent: 18 }], payments: [{ method: 'cash', amount: 91, reference: '' }], received: 100, change: 9,
+  lines: [{ name: 'Soap', sku: 'SOAP', unit: 'Piece', hsnCode: '3401', variantId: 'v1', decimals: 0, returned: 0, returnable: true, counted: true, quantity: 2, price: 45.5, amount: 91, discount: 0, taxRatePercent: 18 }], payments: [{ method: 'cash', amount: 91, reference: '' }], received: 100, change: 9, returns: [],
 };
 /** Stands in for the server, only for soap and a percent on the bill. */
 const quote = ({ lines, discount }: QuoteRequest) => {
@@ -52,6 +55,7 @@ function show(path = '/pos/x1') {
       <Routes>
         <Route path={ROUTES.pos} element={<PosEntryPage />} /><Route path={ROUTES.posSession} element={<PosPage />} /><Route path={ROUTES.registers} element={<p>Registers page</p>} />
         <Route path={ROUTES.invoices} element={<InvoicesPage />} /><Route path={ROUTES.invoice} element={<InvoicePage />} />
+        <Route path={ROUTES.newReturn} element={<ReturnFormPage />} /><Route path={ROUTES.returns} element={<ReturnsPage />} /><Route path={ROUTES.return} element={<ReturnPage />} />
       </Routes>
     </MemoryRouter><Toaster /></ConfirmProvider></QueryClientProvider>,
   );
@@ -173,13 +177,54 @@ it('finds the open register, or sends to the registers', async () => {
 });
 
 it('lists invoices and shows one as a receipt', async () => {
-  service.list.mockResolvedValue({ items: [{ id: 's1', number: sale.number, soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', itemsCount: 1, methods: ['cash', 'upi'], total: 91 }], total: 1, page: 1, pageSize: 25 });
+  service.list.mockResolvedValue({ items: [{ id: 's1', number: sale.number, soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', itemsCount: 1, methods: ['cash', 'upi'], total: 91, refunded: 45.5 }], total: 1, page: 1, pageSize: 25 });
   service.get.mockResolvedValue(sale);
   const user = show('/sales/invoices');
   expect(await screen.findByText('Cash, UPI')).toBeVisible();
+  expect(screen.getByText('₹45.50 returned')).toBeVisible();
   await user.click(screen.getByRole('link', { name: sale.number }));
   const receipt = within(await screen.findByRole('article', { name: `Bill ${sale.number}` }));
   for (const text of ['Tax Invoice', 'GSTIN: 33AABCS1429B1ZS', 'HSN 3401 · Tax 18%', 'CGST 9% on ₹77.12', 'Tax included in the total']) expect(receipt.getByText(text)).toBeVisible();
+});
+
+it('takes one of two back as damaged, and prints the credit note', async () => {
+  const note: SaleReturn = {
+    ...sale, id: 'n1', number: 'C1/26-27/R0001', title: 'Credit Note', saleId: 's1', saleNumber: sale.number, returnedAt: sale.soldAt, reason: 'Broken', subtotal: 45.5, total: 45.5, taxes: [],
+    lines: [{ name: 'Soap', sku: 'SOAP', unit: 'Piece', hsnCode: '', quantity: 1, price: 45.5, amount: 45.5, discount: 0, taxRatePercent: 18, restocked: false }], refund: { method: 'cash', amount: 45.5, reference: '' },
+  };
+  vi.spyOn(registersService, 'list').mockResolvedValue({ registers: [{ name: 'Counter 1', session: { id: 'x1' } }], branches: [] } as unknown as Registers);
+  service.get.mockResolvedValue({ ...sale, lines: [...sale.lines, { ...(sale.lines[0] as Sale['lines'][number]), variantId: 'v3', name: 'Gift Card', returnable: false }] });
+  service.quoteReturn.mockResolvedValue({ subtotal: 45.5, discount: 0, taxInclusive: true, taxes: [], tax: 6.94, total: 45.5 });
+  service.saveReturn.mockRejectedValueOnce(new ApiError('Check the marked fields.', { kind: 'http', status: 400, fieldErrors: { 'lines.0.quantity': 'All of it was returned already' } })).mockResolvedValue(note);
+  service.getReturn.mockResolvedValue(note);
+  const user = show('/sales/invoices/s1');
+  await user.click(await screen.findByRole('button', { name: 'Return' }));
+  expect(await screen.findByText('Cannot be returned')).toBeVisible();
+  const field = screen.getByRole('spinbutton', { name: 'Quantity of Soap to return' });
+  await user.click(screen.getByRole('button', { name: 'Return all' }));
+  expect(field).toHaveValue('2');
+  await user.clear(field);
+  await user.type(field, '1');
+  await user.click(await screen.findByRole('radio', { name: 'Damaged' }));
+  expect(await screen.findByText('₹45.50')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Save Return' }));
+  expect(await screen.findByText('Write down the reason')).toBeVisible();
+  await user.type(screen.getByRole('textbox', { name: /Reason/ }), 'Broken');
+  await user.click(screen.getByRole('button', { name: 'Save Return' }));
+  expect(await screen.findByText('All of it was returned already')).toBeVisible();
+  await waitFor(() => expect(service.quoteReturn.mock.calls.length).toBeGreaterThan(1));
+  await user.click(screen.getByRole('button', { name: 'Save Return' }));
+  const paper = within(await screen.findByRole('article', { name: 'Return C1/26-27/R0001' }));
+  for (const text of ['Credit Note', sale.number, 'Tax 18% · Damaged', 'Paid back by Cash']) expect(paper.getByText(text)).toBeVisible();
+  expect(service.saveReturn).toHaveBeenLastCalledWith('s1', { sessionId: 'x1', lines: [{ variantId: 'v1', quantity: 1, restock: false }], reason: 'Broken', method: 'cash', reference: '', expectedTotal: 45.5 }, service.saveReturn.mock.calls[0]?.[2]);
+});
+
+it('lists returns with their bills', async () => {
+  service.returns.mockResolvedValue({ items: [{ id: 'n1', number: 'C1/26-27/R0001', saleId: 's1', saleNumber: sale.number, returnedAt: sale.soldAt, reason: 'Broken', cashier: 'Asha', method: 'upi', total: 45.5 }], total: 1, page: 1, pageSize: 25 });
+  show('/sales/returns');
+  expect(await screen.findByRole('link', { name: 'C1/26-27/R0001' })).toHaveAttribute('href', '/sales/returns/n1');
+  expect(screen.getByRole('link', { name: sale.number })).toHaveAttribute('href', '/sales/invoices/s1');
+  expect(screen.getByText('UPI')).toBeVisible();
 });
 
 it('suggests the notes that customers give', () => {

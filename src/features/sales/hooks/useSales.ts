@@ -1,5 +1,5 @@
 import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { salesService, type CheckoutRequest, type PosItemsQuery, type QuoteRequest, type SalesQuery } from '../services/sales.service';
+import { salesService, type CheckoutRequest, type PosItemsQuery, type QuoteRequest, type ReturnLine, type ReturnRequest, type SalesQuery } from '../services/sales.service';
 
 const QUOTE_DELAY_MS = 150;
 
@@ -7,19 +7,25 @@ export const usePosStart = (sessionId: string) => useQuery({ queryKey: ['pos', '
 
 export const usePosItems = (query: PosItemsQuery) => useQuery({ queryKey: ['pos', 'items', query], queryFn: ({ signal }) => salesService.items(query, signal), placeholderData: keepPreviousData });
 
-/** The totals of the open bill. Waits a moment, so that quick changes ask only once; a newer bill cancels the older question. */
-export function useQuote(request: QuoteRequest | null) {
+/** Totals from the server. Waits a moment, so that quick changes ask only once; a newer question cancels the older one. */
+function useTotals<R, T>(queryKey: readonly unknown[], request: R | null, ask: (request: R, signal: AbortSignal) => Promise<T>) {
   return useQuery({
-    queryKey: ['pos', 'quote', request],
+    queryKey: [...queryKey, request],
     queryFn: request ? async ({ signal }) => {
       await new Promise((resolve) => { setTimeout(resolve, QUOTE_DELAY_MS); });
       signal.throwIfAborted();
-      return salesService.quote(request, signal);
+      return ask(request, signal);
     } : skipToken,
     ...(request && { placeholderData: keepPreviousData }),
     gcTime: 0,
   });
 }
+
+/** Of the open bill. */
+export const useQuote = (request: QuoteRequest | null) => useTotals(['pos', 'quote'], request, (bill, signal) => salesService.quote(bill, signal));
+
+/** Of what comes back of a bill. */
+export const useReturnQuote = (saleId: string, lines: ReturnLine[] | null) => useTotals(['sales', 'return-quote', saleId], lines, (back, signal) => salesService.quoteReturn(saleId, back, signal));
 
 export function useCheckout() {
   const client = useQueryClient();
@@ -36,3 +42,18 @@ export function useCheckout() {
 export const useSales = (query: SalesQuery) => useQuery({ queryKey: ['sales', 'list', query], queryFn: ({ signal }) => salesService.list(query, signal), placeholderData: keepPreviousData });
 
 export const useSale = (id: string) => useQuery({ queryKey: ['sales', 'one', id], queryFn: ({ signal }) => salesService.get(id, signal) });
+
+export function useSaveReturn(saleId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ request, requestId }: { request: ReturnRequest; requestId: string }) => salesService.saveReturn(saleId, request, requestId),
+    // After an error too: another cashier may have been faster.
+    onSettled: () => {
+      for (const queryKey of [['sales'], ['returns'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
+    },
+  });
+}
+
+export const useSaleReturns = (query: SalesQuery) => useQuery({ queryKey: ['returns', 'list', query], queryFn: ({ signal }) => salesService.returns(query, signal), placeholderData: keepPreviousData });
+
+export const useSaleReturn = (id: string) => useQuery({ queryKey: ['returns', 'one', id], queryFn: ({ signal }) => salesService.getReturn(id, signal) });

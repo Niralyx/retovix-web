@@ -31,7 +31,7 @@ export const NAV_AREAS: NavArea[] = [
         id: 'sales', label: 'Sales', icon: ShoppingCart,
         children: [
           { id: 'invoices', label: 'Invoices', to: ROUTES.invoices },
-          { id: 'returns', label: 'Returns', to: '/sales/returns', planned: 'Take products back and refund the customer.' },
+          { id: 'returns', label: 'Returns', to: ROUTES.returns },
           { id: 'payments', label: 'Payments', to: '/sales/payments', planned: 'Money received by cash, card and UPI.' },
         ],
       },

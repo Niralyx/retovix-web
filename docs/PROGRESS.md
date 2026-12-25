@@ -15,3 +15,4 @@
 - [~] 11. Setup step 4: stock adjustments (`src/features/stock`: list, new, detail with undo), opening stock through the common import, stock on hand in the Items list
 - [~] 12. Setup step 6: POS registers and sessions (`src/features/registers`: add, open with cash, cash in and out, close with counted cash)
 - [~] 13. Billing screen and invoices (`src/features/sales`: search and scan, discounts, cash, UPI, card and split payment, receipt, invoice list)
+- [~] 14. Returns and refunds (`src/features/sales`: return from a bill, restock or damaged, refund, credit note, list)

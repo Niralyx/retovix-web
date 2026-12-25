@@ -54,16 +54,16 @@ export function SessionPage() {
   );
 }
 
-function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves, salesCount, cashSales } }: { session: Session }) {
+function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves, salesCount, cashSales, returnsCount, cashRefunds } }: { session: Session }) {
   const { format } = useMoney();
-  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', String(salesCount)], ['Note', note]];
-  const cash = [['Opening cash', format(openingCash)], ...(cashSales === null ? [] : [['Cash sales', format(cashSales)]]), ...(expectedCash !== null && countedCash !== null ? [['Expected cash', format(expectedCash)], ['Counted cash', format(countedCash)]] : [])];
+  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', String(salesCount)], ['Returns', returnsCount ? String(returnsCount) : ''], ['Note', note]];
+  const cash = [['Opening cash', format(openingCash)], ...(cashSales === null ? [] : [['Cash sales', format(cashSales)]]), ...(cashRefunds ? [['Cash refunds', `-${format(cashRefunds)}`]] : []), ...(expectedCash !== null && countedCash !== null ? [['Expected cash', format(expectedCash)], ['Counted cash', format(countedCash)]] : [])];
   return (
     <div className="flex flex-col gap-6 px-4 py-6 text-sm md:px-6">
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {facts.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="mt-0.5 break-words">{text}</dd></div>)}
       </dl>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {cash.map(([label, text]) => <div key={label} className="rounded-md border border-line p-4"><dt className="text-muted">{label}</dt><dd className="mt-1 text-lg font-semibold break-words tabular-nums">{text}</dd></div>)}
         {difference !== null && <div className="rounded-md border border-line p-4"><dt className="text-muted">Difference</dt><dd className="mt-1 text-lg font-semibold break-words tabular-nums"><Difference value={difference} /></dd></div>}
       </dl>

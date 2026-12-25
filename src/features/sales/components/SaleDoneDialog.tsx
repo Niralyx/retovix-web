@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { useMoney } from '@/features/onboarding';
 import type { Sale } from '../services/sales.service';
-import { PrintedReceipt } from './Receipt';
+import { Printed, Receipt } from './Receipt';
 
 /** The bill is saved. Enter starts the next one. */
 export function SaleDoneDialog({ sale, onClose }: { sale: Sale; onClose: () => void }) {
@@ -23,7 +23,7 @@ export function SaleDoneDialog({ sale, onClose }: { sale: Sale; onClose: () => v
           <Button ref={next} onClick={onClose}>New Bill</Button>
         </div>
       </div>
-      <PrintedReceipt sale={sale} />
+      <Printed><Receipt sale={sale} /></Printed>
     </Modal>
   );
 }

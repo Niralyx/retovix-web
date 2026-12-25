@@ -43,6 +43,9 @@ export interface Session extends SessionRow {
   salesCount: number;
   /** Null while the register is open. */
   cashSales: number | null;
+  returnsCount: number;
+  /** Null while the register is open. */
+  cashRefunds: number | null;
 }
 export interface SessionPage {
   items: SessionRow[];
