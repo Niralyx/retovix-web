@@ -20,7 +20,7 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 - `@/components/layout/page` PageContainer, Breadcrumb, PageHeader, PageBar
 - `@/components/layout/sidebar` Sidebar, MobileSidebar, SidebarNav, SidebarProvider
 - `@/components/layout/split` SplitView, DetailsPane, Facts
-- `@/components/layout/tabs` SectionTabs
+- `@/components/layout/tabs` SectionTabs, SwitchTabs
 - `@/components/shared/confirm` ConfirmProvider
 - `@/components/shared/error-boundary` ErrorBoundary
 - `@/components/shared/pagination` PageNav

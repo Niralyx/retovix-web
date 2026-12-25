@@ -21,6 +21,8 @@ export const ROUTES = {
   importItems: '/inventory/items/import',
   itemImportHistory: '/inventory/items/import/history',
   itemImport: '/inventory/items/import/history/:importId',
+  itemSetup: '/inventory/setup',
+  itemSetupList: '/inventory/setup/:list',
   adjustments: '/inventory/adjustments',
   newAdjustment: '/inventory/adjustments/new',
   adjustment: '/inventory/adjustments/:adjustmentId',

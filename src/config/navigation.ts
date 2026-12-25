@@ -39,6 +39,7 @@ export const NAV_AREAS: NavArea[] = [
     items: [
       { id: 'items', permission: 'item.view', label: 'Items', to: ROUTES.items, add: { to: ROUTES.newItem, label: 'New item', permission: 'item.manage' } },
       { id: 'adjustments', permission: 'cost.view', label: 'Adjustments', to: ROUTES.adjustments, add: { to: ROUTES.newAdjustment, label: 'New adjustment', permission: 'stock.manage' } },
+      { id: 'item-setup', permission: 'item.manage', label: 'Item Setup', to: ROUTES.itemSetup },
     ],
   },
   {

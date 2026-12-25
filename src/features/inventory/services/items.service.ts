@@ -7,6 +7,13 @@ export interface NamedRecord {
 export type ItemList = 'categories' | 'brands' | 'manufacturers';
 export type ItemOptions = Record<ItemList, NamedRecord[]> & { units: { code: string; name: string }[] };
 
+/** With the number of items that use it, inactive ones too. */
+export type NameInUse = NamedRecord & { items: number };
+/** `decimals`: digits after the point that a quantity may have. */
+export type UnitInUse = NameInUse & { decimals: number };
+export type ItemSetup = Record<ItemList, NameInUse[]> & { units: UnitInUse[] };
+export type UnitRequest = Pick<UnitInUse, 'name' | 'decimals'>;
+
 export interface ItemRow {
   id: string;
   name: string;
@@ -96,6 +103,11 @@ export const itemsService = {
   /** Both answer with all lists. */
   addName: (list: ItemList, name: string) => data(api.post<ApiAnswer<ItemOptions>>(`/tenant/item-lists/${list}`, { name })),
   removeName: (list: ItemList, id: string) => data(api.delete<ApiAnswer<ItemOptions>>(`/tenant/item-lists/${list}/${id}`)),
+  setup: (signal?: AbortSignal) => data(api.get<ApiAnswer<ItemSetup>>('/tenant/item-setup', { signal })),
+  renameName: (list: ItemList, id: string, name: string) => data(api.put<ApiAnswer<ItemSetup>>(`/tenant/item-lists/${list}/${id}`, { name })),
+  addUnit: (unit: UnitRequest) => data(api.post<ApiAnswer<ItemSetup>>('/tenant/units', unit)),
+  changeUnit: (id: string, unit: UnitRequest) => data(api.put<ApiAnswer<ItemSetup>>(`/tenant/units/${id}`, unit)),
+  removeUnit: (id: string) => data(api.delete<ApiAnswer<ItemSetup>>(`/tenant/units/${id}`)),
   addImage: async (image: Blob, thumbnail: Blob | null) => {
     const form = new FormData();
     form.set('image', image);

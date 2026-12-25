@@ -42,6 +42,9 @@ const LISTS = {
 type ListName = keyof typeof LISTS;
 
 const named = (name: string): Option => ({ value: name, label: name });
+/** "Kilogram (kg)", unless the shop gave the unit another name. */
+const unitOption = ({ code, name }: ItemOptions['units'][number]): Option =>
+  UNITS.find(({ value, label }) => value === code && (label === name || label.startsWith(`${name} (`))) ?? { value: code, label: name };
 
 export function ItemForm({ title, initial, currency, options, taxes, onSave, onAddName, onRemoveName, onClose }: ItemFormProps) {
   const form = useForm<ItemFormValues>({ defaultValues: initial });
@@ -215,7 +218,7 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
       <FormGrid>
         <FormField
           control={control} name="unit" rules={{ validate: (unit) => !goods || Boolean(unit) || 'Select a unit' }}
-          render={(field) => <Dropdown {...field} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={units.map(({ code, name }) => UNITS.find(({ value }) => value === code) ?? { value: code, label: name })} onCreate={named} required={goods} />}
+          render={(field) => <Dropdown {...field} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={units.map(unitOption)} onCreate={named} required={goods} />}
         />
         {!withVariants && (
           <>
