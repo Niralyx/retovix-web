@@ -20,7 +20,7 @@ import { ItemDetails } from '../components/ItemDetails';
 import { useChangeItems, useItems } from '../hooks/useItems';
 import { itemsService, type ItemPage, type ItemRow, type ItemStatus } from '../services/items.service';
 
-const FILTERS: { id: ItemStatus; title: string }[] = [{ id: 'active', title: 'Active Items' }, { id: 'inactive', title: 'Inactive Items' }, { id: 'all', title: 'All Items' }];
+const FILTERS: { id: ItemStatus; title: string }[] = [{ id: 'active', title: 'Active Items' }, { id: 'low', title: 'Low Stock' }, { id: 'inactive', title: 'Inactive Items' }, { id: 'all', title: 'All Items' }];
 const focus = 'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const square = `grid size-control shrink-0 place-items-center hover:bg-subtle ${focus}`;
 const cell = 'px-3 py-2 text-start align-middle';
@@ -79,6 +79,7 @@ export function ItemsPage() {
           <div className="p-4 md:p-6">
             {search ? <NoResults />
               : filter.id === 'inactive' ? <EmptyState icon={Package} title="There are no inactive items" />
+              : filter.id === 'low' ? <EmptyState icon={Package} title="No item is low" description="Items show here when their stock falls to their reorder point. You set it when you edit an item." />
                 : <EmptyState icon={Package} title="No items yet" description="Add the products and services you sell, one by one or from a file." {...(canManage && { action: <div className="flex flex-wrap justify-center gap-2">{add}<Button variant="outline" onClick={() => void navigate(ROUTES.importItems)}>Import Items</Button></div> })} />}
           </div>
         )}
@@ -163,6 +164,7 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, openId, onClo
                       {item.kind === 'service' && <span>Service</span>}
                       {item.sku && <span className="break-all lg:hidden">{item.sku}</span>}
                       {item.onHand !== null && <span className="md:hidden">{item.onHand} in stock</span>}
+                      {item.lowVariants > 0 && <Badge variant="primary" size="sm">{item.variantsCount > 1 ? `${item.lowVariants} of ${item.variantsCount} low` : 'Low stock'}</Badge>}
                       {!item.active && <Badge>Inactive</Badge>}
                     </p>
                   </div>

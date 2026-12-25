@@ -16,6 +16,8 @@ export interface Register extends RegisterRequest {
   used: boolean;
   session: { id: string; openedAt: string; openedBy: string } | null;
 }
+/** Can be opened, or is open. */
+export const isUsable = ({ active, storeClosed, session }: Register) => (active && !storeClosed) || session !== null;
 export interface Registers {
   registers: Register[];
   /** Stores to choose from. */

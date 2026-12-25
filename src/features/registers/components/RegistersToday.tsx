@@ -9,21 +9,21 @@ import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { useRegisters } from '../hooks/useRegisters';
-import type { Register } from '../services/registers.service';
+import { isUsable, type Register } from '../services/registers.service';
 import { OpenRegisterDialog } from './CashDialogs';
 
-/** The counters: bill on the open ones, open the others. */
-export function RegistersToday() {
+/** The counters: bill on the open ones, open the others. `startWith` shows the cash window of one at once. */
+export function RegistersToday({ startWith = null }: { startWith?: Register | null | undefined }) {
   const navigate = useNavigate();
   const registers = useRegisters();
   const canManage = usePermission().can('register.manage');
-  const [opening, setOpening] = useState<Register | null>(null);
+  const [opening, setOpening] = useState<Register | null>(startWith);
   return (
     <section aria-labelledby="registers">
       <h2 id="registers" className="text-lg font-semibold">Registers</h2>
       <AsyncView data={registers.data} isLoading={registers.isLoading} error={registers.error && getErrorMessage(registers.error)} onRetry={() => void registers.refetch()}>
         {(data) => {
-          const usable = data.registers.filter(({ active, storeClosed, session }) => (active && !storeClosed) || session);
+          const usable = data.registers.filter(isUsable);
           if (!usable.length) return (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface p-4 text-sm">
               <p className="text-muted">You need a register before the first bill. It is the counter where you take the money.</p>

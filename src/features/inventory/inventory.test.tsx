@@ -158,7 +158,7 @@ it('sends only what the form shows', () => {
   expect(toItemRequest({ ...values, structure: 'single', forSale: false }, images)).toMatchObject({ attributes: [], variants: [], sellingPrice: null, mrp: null, costPrice: 5 });
 });
 
-const row = (changes: Partial<ItemRow>): ItemRow => ({ id: 'i1', name: 'Rice', kind: 'goods', active: true, sku: 'R-1', variantsCount: 0, category: 'Food', unit: 'Piece', sellingPrice: 120.5, costPrice: null, onHand: 4, thumbnail: null, ...changes });
+const row = (changes: Partial<ItemRow>): ItemRow => ({ id: 'i1', name: 'Rice', kind: 'goods', active: true, sku: 'R-1', variantsCount: 0, category: 'Food', unit: 'Piece', sellingPrice: 120.5, costPrice: null, onHand: 4, reorderPoint: null, lowVariants: 0, thumbnail: null, ...changes });
 function showItems(address = '/') {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ConfirmProvider><MemoryRouter initialEntries={[address]}><ItemsPage /></MemoryRouter></ConfirmProvider></QueryClientProvider>);
   return userEvent.setup();
@@ -178,6 +178,16 @@ it('lists items, searches, turns the page and changes an item', async () => {
   await user.click(screen.getByRole('button', { name: /Rice/ }));
   await user.click(await screen.findByRole('menuitem', { name: 'Mark as inactive' }));
   await waitFor(() => expect(setActive).toHaveBeenCalledWith('i1', false));
+});
+
+it('marks low items and lists only them', async () => {
+  const list = vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [row({ reorderPoint: 5, lowVariants: 1 }), row({ id: 'i2', name: 'Shirt', variantsCount: 3, reorderPoint: 2, lowVariants: 2 }), row({ id: 'i3', name: 'Oil' })], total: 3, page: 1, pageSize: 25 });
+  const user = showItems();
+  expect(await screen.findByText('Low stock')).toBeVisible();
+  expect(screen.getByText('2 of 3 low')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Show: Active Items' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Low Stock' }));
+  await waitFor(() => expect(list).toHaveBeenLastCalledWith({ search: '', status: 'low', page: 1 }, expect.anything()));
 });
 
 it('shows a cashier the prices, but no costs and nothing to change', async () => {

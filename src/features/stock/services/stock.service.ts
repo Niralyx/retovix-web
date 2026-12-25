@@ -1,6 +1,6 @@
 import { api, type ApiAnswer } from '@/services/api';
 
-export type AdjustmentReason = 'opening' | 'count' | 'found' | 'damaged' | 'expired' | 'lost' | 'own_use' | 'other';
+export type AdjustmentReason = 'made' | 'received' | 'opening' | 'count' | 'found' | 'damaged' | 'expired' | 'lost' | 'own_use' | 'other';
 
 /** Something that is counted: an item, or one variant of it. */
 export interface StockRow {

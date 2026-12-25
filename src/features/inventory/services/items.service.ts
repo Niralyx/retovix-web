@@ -30,6 +30,10 @@ export interface ItemRow {
   costPrice: number | null;
   /** In all stores and variants. Null: its stock is not tracked. */
   onHand: number | null;
+  /** For each variant. */
+  reorderPoint: number | null;
+  /** Variants at or below the reorder point; 1 for an item without variants that is low. */
+  lowVariants: number;
   /** A data URL. */
   thumbnail: string | null;
 }
@@ -39,11 +43,12 @@ export interface ItemPage {
   page: number;
   pageSize: number;
 }
-export type ItemStatus = 'active' | 'inactive' | 'all';
+export type ItemStatus = 'active' | 'inactive' | 'low' | 'all';
 export interface ItemQuery {
   search: string;
   status: ItemStatus;
   page: number;
+  pageSize?: number;
 }
 
 /** What the API needs for an item. */

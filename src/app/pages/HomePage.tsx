@@ -4,6 +4,7 @@ import { PageContainer, PageHeader } from '@/components/layout/page';
 import { NAV_AREAS, pagesOf, TODAY_AREA } from '@/config/navigation';
 import { usePermission } from '@/features/auth';
 import { SetupSteps } from '@/features/onboarding/components/SetupSteps';
+import { LowStockToday } from '@/features/inventory/components/LowStockToday';
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization';
 import { RegistersToday } from '@/features/registers/components/RegistersToday';
 import { useRegisters } from '@/features/registers';
@@ -24,6 +25,7 @@ export function HomePage() {
         <div className="flex min-w-0 flex-col gap-8">
           {can('business.manage') && <SetupSteps />}
           {sells && <><RegistersToday /><Waiting /></>}
+          {can('stock.manage') && <LowStockToday />}
           {!sells && <Pages />}
         </div>
         {sees && <DaySlip />}

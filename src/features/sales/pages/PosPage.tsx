@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { generatePath, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
 import { filterNav } from '@/components/layout/navigation';
+import { PageContainer, PageHeader } from '@/components/layout/page';
 import { SectionTabs } from '@/components/layout/tabs';
 import { AsyncView, EmptyState, OfflineBanner } from '@/components/shared/states';
 import { Button, type ButtonProps } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { ROUTES } from '@/config/routes';
 import { usePermission } from '@/features/auth';
 import { CustomerPicker } from '@/features/customers';
 import { useMoney } from '@/features/onboarding';
-import { useRegisters } from '@/features/registers';
+import { isUsable, RegistersToday, useRegisters } from '@/features/registers';
 import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { BillPanel } from '../components/BillPanel';
@@ -27,12 +28,20 @@ import { useFunctionKey } from '../hooks/useFunctionKey';
 import { useCheckout, useHeldBills, useHoldBill, usePosStart, useQuote } from '../hooks/useSales';
 import type { PaymentRequest, PosStart, Sale } from '../services/sales.service';
 
-/** "Billing" in the menu: straight to the open register, or to the registers to open or choose one. */
+/** "Billing" in the menu: straight to the open register. Without one, the cash window of the only register, or the registers to choose from. */
 export function PosEntryPage() {
   const { data, error, isLoading, refetch } = useRegisters();
   if (!data) return <AsyncView data={data} isLoading={isLoading} error={error && getErrorMessage(error)} onRetry={() => void refetch()}>{() => null}</AsyncView>;
   const open = data.registers.flatMap(({ session }) => (session ? [session.id] : []));
-  return <Navigate to={open.length === 1 && open[0] ? generatePath(ROUTES.posSession, { sessionId: open[0] }) : ROUTES.registers} replace />;
+  if (open.length === 1 && open[0]) return <Navigate to={generatePath(ROUTES.posSession, { sessionId: open[0] })} replace />;
+  const usable = data.registers.filter(isUsable);
+  return (
+    <PageContainer className="mx-auto max-w-3xl">
+      <title>{`Billing · ${appConfig.name}`}</title>
+      <PageHeader title={open.length ? 'Choose a register' : 'Open a register to start billing'} {...(!open.length && usable.length > 0 && { description: 'Count the cash in the drawer once. Then you can bill until you close the register.' })} />
+      <RegistersToday startWith={usable.length === 1 ? usable[0] : undefined} />
+    </PageContainer>
+  );
 }
 
 /** The billing screen of an open register. It fills the window, with one slim line on top. */

@@ -184,15 +184,25 @@ it('sends the same bill ID again after a lost answer, and shows a changed price'
   expect(await quantity()).toHaveValue('1');
 });
 
-it('finds the open register, or sends to the registers', async () => {
-  const register = (session: string | null) => ({ session: session && { id: session } });
+it('finds the open register, or asks to open one', async () => {
+  const register = (session: string | null) => ({ id: session ?? 'r1', name: 'Counter 1', branch: 'Main', active: true, storeClosed: false, session: session && { id: session } });
   const list = vi.spyOn(registersService, 'list').mockResolvedValue({ registers: [register(null), register('x1')], branches: [] } as unknown as Registers);
   show('/pos');
   expect(await screen.findByRole('heading', { name: 'Counter 1' })).toBeVisible();
   cleanup();
   list.mockResolvedValue({ registers: [register(null)], branches: [] } as unknown as Registers);
   show('/pos');
-  expect(await screen.findByText('Registers page')).toBeVisible();
+  // The only register asks for its cash at once. After closing the window it can still be opened.
+  const cash = await screen.findByRole('dialog', { name: 'Open Counter 1' });
+  expect(within(cash).getByLabelText(/Opening Cash/)).toBeVisible();
+  await userEvent.click(within(cash).getByRole('button', { name: 'Cancel' }));
+  expect(await screen.findByRole('heading', { name: 'Open a register to start billing' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Open Counter 1' })).toBeVisible();
+  cleanup();
+  list.mockResolvedValue({ registers: [register(null), { ...register(null), id: 'r2', name: 'Counter 2' }], branches: [] } as unknown as Registers);
+  show('/pos');
+  expect(await screen.findByRole('button', { name: 'Open Counter 2' })).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
   cleanup();
   service.start.mockRejectedValue(new ApiError('Closed', { kind: 'http', status: 409, code: 'REGISTER_NOT_OPEN' }));
   show();

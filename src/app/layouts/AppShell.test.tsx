@@ -165,7 +165,11 @@ it('starts an owner with the setup, the registers, the bills on hold and the rea
     { id: 'g1', name: 'Counter 1', branch: 'Main', active: true, session: { id: 'x1', openedAt: '2026-12-25T03:30:00Z', openedBy: 'Ravi' } }, { id: 'g2', name: 'Counter 2', branch: 'Main', active: true, session: null },
   ], branches: [] } as unknown as Registers);
   vi.spyOn(salesService, 'held').mockResolvedValue({ items: [{ id: 'h1', name: 'Blue shirt', heldAt: '2026-12-25T04:00:00Z', register: 'Counter 1', cashier: 'Ravi', itemsCount: 2, total: 81.9 }] });
+  const low = vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [{ id: 'i1', name: 'Milk Bread', kind: 'goods', active: true, sku: '', variantsCount: 0, category: '', unit: 'Packet', sellingPrice: 45, costPrice: 30, onHand: 2, reorderPoint: 5, lowVariants: 1, thumbnail: null }], total: 7, page: 1, pageSize: 5 });
   const { user, at } = start('/');
+  expect(await screen.findByRole('heading', { name: 'Low stock (7)' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Milk Bread' })).toHaveAttribute('href', '/inventory/items?show=low&item=i1');
+  expect(low).toHaveBeenCalledWith({ search: '', status: 'low', page: 1, pageSize: 5 }, expect.anything());
   expect(await screen.findByText('₹450.50')).toBeVisible();
   for (const text of ['₹9,000.00', '3 bills today', '40 bills', '₹300.00']) expect(screen.getByText(text)).toBeVisible();
   expect(sales.mock.calls.map(([query]) => query)).toEqual([{ from: '2026-12-25', to: '2026-12-25' }, { from: '2026-12-01', to: '2026-12-25' }].map((days) => ({ ...days, branchId: undefined })));

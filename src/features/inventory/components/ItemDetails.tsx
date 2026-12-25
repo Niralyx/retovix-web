@@ -41,9 +41,9 @@ export function ItemDetails({ id, onHand, list, onClose }: ItemDetailsProps) {
 
 function Details({ item, onHand }: { item: Item; onHand: number | null | undefined }) {
   const { format } = useMoney();
-  const { name, active, kind, images, sellingPrice, mrp, costPrice, unit, sku, category, brand, manufacturer, hsnCode, identifiers, description, attributes, variants } = item;
+  const { name, active, kind, images, sellingPrice, mrp, costPrice, reorderPoint, unit, sku, category, brand, manufacturer, hsnCode, identifiers, description, attributes, variants } = item;
   const facts: [string, ReactNode][] = [
-    ['In stock', onHand ?? null], ['MRP', mrp !== null && format(mrp)], ['Cost price', costPrice !== null && format(costPrice)], ['SKU', sku], ['Category', category], ['Unit', unit], ['Brand', brand], ['Manufacturer', manufacturer],
+    ['In stock', onHand ?? null], ['Reorder at', reorderPoint], ['MRP', mrp !== null && format(mrp)], ['Cost price', costPrice !== null && format(costPrice)], ['SKU', sku], ['Category', category], ['Unit', unit], ['Brand', brand], ['Manufacturer', manufacturer],
     ['HSN code', hsnCode], ['EAN', identifiers.ean], ['UPC', identifiers.upc], ['ISBN', identifiers.isbn], ['MPN', identifiers.mpn],
   ];
   return (
