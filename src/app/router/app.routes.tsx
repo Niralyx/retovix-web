@@ -25,6 +25,9 @@ export const appRoutes: RouteObject[] = [
       { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
       { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
       { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
+      { path: ROUTES.registers, lazy: async () => ({ Component: (await import('@/features/registers/pages/RegistersPage')).RegistersPage }) },
+      { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
+      { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },
       { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
       { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
       {

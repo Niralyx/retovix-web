@@ -37,7 +37,7 @@ export const CHECKLIST: ChecklistStep[] = [
     tip: { text: 'Stock is entered for the items of the step before.', link: 'Build your inventory', step: 3 } },
   { step: 5, label: 'Manage store preferences', title: 'Manage store preferences', action: 'Set Preferences', to: ROUTES.storePreferences,
     text: 'Switch on what your kind of shop needs, such as expiry dates, warranty or production. Billing and stock are always on.' },
-  { step: 6, label: 'Set up POS register', title: 'Set up POS register', action: 'Set up Register', other: 'skip', to: ROUTES.registers,
+  { step: 6, label: 'Set up POS register', title: 'Set up POS register', action: 'Set up Register', other: 'skip', to: `${ROUTES.registers}?new=1`,
     text: 'Add the billing counters of your store, so that each cashier opens and closes with their own cash.' },
   { step: 7, label: 'Set up mobile store', title: 'Set up mobile store', action: 'Set up Mobile Store', other: 'skip', to: ROUTES.mobileStore,
     text: 'Give your customers an app to see your items and order from their phone.' },

@@ -8,7 +8,7 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { SearchInput } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
-import { useOnboardingWizard } from '@/features/onboarding';
+import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatIso } from '@/utils/date';
@@ -26,7 +26,7 @@ export function AdjustmentsPage() {
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
   const adjustments = useAdjustments({ search, page });
-  const money = new Intl.NumberFormat(appConfig.locale, { style: 'currency', currency: useOnboardingWizard().data?.currencyTax.currency || appConfig.currency });
+  const money = useMoney();
   const show = (text: string, next: number) => setParams({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) }, { replace: true });
   const add = <Button leftIcon={Plus} onClick={() => void navigate(ROUTES.newAdjustment)}>New Adjustment</Button>;
 

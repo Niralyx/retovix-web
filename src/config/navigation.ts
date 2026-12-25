@@ -55,8 +55,8 @@ export const NAV_AREAS: NavArea[] = [
   {
     id: 'channels', label: 'Sales Channels', icon: Store,
     items: [
-      { id: 'registers', label: 'POS registers', to: ROUTES.registers, planned: 'The billing counters of each store, with opening and closing cash.' },
-      { id: 'sessions', label: 'Sessions', to: '/channels/sessions', planned: 'Shifts of your cashiers with the cash difference.' },
+      { id: 'registers', label: 'POS registers', to: ROUTES.registers },
+      { id: 'sessions', label: 'Sessions', to: ROUTES.sessions },
       { id: 'mobile-store', label: 'Mobile store', to: ROUTES.mobileStore, planned: 'Your shop as an app, where customers order from their phone.' },
       { id: 'online-store', label: 'Online store', to: '/channels/online-store', planned: 'Take orders on your own shop website.' },
     ],

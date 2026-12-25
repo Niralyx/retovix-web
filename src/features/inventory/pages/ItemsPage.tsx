@@ -11,7 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
-import { useOnboardingWizard } from '@/features/onboarding';
+import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { useChangeItems, useItems } from '../hooks/useItems';
@@ -31,7 +31,6 @@ export function ItemsPage() {
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
   const items = useItems({ search, status: filter.id, page });
-  const currency = useOnboardingWizard().data?.currencyTax.currency || appConfig.currency;
   const set = (changes: Record<string, string>) =>
     setParams((old) => {
       const next = new URLSearchParams(old);
@@ -78,20 +77,20 @@ export function ItemsPage() {
           </div>
         )}
       >
-        {(data) => <ItemTable data={data} currency={currency} busy={items.isPlaceholderData} onPage={(next) => set({ page: next > 1 ? String(next) : '' })} />}
+        {(data) => <ItemTable data={data} busy={items.isPlaceholderData} onPage={(next) => set({ page: next > 1 ? String(next) : '' })} />}
       </AsyncView>
     </div>
   );
 }
 
-function ItemTable({ data: { items, total, page, pageSize }, currency, busy, onPage }: { data: ItemPage; currency: string; busy: boolean; onPage: (page: number) => void }) {
+function ItemTable({ data: { items, total, page, pageSize }, busy, onPage }: { data: ItemPage; busy: boolean; onPage: (page: number) => void }) {
   const confirm = useConfirm();
   const navigate = useNavigate();
   /** The form comes back to the same search, filter and page. */
   const state = { list: useLocation().search };
   const change = useChangeItems();
   const pages = Math.ceil(total / pageSize);
-  const money = new Intl.NumberFormat(appConfig.locale, { style: 'currency', currency });
+  const money = useMoney();
   const price = (value: number | null, { variantsCount }: ItemRow) => (value === null ? '' : `${variantsCount > 1 ? 'from ' : ''}${money.format(value)}`);
 
   const actions = ({ id, name, active }: ItemRow): MenuItem[] => [

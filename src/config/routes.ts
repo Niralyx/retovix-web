@@ -29,6 +29,8 @@ export const ROUTES = {
   openingStockImportHistory: '/inventory/adjustments/import/history',
   openingStockImport: '/inventory/adjustments/import/history/:importId',
   registers: '/channels/registers',
+  sessions: '/channels/sessions',
+  session: '/channels/sessions/:sessionId',
   mobileStore: '/channels/mobile-store',
   settings: '/settings',
   businessProfile: '/settings/business/profile',

@@ -1,0 +1,131 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { ConfirmProvider } from '@/components/shared/confirm';
+import { ROUTES } from '@/config/routes';
+import { onboardingService } from '@/features/onboarding/services/onboarding.service';
+import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
+import { ApiError } from '@/services/api-error';
+import { RegistersPage } from './pages/RegistersPage';
+import { SessionPage } from './pages/SessionPage';
+import { SessionsPage } from './pages/SessionsPage';
+import { registersService, type Register, type Session } from './services/registers.service';
+
+vi.setConfig({ testTimeout: 30_000 });
+vi.mock('./services/registers.service');
+const service = vi.mocked(registersService);
+
+const branches = [{ id: 'b1', name: 'Main' }];
+const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', active: true, used: false, session: null, ...changes });
+const open: Session = {
+  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '',
+};
+const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue({ completed: true, currencyTax: { currency: 'INR' } } as OnboardingState);
+  service.list.mockResolvedValue({ registers: [register()], branches });
+  service.session.mockResolvedValue(open);
+});
+
+function show(path: string) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
+      <Routes><Route path={ROUTES.registers} element={<RegistersPage />} /><Route path={ROUTES.sessions} element={<SessionsPage />} /><Route path={ROUTES.session} element={<SessionPage />} /></Routes>
+    </MemoryRouter></ConfirmProvider></QueryClientProvider>,
+  );
+  return userEvent.setup();
+}
+
+it('adds the first register from the checklist', async () => {
+  service.list.mockResolvedValue({ registers: [], branches });
+  service.add.mockRejectedValueOnce(new ApiError('Check the marked fields.', { kind: 'http', status: 400, fieldErrors: { code: 'Another register of this store has this code' } })).mockResolvedValueOnce({ registers: [register()], branches });
+  const user = show(`${ROUTES.registers}?new=1`);
+  const dialog = within(await screen.findByRole('dialog', { name: 'New Register' }));
+  // One store: there is nothing to choose.
+  expect(dialog.queryByRole('combobox')).toBeNull();
+  expect(dialog.getByRole('textbox', { name: /Register Code/ })).toHaveValue('C1');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Enter the register name')).toBeVisible();
+  await user.type(dialog.getByRole('textbox', { name: /Register Name/ }), 'Counter 1');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Another register of this store has this code')).toBeVisible();
+  await user.clear(dialog.getByRole('textbox', { name: /Register Code/ }));
+  await user.type(dialog.getByRole('textbox', { name: /Register Code/ }), 'a1');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(service.add).toHaveBeenLastCalledWith({ name: 'Counter 1', code: 'A1', branchId: 'b1', active: true });
+});
+
+it('changes and deletes a register, but not a used one', async () => {
+  service.list.mockResolvedValue({ registers: [register(), register({ id: 'r2', name: 'Express', code: 'C2', used: true, session: { id: 's1', openedAt: open.openedAt, openedBy: 'Asha' } }), register({ id: 'r3', name: 'Old', code: 'C3', active: false })], branches });
+  service.remove.mockResolvedValue({ registers: [], branches });
+  service.update.mockResolvedValue({ registers: [], branches });
+  const user = show(ROUTES.registers);
+  expect(await screen.findByRole('link', { name: 'View session' })).toHaveAttribute('href', '/channels/sessions/s1');
+  // The open one and the inactive one cannot be opened.
+  expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
+  await user.click(screen.getByRole('button', { name: /Express/ }));
+  expect(await screen.findByRole('menuitem', { name: 'Edit' })).toBeVisible();
+  expect(screen.queryByRole('menuitem', { name: 'Delete' })).toBeNull();
+  await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Edit Register' }));
+  await user.click(dialog.getByRole('checkbox', { name: /Active/ }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.update).toHaveBeenCalledWith('r2', { name: 'Express', code: 'C2', branchId: 'b1', active: false }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await user.click(screen.getByRole('button', { name: /^(?!Open).*Counter 1/ }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+  await user.click(await screen.findByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(service.remove).toHaveBeenCalledWith('r1'));
+});
+
+it('opens a register, moves cash and closes it without telling what is expected', async () => {
+  service.open.mockResolvedValue(open);
+  service.moveCash.mockResolvedValue(open);
+  const user = show(ROUTES.registers);
+  await user.click(await screen.findByRole('button', { name: 'Open Counter 1' }));
+  await user.click(await screen.findByRole('button', { name: 'Open Register' }));
+  expect(await screen.findByText('Enter the cash in the drawer, or 0')).toBeVisible();
+  await user.type(screen.getByRole('spinbutton', { name: /Opening Cash/ }), '500');
+  await user.click(screen.getByRole('button', { name: 'Open Register' }));
+  expect(await screen.findByRole('heading', { name: 'Counter 1' })).toBeVisible();
+  expect(service.open).toHaveBeenCalledWith('r1', 500);
+  expect(screen.queryByText('Expected cash')).toBeNull();
+
+  await user.click(screen.getByRole('button', { name: 'Cash Out' }));
+  const move = within(await screen.findByRole('dialog', { name: 'Cash Out' }));
+  await user.type(move.getByRole('spinbutton', { name: /Amount/ }), '20');
+  await user.click(move.getByRole('button', { name: 'Save' }));
+  expect(await move.findByText('Write down the reason')).toBeVisible();
+  await user.type(move.getByRole('textbox', { name: /Reason/ }), 'Tea');
+  await user.click(move.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.moveCash).toHaveBeenCalledWith('s1', { type: 'out', amount: 20, reason: 'Tea' }, expect.any(String)));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+  service.close.mockImplementation(() => {
+    service.session.mockResolvedValue(closed);
+    return Promise.resolve(closed);
+  });
+  await user.click(screen.getByRole('button', { name: 'Close Register' }));
+  const close = within(await screen.findByRole('dialog', { name: 'Close Counter 1' }));
+  await user.type(close.getByRole('spinbutton', { name: /Counted Cash/ }), '540');
+  await user.click(close.getByRole('button', { name: 'Close Register' }));
+  expect(await screen.findByText('₹10.00 missing')).toBeVisible();
+  for (const text of ['₹550.00', '₹540.00', '+₹50.00']) expect(screen.getByText(text)).toBeVisible();
+  expect(service.close).toHaveBeenCalledWith('s1', { countedCash: 540, note: '' });
+  expect(screen.queryByRole('button', { name: 'Close Register' })).toBeNull();
+});
+
+it('lists sessions by their state', async () => {
+  service.sessions.mockResolvedValue({ items: [open, { ...closed, id: 's2', difference: 0 }], total: 2, page: 1, pageSize: 25 });
+  const user = show(ROUTES.sessions);
+  expect(await screen.findByText('No difference')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Show: All Sessions' }));
+  await user.click(await screen.findByRole('menuitem', { name: 'Open Sessions' }));
+  await waitFor(() => expect(service.sessions).toHaveBeenLastCalledWith({ status: 'open', page: 1 }, expect.anything()));
+});

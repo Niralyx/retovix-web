@@ -1,4 +1,4 @@
 import { appConfig } from '@/config/app.config';
 
-export const formatMoment = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+export { formatMoment } from '@/utils/date';
 export const formatCount = (count: number) => new Intl.NumberFormat(appConfig.locale).format(count);

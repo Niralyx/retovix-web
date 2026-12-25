@@ -6,14 +6,13 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
-import { useOnboardingWizard } from '@/features/onboarding';
+import { useMoney } from '@/features/onboarding';
 import { getErrorMessage } from '@/services/api-error';
-import { formatIso } from '@/utils/date';
+import { formatIso, formatMoment } from '@/utils/date';
 import { reasonOf } from '../data/reasons';
 import { useAdjustment, useChangeStock } from '../hooks/useStock';
 import { stockService, type Adjustment } from '../services/stock.service';
 
-const moment = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 const cell = 'px-3 py-3 text-start align-top';
 const amount = 'px-3 py-3 text-end align-top tabular-nums';
 
@@ -50,11 +49,11 @@ export function AdjustmentPage() {
 }
 
 function Details({ adjustment: { date, branch, reason, reference, note, createdBy, createdAt, lines, value, reversal } }: { adjustment: Adjustment }) {
-  const money = new Intl.NumberFormat(appConfig.locale, { style: 'currency', currency: useOnboardingWizard().data?.currencyTax.currency || appConfig.currency });
-  const facts = [['Date', formatIso(date, 'en-GB', { dateStyle: 'medium' })], ['Reason', reasonOf(reason)?.label], ['Store', branch], ['Reference number', reference], ['Created by', `${createdBy}, ${moment(createdAt)}`], ['Description', note]];
+  const money = useMoney();
+  const facts = [['Date', formatIso(date, 'en-GB', { dateStyle: 'medium' })], ['Reason', reasonOf(reason)?.label], ['Store', branch], ['Reference number', reference], ['Created by', `${createdBy}, ${formatMoment(createdAt)}`], ['Description', note]];
   return (
     <div className="flex flex-col gap-6 px-4 py-6 text-sm md:px-6">
-      {reversal && <Alert title="This adjustment was undone">{moment(reversal.at)}, {reversal.by}. The stock was put back.</Alert>}
+      {reversal && <Alert title="This adjustment was undone">{formatMoment(reversal.at)}, {reversal.by}. The stock was put back.</Alert>}
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {facts.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="mt-0.5 break-words">{text}</dd></div>)}
       </dl>

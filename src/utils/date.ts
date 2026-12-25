@@ -90,3 +90,6 @@ export function parseTyped(text: string, locale: string): IsoDate | null {
   const iso = toIso(value.year, value.month, value.day);
   return isValidIso(iso) ? iso : null;
 }
+
+/** A moment of the server in local time: "25 Dec 2026, 12:30". */
+export const formatMoment = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));

@@ -160,7 +160,7 @@ function MoreAndHelp() {
     <section className="grid gap-8 border-t border-line bg-page px-4 py-8 md:grid-cols-3 md:px-8">
       <Column title="More with Retovix POS">
         <Row icon={UserRound}><Link to="/customers" className={cn('hover:text-primary', focus)}>Customers</Link></Row>
-        <Row icon={Clock}><Link to="/channels/sessions" className={cn('hover:text-primary', focus)}>Manage Sessions</Link></Row>
+        <Row icon={Clock}><Link to={ROUTES.sessions} className={cn('hover:text-primary', focus)}>Manage Sessions</Link></Row>
         <Row icon={CircleDollarSign}><Link to="/price-lists" className={cn('hover:text-primary', focus)}>Price Lists</Link></Row>
         <Row icon={UserRoundPlus}><Link to={ROUTES.inviteUsers} className={cn('hover:text-primary', focus)}>Invite Users</Link></Row>
       </Column>
