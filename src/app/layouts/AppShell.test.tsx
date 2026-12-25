@@ -1,20 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, matchRoutes, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { appRoutes } from '@/app/router/app.routes';
+import { appRoutes, posRoutes } from '@/app/router/app.routes';
 import { AuthContext, type Auth } from '@/features/auth/hooks/auth-context';
+import { ALL_PAGES } from '@/config/navigation';
 import { itemsService } from '@/features/inventory/services/items.service';
 import { onboardingService } from '@/features/onboarding/services/onboarding.service';
 import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
+import { reportsService } from '@/features/reports/services/reports.service';
 import { organizationService } from '@/features/organization/services/organization.service';
 import type { Organization } from '@/features/organization/types/organization.types';
 import { session } from '@/services/session';
+import { releasesService } from '@/features/releases/services/releases.service';
 import { CASHIER, openShop, OWNER } from '@/test/open-shop';
 import { AppShell } from './AppShell';
 // The routes load the pages on demand, which takes longer the first time than the tests wait.
-import '@/app/pages/PlannedPage';
 import '@/app/pages/HomePage';
 import '@/app/pages/SettingsPage';
 import '@/features/onboarding/pages/GettingStartedPage';
@@ -33,6 +35,7 @@ beforeEach(() => {
   session.setBusiness({ id: 't1', slug: 'siva-mart' });
   vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue(state);
   vi.spyOn(organizationService, 'list').mockResolvedValue([organization]);
+  vi.spyOn(releasesService, 'list').mockResolvedValue({ latestId: null, unreadId: null, items: [] });
   vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
 });
 afterEach(() => {
@@ -54,7 +57,7 @@ function start(path: string) {
 it('shows the progress, the next step and the plan of the open business', async () => {
   const { user, at } = start('/getting-started');
   expect(await screen.findByRole('heading', { name: 'Welcome, Asha Kumar!' })).toBeVisible();
-  expect(screen.getByText('2/8 Steps Completed')).toBeVisible();
+  expect(screen.getByText('2/7 Steps Completed')).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Build your inventory' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Configure tax settings (completed)' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Siva Mart' })).toHaveAttribute('href', '/organizations');
@@ -66,40 +69,45 @@ it('shows the progress, the next step and the plan of the open business', async 
   expect(screen.getByRole('button', { name: 'Import Items' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Manage store preferences' }));
   await user.click(screen.getByRole('button', { name: 'Set Preferences' }));
-  await waitFor(() => expect(at()).toBe('/settings/store-preferences'));
+  await waitFor(() => expect(at()).toBe('/settings/billing-preferences'));
 });
 
 it('skips an optional step and goes on to the next open one', async () => {
-  const skip = vi.spyOn(onboardingService, 'skipStep').mockResolvedValue({ ...state, completedSteps: [1, 2, 7] });
+  const skip = vi.spyOn(onboardingService, 'skipStep').mockResolvedValue({ ...state, completedSteps: [1, 2, 6] });
   const { user } = start('/getting-started');
-  await user.click(await screen.findByRole('button', { name: /Set up mobile store/ }));
+  await user.click(await screen.findByRole('button', { name: /Set up POS register/ }));
   await user.click(screen.getByRole('button', { name: 'Skip for now' }));
-  expect(await screen.findByText('3/8 Steps Completed')).toBeVisible();
-  expect(skip).toHaveBeenCalledWith(7);
+  expect(await screen.findByText('3/7 Steps Completed')).toBeVisible();
+  expect(skip).toHaveBeenCalledWith(6);
   expect(screen.getByRole('heading', { name: 'Build your inventory' })).toBeVisible();
 });
 
-it('switches the menu with the rail, collapses it, and says when a page is not built', async () => {
-  const { user, at } = start('/inventory/categories');
-  expect(await screen.findByRole('heading', { name: 'Categories' })).toBeVisible();
-  expect(screen.getByText(/still building this part/)).toBeVisible();
+it('switches the menu with the rail and collapses it', async () => {
+  const { user, at } = start('/inventory/items');
   const menu = () => screen.getByRole('navigation', { name: 'Main menu' });
-  expect(within(menu()).getByRole('link', { name: 'Categories' })).toHaveAttribute('aria-current', 'page');
+  await screen.findByRole('heading', { name: 'Active Items' });
+  expect(within(menu()).getByRole('link', { name: 'Items' })).toHaveAttribute('aria-current', 'page');
   await user.click(within(menu()).getByRole('button', { name: 'Sales' }));
   expect(within(menu()).getByRole('link', { name: 'Invoices' })).toBeVisible();
 
-  await user.click(screen.getByRole('link', { name: 'Sales Channels' }));
+  await user.click(screen.getByRole('link', { name: 'Registers' }));
   await waitFor(() => expect(at()).toBe('/channels/registers'));
   await waitFor(() => expect(within(menu()).queryByText('Inventory')).toBeNull());
   await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
   expect(screen.queryByRole('navigation', { name: 'Main menu' })).toBeNull();
 });
 
+it('has a page behind every entry of the menu', () => {
+  const routes = [...appRoutes, ...posRoutes];
+  const missing = ALL_PAGES.filter(({ to = '' }) => matchRoutes(routes, to)?.at(-1)?.route.path === '*');
+  expect(missing.map(({ label }) => label)).toEqual([]);
+});
+
 it('finds a page by name', async () => {
-  const { user, at } = start('/documents');
+  const { user, at } = start('/inventory/items');
   await user.click(await screen.findByRole('button', { name: 'Search' }));
-  await user.type(screen.getByRole('searchbox', { name: 'Page name' }), 'suppl{Enter}');
-  await waitFor(() => expect(at()).toBe('/purchases/suppliers'));
+  await user.type(screen.getByRole('searchbox', { name: 'Page name' }), 'invoi{Enter}');
+  await waitFor(() => expect(at()).toBe('/sales/invoices'));
 });
 
 it('opens the settings from the gear, with one open menu at a time', async () => {
@@ -108,16 +116,16 @@ it('opens the settings from the gear, with one open menu at a time', async () =>
   expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings/business/profile');
   const menu = within(screen.getByRole('navigation', { name: 'Main menu' }));
   expect(menu.getByRole('link', { name: 'Profile' })).toBeVisible();
-  expect(menu.queryByRole('link', { name: 'Direct Taxes' })).toBeNull();
+  expect(menu.queryByRole('link', { name: 'Users' })).toBeNull();
   expect(screen.queryByRole('searchbox')).toBeNull();
-  await user.click(menu.getByRole('button', { name: 'Taxes & Compliance' }));
+  await user.click(menu.getByRole('button', { name: 'Users & Roles' }));
   expect(menu.queryByRole('link', { name: 'Profile' })).toBeNull();
   expect(menu.getAllByRole('button', { expanded: true })).toHaveLength(1);
-  await user.click(menu.getByRole('link', { name: 'Direct Taxes' }));
-  await waitFor(() => expect(at()).toBe('/settings/direct-taxes'));
+  await user.click(menu.getByRole('link', { name: 'Roles' }));
+  await waitFor(() => expect(at()).toBe('/settings/roles'));
   // The menu of the page stays open, and a second click closes it.
-  expect(await menu.findByRole('link', { name: 'Direct Taxes', current: 'page' })).toBeVisible();
-  await user.click(menu.getByRole('button', { name: 'Taxes & Compliance' }));
+  expect(await menu.findByRole('link', { name: 'Roles', current: 'page' })).toBeVisible();
+  await user.click(menu.getByRole('button', { name: 'Users & Roles' }));
   expect(menu.queryByRole('button', { expanded: true })).toBeNull();
 });
 
@@ -147,14 +155,24 @@ it('shows the quick start checklist on the pages of an owner until it is closed'
   expect(screen.queryByRole('region', { name: 'Quick Start Checklist' })).toBeNull();
 });
 
+it('starts an owner with the setup and the real sales of today and this month', async () => {
+  vi.spyOn(reportsService, 'options').mockResolvedValue({ stores: [], today: '2026-12-25' });
+  const sales = vi.spyOn(reportsService, 'sales').mockImplementation(({ from }) => Promise.resolve({ totals: { bills: from === '2026-12-01' ? 40 : 3, sales: 0, returns: 0, net: from === '2026-12-01' ? 9000 : 450.5, tax: 0 }, days: [], payments: [] }));
+  start('/');
+  expect(await screen.findByText('₹450.50')).toBeVisible();
+  expect(screen.getByText('₹9,000.00')).toBeVisible();
+  expect(sales.mock.calls.map(([query]) => query)).toEqual([{ from: '2026-12-25', to: '2026-12-25' }, { from: '2026-12-01', to: '2026-12-25' }].map((days) => ({ ...days, branchId: undefined })));
+  expect(await screen.findByRole('button', { name: 'Continue setup' })).toBeVisible();
+});
+
 it('shows a cashier only what a cashier may use', async () => {
   openShop(CASHIER);
   const { user } = start('/');
   expect(await screen.findByRole('heading', { name: 'Welcome, Asha Kumar' })).toBeVisible();
   const menu = within(screen.getByRole('navigation', { name: 'Main menu' }));
-  expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Billing', 'Items']);
+  expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Billing', 'Items', 'Customers']);
   const parts = within(screen.getByRole('navigation', { name: 'Parts of the app' }));
-  expect(parts.getAllByRole('link').map((link) => link.textContent)).toEqual(['Business', 'Sales Channels']);
+  expect(parts.getAllByRole('link').map((link) => link.textContent)).toEqual(['Business', 'Registers']);
   for (const name of ['Settings', 'Getting Started']) expect(screen.queryByRole('link', { name })).toBeNull();
   expect(screen.queryByRole('region', { name: 'Plan' })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Search' }));

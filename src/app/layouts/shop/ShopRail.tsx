@@ -1,15 +1,15 @@
-import { ArrowLeftToLine, ArrowRightToLine, Building2, ListChecks, LogOut, Search, Settings, type LucideIcon } from 'lucide-react';
+import { ArrowLeftToLine, ArrowRightToLine, Building2, ListChecks, LogOut, Search, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { filterNav } from '@/components/layout/navigation';
-import { NotificationMenu } from '@/components/layout/navbar';
 import { useSidebar } from '@/components/layout/sidebar';
 import { Avatar } from '@/components/ui/avatar';
 import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
 import { uiText } from '@/constants/ui-text';
-import { firstPage, NAV_AREAS, SETTINGS_AREA } from '@/config/navigation';
+import { firstPage, NAV_AREAS, RELEASES_AREA, SETTINGS_AREA } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { useAuth, usePermission } from '@/features/auth';
+import { WhatsNewLink } from '@/features/releases';
 import { cn } from '@/lib/cn';
 
 const focus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
@@ -80,7 +80,7 @@ export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: 
             <ListChecks aria-hidden className="size-5" strokeWidth={1.5} />
           </Link>
         </Tooltip>}
-        <NotificationMenu items={[]} unreadCount={0} onOpenItem={() => undefined} buttonClassName="text-on-menu-muted hover:bg-menu-active hover:text-on-menu" />
+        <WhatsNewLink onNavigate={onNavigate} current={areaId === RELEASES_AREA.id} className={small} />
         {settings && <Tooltip text={SETTINGS_AREA.label} placement="right" className="flex w-rail">
           <Link
             to={owner ? ROUTES.businessProfile : firstPage(settings)}
@@ -102,6 +102,7 @@ export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: 
               </div>
             }
             items={[
+              go('My profile', UserRound, ROUTES.profile),
               go('My organizations', Building2, ROUTES.organizations),
               { kind: 'separator' },
               { label: 'Sign out', icon: LogOut, onSelect: () => void signOut().catch(() => undefined) },

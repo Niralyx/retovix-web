@@ -1,6 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { uiText } from '@/constants/ui-text';
-import { useDelayedLoading } from '@/hooks/useDelayedLoading';
 import { cn } from '@/lib/cn';
 import { Spinner } from './Spinner';
 
@@ -34,41 +33,6 @@ export function SectionLoader({ label = uiText.loading, className }: LoaderProps
     <div className={cn('flex min-h-40 flex-col items-center justify-center gap-3', className)}>
       <Spinner size="md" label={label} />
       <SlowNote />
-    </div>
-  );
-}
-
-interface LoadingOverlayProps extends LoaderProps {
-  active: boolean;
-  children: ReactNode;
-}
-
-/** Blocks a form or card while it saves. */
-export function LoadingOverlay({ active, label = uiText.loading, children, className }: LoadingOverlayProps) {
-  const shown = useDelayedLoading(active);
-  return (
-    <div className={cn('relative', className)} aria-busy={active || undefined}>
-      <div inert={active}>{children}</div>
-      {shown && (
-        <div className="absolute inset-0 z-(--z-sticky) flex items-center justify-center rounded-md bg-surface/70">
-          <Spinner size="md" label={label} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Thin bar at the top: page change or background refresh. */
-export function TopProgressBar({ active, label = uiText.loading }: { active: boolean; label?: string }) {
-  const shown = useDelayedLoading(active);
-  if (!shown) return null;
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      className="fixed inset-x-0 top-0 z-(--z-toast) h-1 overflow-hidden bg-line"
-    >
-      <div className="h-full w-1/3 animate-indeterminate bg-primary" />
     </div>
   );
 }

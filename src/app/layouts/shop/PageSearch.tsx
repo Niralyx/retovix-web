@@ -15,6 +15,7 @@ const PAGES: { label: string; to: string; permission?: Permission | undefined }[
   { label: 'Import Items', to: ROUTES.importItems, permission: 'item.manage' },
   { label: 'Item Import History', to: ROUTES.itemImportHistory, permission: 'item.manage' },
   { label: 'Invite users', to: ROUTES.inviteUsers, permission: 'staff.manage' },
+  { label: 'My profile', to: ROUTES.profile },
   { label: 'My organizations', to: ROUTES.organizations },
 ];
 

@@ -2,7 +2,6 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { SubscriptionRedirect } from '@/app/pages/SubscriptionRedirect';
 import { NotFoundPage } from '@/app/pages/StatusPages';
 import { ROUTES } from '@/config/routes';
-import { PLANNED_PAGES } from '@/config/navigation';
 import type { Permission } from '@/config/permissions';
 import { BusinessRoute, PermissionRoute } from '@/features/auth';
 import { onboardingRoutes } from './onboarding.routes';
@@ -27,6 +26,10 @@ export const appRoutes: RouteObject[] = [
     element: <BusinessRoute />,
     children: [
       { path: ROUTES.home, lazy: async () => ({ Component: (await import('@/app/pages/HomePage')).HomePage }) },
+      { path: ROUTES.profile, lazy: async () => ({ Component: (await import('@/features/auth/pages/ProfilePage')).ProfilePage }) },
+      { path: ROUTES.versions, lazy: async () => ({ Component: (await import('@/features/releases/pages/VersionHistoryPage')).VersionHistoryPage }) },
+      { path: ROUTES.version, lazy: async () => ({ Component: (await import('@/features/releases/pages/VersionPage')).VersionPage }) },
+      { path: ROUTES.roadmap, lazy: async () => ({ Component: (await import('@/features/releases/pages/RoadmapPage')).RoadmapPage }) },
       needs('item.view', [
         { path: ROUTES.items, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemsPage')).ItemsPage }) },
       ]),
@@ -92,7 +95,6 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.billingPreferences, lazy: async () => ({ Component: (await import('@/features/sales/pages/BillingPreferencesPage')).BillingPreferencesPage }) },
         { path: ROUTES.subscription, element: <SubscriptionRedirect /> },
         ...onboardingRoutes,
-        ...PLANNED_PAGES.map(({ to }) => ({ path: to ?? '', lazy: async () => ({ Component: (await import('@/app/pages/PlannedPage')).PlannedPage }) })),
       ]),
     ],
   },

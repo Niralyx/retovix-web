@@ -5,20 +5,20 @@ import { toast } from '@/components/ui/toast';
 import { accountService } from '../services/account.service';
 import { authText, newPasswordRules, repeatRules } from '../utils/auth-rules';
 
-/** For the settings page. */
+/** Signs out the other devices of the person. */
 export function ChangePasswordForm() {
-  const form = useForm({ defaultValues: { current: '', password: '', repeat: '' } });
+  const form = useForm({ defaultValues: { currentPassword: '', password: '', repeat: '' } });
   return (
     <Form
       form={form}
       className="max-w-md"
-      onSubmit={async ({ current, password }) => {
-        await accountService.changePassword(current, password);
+      onSubmit={async ({ currentPassword, password }) => {
+        await accountService.changePassword(currentPassword, password);
         form.reset();
-        toast.success('Password changed');
+        toast.success('Password changed. Your other devices are signed out.');
       }}
     >
-      <FormField control={form.control} name="current" rules={{ required: authText.enterPassword }}
+      <FormField control={form.control} name="currentPassword" rules={{ required: authText.enterPassword }}
         render={(field) => <PasswordInput {...field} autoComplete="current-password" label={authText.currentPassword} required />} />
       <FormField control={form.control} name="password" rules={newPasswordRules}
         render={(field) => <PasswordInput {...field} autoComplete="new-password" label={authText.newPassword} required showStrength helperText={authText.shortPassword} />} />

@@ -83,8 +83,3 @@ export function PageHeader({ title, description, breadcrumb, backTo, badge, acti
     </div>
   );
 }
-
-/** Search, filters and view options in one row of equal height. */
-export function PageToolbar({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('flex flex-wrap items-end gap-2', className)}>{children}</div>;
-}

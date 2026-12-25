@@ -27,12 +27,6 @@ export function firstMessage(error: unknown): string | undefined {
   return undefined;
 }
 
-/** Messages by key for object fields such as AddressFields. */
-export function nestedMessages(error: unknown): Record<string, string | undefined> {
-  if (!error || typeof error !== 'object') return {};
-  return Object.fromEntries(Object.entries(error).map(([key, inner]) => [key, firstMessage(inner)]));
-}
-
 /**
  * Connects any field to React Hook Form: value, onChange, onBlur, ref, name and
  * error all arrive in `field`, so `{...field}` is enough.

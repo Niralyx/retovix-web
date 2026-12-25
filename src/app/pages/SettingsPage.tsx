@@ -20,9 +20,8 @@ export function SettingsPage() {
             </h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm">
               {children?.map((page) => (
-                <li key={page.id} className="flex items-center justify-between gap-2">
+                <li key={page.id}>
                   <Link to={page.to ?? ''} className="rounded-md hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{page.label}</Link>
-                  {page.planned && <span className="text-xs text-muted">Coming soon</span>}
                 </li>
               ))}
             </ul>

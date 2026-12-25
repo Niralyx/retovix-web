@@ -6,7 +6,7 @@
 - [~] 2. Layout: sidebar, navbar and page frame
 - [~] 3. Part: auth-pages (login, invite acceptance, forgot/reset password — admin-provisioned)
 - [~] 4. Feature: onboarding (8-step shop setup wizard)
-- [~] 5. Shop frame: icon rail, dark menu, Getting Started checklist (menu pages without a module show "being built")
+- [~] 5. Shop frame: icon rail, dark menu, Getting Started checklist
 - [x] 6. Setup step 1: Business Profile in the settings (form, logo, settings menu)
 - [x] 7. Setup step 2: taxes in the settings (tax rates, default tax, GST registration)
 - [x] 9. Setup steps: the old wizard is gone; the checklist leads to normal pages (Store preferences and Invite users are new)
@@ -20,3 +20,5 @@
 - [~] 16. Hold bills, cancel a bill, round the total (`src/features/sales`: F8 and Held Bills on the billing screen, Cancel Bill on an invoice, Billing preferences in the settings)
 - [~] 17. Customers (`src/features/customers`: list, search, add, edit, delete, page with their bills; chosen on the billing screen with F7, printed on bill and credit note)
 - [~] 18. Basic reports (`src/features/reports`: sales by day and payment method, best-selling items, tax by rate and HSN code; days, store and CSV download shared in `ReportFrame`)
+- [~] 19. Version 1.0 cleanup: no unfinished menu entries, dashboard with real sales, My Profile (`src/features/auth`)
+- [~] 20. Versions (`src/features/releases`: What's New, Version History, details, Upcoming Versions)

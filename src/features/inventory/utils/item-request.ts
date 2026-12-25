@@ -20,7 +20,7 @@ export function toItemRequest(values: ItemFormValues, images: ItemRequest['image
     forSale, sellingPrice: forSale ? sellingPrice : null, mrp: forSale ? mrp : null, salesAccount: values.salesAccount ?? '', salesDescription,
     taxRateId: !forSale || values.taxRateId === NO_TAX ? null : values.taxRateId, hsnCode,
     forPurchase, costPrice: forPurchase ? costPrice : null, purchaseAccount: values.purchaseAccount ?? '', purchaseDescription,
-    tracked, inventoryAccount: values.inventoryAccount ?? '', valuation: values.valuation ?? 'fifo', reorderPoint, returnable: values.returnable === 'yes',
+    tracked, inventoryAccount: values.inventoryAccount ?? '', valuation: 'average', reorderPoint, returnable: values.returnable === 'yes',
     size: { length, width, height, unit: dimensions.unit, weight: weight.values[0] ?? null, weightUnit: weight.unit },
   };
 }
@@ -29,7 +29,7 @@ export function toItemRequest(values: ItemFormValues, images: ItemRequest['image
 export function toItemValues(item: Item): ItemFormValues {
   const {
     name, kind, category, brand, manufacturer, unit, description, images, sku, identifiers, attributes, forSale, sellingPrice, mrp, salesDescription, hsnCode,
-    forPurchase, costPrice, purchaseDescription, tracked, valuation, reorderPoint, size,
+    forPurchase, costPrice, purchaseDescription, tracked, reorderPoint, size,
   } = item;
   const picture = (id: string | null) => (id ? { id } : null);
   return {
@@ -38,8 +38,8 @@ export function toItemValues(item: Item): ItemFormValues {
     structure: attributes.length ? 'variants' : 'single', attributes: attributes.length ? attributes : [{ name: '', options: [] }],
     variants: Object.fromEntries(item.variants.map((variant) => [variant.options.join(' / '), { sku: variant.sku, sellingPrice: variant.sellingPrice, costPrice: variant.costPrice }])),
     forSale, sellingPrice, mrp, salesAccount: item.salesAccount || null, salesDescription, taxRateId: item.taxRateId ?? NO_TAX, hsnCode,
-    forPurchase, costPrice, purchaseAccount: item.purchaseAccount || null, purchaseDescription, vendor: null,
-    tracked, inventoryAccount: item.inventoryAccount || null, valuation, reorderPoint, returnable: item.returnable ? 'yes' : 'no',
+    forPurchase, costPrice, purchaseAccount: item.purchaseAccount || null, purchaseDescription,
+    tracked, inventoryAccount: item.inventoryAccount || null, reorderPoint, returnable: item.returnable ? 'yes' : 'no',
     dimensions: { values: [size.length, size.width, size.height], unit: size.unit }, weight: { values: [size.weight], unit: size.weightUnit },
   };
 }

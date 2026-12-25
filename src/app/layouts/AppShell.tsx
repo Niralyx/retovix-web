@@ -8,6 +8,7 @@ import { APP_NAV, areaOf } from '@/config/navigation';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 import { usePermission } from '@/features/auth';
 import { QuickStart } from '@/features/onboarding/components/QuickStart';
+import { WhatsNewDialog } from '@/features/releases';
 import { AppLayout } from './AppLayout';
 import { PageSearch } from './shop/PageSearch';
 import { ShopMenu } from './shop/ShopMenu';
@@ -16,7 +17,7 @@ import { ShopTopbar } from './shop/ShopTopbar';
 
 /** The frame around every shop page: icon rail, menu, tabs. */
 export function AppShell() {
-  return <AppLayout nav={APP_NAV} can={usePermission().can} menu={<ShopSidebar />} topbar={<ShopTopbar />} floating={<QuickStart />} />;
+  return <AppLayout nav={APP_NAV} can={usePermission().can} menu={<ShopSidebar />} topbar={<ShopTopbar />} floating={<><QuickStart /><WhatsNewDialog /></>} />;
 }
 
 function ShopSidebar() {

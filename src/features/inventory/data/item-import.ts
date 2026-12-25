@@ -2,7 +2,7 @@ import { ROUTES } from '@/config/routes';
 import type { ImportConfig, ImportField, ImportModule, ImportRecord } from '@/features/import/types/import.types';
 import type { TaxRate } from '@/features/taxes/services/taxes.service';
 import { MAX_VARIANTS } from '../utils/variants';
-import { IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, VALUATIONS, WEIGHT_UNITS } from './options';
+import { IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, WEIGHT_UNITS } from './options';
 
 export const ITEM_IMPORT: ImportModule = {
   id: 'items', name: 'Items', noun: 'item',
@@ -104,7 +104,6 @@ export const itemImport = (taxRates: TaxRate[] | null): ImportConfig => {
         fields: [
           { key: 'tracked', label: 'Track Inventory', type: 'boolean', aliases: ['Track Stock'], sample: 'Yes' },
           { key: 'inventoryAccount', label: 'Inventory Account', type: 'choice', choices: INVENTORY_ACCOUNTS, sample: 'Inventory Asset' },
-          { key: 'valuation', label: 'Inventory Valuation Method', type: 'choice', choices: VALUATIONS.map(({ value, label }) => ({ value, label })), aliases: ['Valuation Method'], sample: 'FIFO' },
           { key: 'reorderPoint', label: 'Reorder Point', type: 'number', min: 0, aliases: ['Reorder Level'], sample: '10' },
         ],
       },

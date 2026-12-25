@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Mail, Phone } from 'lucide-react';
+import { Check, Mail } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AppLogo } from '@/components/layout/logo';
 import { Badge } from '@/components/ui/badge';
 import { env } from '@/config/env';
+import { support } from '@/config/support';
 import type { BillingCycle, PlanCode } from '../data/options';
 import { organizationKeys, organizationService } from '../services/organization.service';
 import { formatMinor } from '../utils/format';
@@ -35,21 +36,21 @@ export function OrganizationAuthLayout({
               Start your POS journey today.
             </h1>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-surface/80 sm:text-base">
-              Running your business is easier with Retovix POS. Manage billing, inventory, payments, and daily operations, all from one place.
+              Running your business is easier with Retovix POS. Manage billing, stock, staff and reports, all from one place.
             </p>
 
             <ul className="mt-4 space-y-2 text-sm text-surface/85">
               <li className="flex items-center gap-2.5">
                 <Check aria-hidden className="size-4 shrink-0 text-primary" />
-                <span>Dedicated private database provisioned in under 60 seconds</span>
+                <span>A private database for your business alone</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check aria-hidden className="size-4 shrink-0 text-primary" />
-                <span>Fast barcode POS, stock transfers, GST invoices &amp; custom SMTP</span>
+                <span>Barcode billing, stock, returns and GST invoices</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check aria-hidden className="size-4 shrink-0 text-primary" />
-                <span>Full 15-day free trial with zero credit card required</span>
+                <span>15-day free trial, no credit card needed</span>
               </li>
             </ul>
 
@@ -59,10 +60,7 @@ export function OrganizationAuthLayout({
               <p className="text-sm font-semibold text-surface">Need assistance?</p>
               <div className="mt-2 flex flex-wrap gap-6 text-sm text-surface/85">
                 <span className="inline-flex items-center gap-2">
-                  <Phone aria-hidden className="size-4 text-primary" /> 1800 102 9944
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <Mail aria-hidden className="size-4 text-primary" /> support@retovix.com
+                  <Mail aria-hidden className="size-4 text-primary" /> {support.email}
                 </span>
               </div>
             </div>
@@ -79,16 +77,10 @@ export function OrganizationAuthLayout({
 
       <footer className="border-t border-surface/15 bg-foreground px-4 py-2.5 sm:px-8">
         <div className="mx-auto flex w-full max-w-[1060px] flex-wrap items-center justify-between gap-2 text-xs text-surface/70">
-          <div className="flex items-center gap-3">
-            <a href={`${env.siteUrl}/pricing`} className="hover:text-surface hover:underline">
-              Terms of service
-            </a>
-            <span aria-hidden className="text-surface/25">|</span>
-            <a href={`${env.siteUrl}/pricing`} className="hover:text-surface hover:underline">
-              Privacy Policy
-            </a>
-          </div>
-          <span>&copy; {new Date().getFullYear()}, Retovix Technologies Pvt. Ltd.</span>
+          <a href={`${env.siteUrl}/pricing`} className="hover:text-surface hover:underline">
+            Plans and pricing
+          </a>
+          <span>&copy; {new Date().getFullYear()}, Retovix</span>
         </div>
       </footer>
     </div>

@@ -3,14 +3,6 @@ import { createApiClient } from './api-client';
 import { ApiError } from './api-error';
 import { session, type OpenBusiness } from './session';
 
-/** Unwraps `{ data, meta }` envelopes returned by Retovix API while preserving direct payloads. */
-export function unwrapData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data;
-  }
-  return payload as T;
-}
-
 /** The shape of every successful answer. */
 export interface ApiAnswer<T> {
   success: true;

@@ -24,18 +24,15 @@ import { gstinRule } from '../utils/rules';
 import { selectedPlan } from '../utils/selected-plan';
 
 const SIDEBAR_CAPABILITIES = [
-  'Inventory Management',
-  'Sales & Customer Management',
-  'Purchase & Vendor Management',
-  'Item Serial & Batch tracking',
-  'Delivery Management',
-  'Multi Location management',
-  'Session & Cash tracking',
-  'Reports & Dashboards',
-  'Counter billing apps for Windows, iOS & Android',
-  'Unlimited POS transactions',
-  'Offline Billing',
-  'Online Store',
+  'Billing with barcode, cash, card and UPI',
+  'GST invoices and receipts',
+  'Items with variants, import from Excel',
+  'Stock on hand and adjustments',
+  'Returns, refunds and credit notes',
+  'POS registers with counted cash',
+  'Customers and what they bought',
+  'Staff with roles and access per store',
+  'Sales, item and tax reports',
 ];
 
 interface BusinessProfileValues {

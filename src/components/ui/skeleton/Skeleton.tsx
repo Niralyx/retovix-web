@@ -19,16 +19,6 @@ function Busy({ children, className }: { children: ReactNode; className?: string
 
 const times = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-export function TextSkeleton({ lines = 3, className }: { lines?: number; className?: string }) {
-  return (
-    <Busy className={cn('flex flex-col gap-2', className)}>
-      {times(lines).map((n) => (
-        <Skeleton key={n} className={n === lines - 1 ? 'w-2/3' : ''} />
-      ))}
-    </Busy>
-  );
-}
-
 export function CardSkeleton({ className }: { className?: string }) {
   return (
     <Busy className={cn('flex flex-col gap-3 rounded-md border border-line bg-surface p-4', className)}>

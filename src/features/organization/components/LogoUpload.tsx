@@ -44,7 +44,7 @@ export function LogoUpload({ organizationId, logo }: { organizationId: string; l
       </div>
       <div id={id}>
         {problem && <p role="alert" className="mt-2 text-danger">{problem}</p>}
-        <p className="mt-2">This logo will appear on transactions and email notifications.</p>
+        <p className="mt-2">The logo of your business, kept with its profile.</p>
         <p className="mt-1">Preferred size: 230 x 60 pixels. PNG, JPEG or WebP, at most 1 MB.</p>
       </div>
       {logo && <Button variant="link" size="sm" className="mt-1 px-0" disabled={save.isPending} onClick={() => send(null)}>Remove logo</Button>}

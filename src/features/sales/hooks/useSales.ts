@@ -55,7 +55,12 @@ export const useBillingSettings = () => useQuery({ queryKey: ['billing-settings'
 
 export function useSaveBillingSettings() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: (settings: BillingSettings) => salesService.saveSettings(settings), onSuccess: (saved) => client.setQueryData(['billing-settings'], saved) });
+  return useMutation({ mutationFn: (settings: BillingSettings) => salesService.saveSettings(settings), onSuccess: (saved) => {
+      client.setQueryData(['billing-settings'], saved);
+      // Saving them is a step of the setup.
+      void client.invalidateQueries({ queryKey: ['onboarding'] });
+      void client.invalidateQueries({ queryKey: ['organizations'] });
+    } });
 }
 
 export const useSales = (query: SalesQuery) => useQuery({ queryKey: ['sales', 'list', query], queryFn: ({ signal }) => salesService.list(query, signal), placeholderData: keepPreviousData });

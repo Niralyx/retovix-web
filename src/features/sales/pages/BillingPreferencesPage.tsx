@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { useMoney } from '@/features/onboarding';
+import { SetupLink } from '@/features/organization/components/SetupLink';
 import { getErrorMessage } from '@/services/api-error';
 import { useBillingSettings, useSaveBillingSettings } from '../hooks/useSales';
 import type { BillingSettings } from '../services/sales.service';
@@ -39,7 +40,7 @@ function Preferences({ saved }: { saved: BillingSettings }) {
           <div className="shrink-0"><Switch label="Round the total" hideLabel value={roundTotal} onChange={setRoundTotal} /></div>
         </div>
       </div>
-      <FormFooter><Button isLoading={save.isPending} onClick={submit}>Save</Button></FormFooter>
+      <FormFooter><Button isLoading={save.isPending} onClick={submit}>Save</Button><SetupLink /></FormFooter>
     </>
   );
 }

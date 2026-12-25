@@ -88,9 +88,6 @@ export function toApiError(response: Response, body: unknown): ApiError {
   );
 }
 
-export const isAbortError = (error: unknown) =>
-  error instanceof Error && error.name === 'AbortError';
-
 /** Safe text for people. */
 export const getErrorMessage = (error: unknown) =>
   error instanceof ApiError ? error.message : apiText.unknown;

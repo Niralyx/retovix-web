@@ -27,8 +27,6 @@ export interface NavItem {
   section?: string;
   /** The parent that is open until another one is chosen. */
   startsOpen?: boolean;
-  /** What the page will do. It is not built yet: the route shows this text. Remove it with the real page. */
-  planned?: string;
 }
 
 export interface NavGroup {

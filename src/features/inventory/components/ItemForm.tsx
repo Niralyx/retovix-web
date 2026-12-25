@@ -8,7 +8,7 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { Checkbox, CurrencyInput, Dropdown, Input, MeasureInput, NumberInput, RadioGroup, TagsInput, Textarea, type Option } from '@/components/ui/fields';
 import type { TaxRates } from '@/features/taxes/services/taxes.service';
 import {
-  IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, NO_TAX, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, VALUATIONS, WEIGHT_UNITS,
+  IDENTIFIERS, INVENTORY_ACCOUNTS, LENGTH_UNITS, NO_TAX, PURCHASE_ACCOUNTS, SALES_ACCOUNTS, UNITS, WEIGHT_UNITS,
 } from '../data/options';
 import type { ItemList, ItemOptions } from '../services/items.service';
 import type { IdentifierType, ItemFormValues } from '../types/item.types';
@@ -118,7 +118,6 @@ export function ItemForm({ title, initial, currency, options, taxes, onSave, onA
                 <FormField control={control} name="costPrice" rules={{ validate: (price) => price !== null || 'Enter the cost price' }} render={(field) => <CurrencyInput {...field} {...row} label="Cost Price" currency={currency} required />} />
                 <FormField control={control} name="purchaseAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} {...row} label="Account" options={PURCHASE_ACCOUNTS} searchable required />} />
                 <FormField control={control} name="purchaseDescription" render={(field) => <Textarea {...field} {...row} label="Description" rows={2} maxLength={2000} />} />
-                <FormField control={control} name="vendor" render={(field) => <Dropdown {...field} {...row} label="Preferred Vendor" placeholder="Select a vendor" options={[]} searchable emptyText="You have no vendors yet." />} />
               </Pair>
             )}
           </Section>
@@ -135,7 +134,6 @@ export function ItemForm({ title, initial, currency, options, taxes, onSave, onA
                 {tracked && (
                   <Pair>
                     <FormField control={control} name="inventoryAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} {...row} label="Inventory Account" placeholder="Select an account" options={INVENTORY_ACCOUNTS} searchable required />} />
-                    <FormField control={control} name="valuation" rules={{ required: 'Select a method' }} render={(field) => <Dropdown {...field} {...row} label="Inventory Valuation Method" options={VALUATIONS} required />} />
                     <FormField control={control} name="reorderPoint" render={(field) => <NumberInput {...field} {...row} label="Reorder Point" info="When the stock falls to this number, it is time to buy more." min={0} precision={3} hideStepper />} />
                   </Pair>
                 )}

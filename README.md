@@ -30,7 +30,7 @@
 | **Design System & Shared UI** | **Built** | Red & Black (`#dc2626` / `#09090b`) accessible UI library (`src/components/ui/`): custom `Dropdown`/`Combobox`/`MultiDropdown`/`TreeSelect`, `DatePicker`/`DateRangePicker`/`TimePicker`, `CurrencyInput`/`PercentInput`, `PhoneInput`/`AddressFields`, `FileUpload`/`ImageUpload`/`SignaturePad`, `Dialog`/`Modal`/`Drawer`, `Toaster`, `EmptyState`/`ErrorState`/`OfflineBanner`/`ErrorBoundary`, and skeletons. |
 | **AppShell & Layouts** | **Built** | Responsive `AppShell` (360 px mobile drawer + collapsible desktop sidebar), `Navbar`, `PageHeader`, `AuthLayout`, `NotFoundPage`, `ForbiddenPage`, and `RouteErrorPage`. |
 | **Organization** | **Built, real API** | Sign-up, email code, sign-in, forgot and reset password (`/organization/...`), business setup, my organizations, plan and billing. Code in `src/features/organization/`. |
-| **Shop & POS Modules (M2–M6)** | **Planned** | Business selector, branches (with per-branch business type & modules), catalog/variants/weighed items, branch stock & transfers, suppliers/POs/GRNs, POS register & checkout, customers, returns, expenses, reports, and tenant SMTP settings. |
+| **Shop, version 1.0** | **Built, real API** | Setup checklist, items and import, stock, taxes, billing, invoices, returns, registers, customers, reports, staff and roles, profile, version history and upcoming versions. The next versions are in the owner console under Releases. |
 
 ---
 

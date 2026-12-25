@@ -11,10 +11,6 @@ const list = (...names: string[]): Option[] => names.map((name) => ({ value: nam
 export const SALES_ACCOUNTS = list('Sales', 'General Income', 'Other Charges');
 export const PURCHASE_ACCOUNTS = list('Cost of Goods Sold', 'Materials', 'Packing', 'Other Expenses');
 export const INVENTORY_ACCOUNTS = list('Inventory Asset', 'Finished Goods', 'Raw Materials');
-export const VALUATIONS: Option[] = [
-  { value: 'fifo', label: 'FIFO (First In, First Out)', description: 'The oldest stock is sold first.' },
-  { value: 'average', label: 'Weighted Average', description: 'Every piece costs the average of all purchases.' },
-];
 export const LENGTH_UNITS: Option[] = [{ value: 'cm', label: 'Centimetre (cm)' }, { value: 'mm', label: 'Millimetre (mm)' }, { value: 'in', label: 'Inch (in)' }];
 export const WEIGHT_UNITS: Option[] = [{ value: 'kg', label: 'Kilogram (kg)' }, { value: 'g', label: 'Gram (g)' }, { value: 'lb', label: 'Pound (lb)' }, { value: 'oz', label: 'Ounce (oz)' }];
 
@@ -34,7 +30,7 @@ export const newItem = (taxRateId: string | null): ItemFormValues => ({
   structure: 'single', unit: null, sku: '', identifiers: { ean: '', upc: '', isbn: '', mpn: '' }, attributes: [{ name: '', options: [] }], variants: {},
   description: '',
   forSale: true, sellingPrice: null, mrp: null, salesAccount: 'Sales', salesDescription: '', taxRateId: taxRateId ?? NO_TAX, hsnCode: '',
-  forPurchase: true, costPrice: null, purchaseAccount: 'Cost of Goods Sold', purchaseDescription: '', vendor: null,
-  tracked: true, inventoryAccount: null, valuation: 'fifo', reorderPoint: null,
+  forPurchase: true, costPrice: null, purchaseAccount: 'Cost of Goods Sold', purchaseDescription: '',
+  tracked: true, inventoryAccount: null, reorderPoint: null,
   returnable: 'yes', dimensions: { values: [null, null, null], unit: 'cm' }, weight: { values: [null], unit: 'kg' },
 });

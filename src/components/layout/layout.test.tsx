@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { appConfig } from '@/config/app.config';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { ConfirmProvider } from '@/components/shared/confirm';
-import { NavbarSearch, NotificationMenu, UserMenu } from './navbar';
+import { UserMenu } from './navbar';
 import { filterNav, isActive, type NavGroup } from './navigation';
 import { PageHeader } from './page';
 
@@ -28,14 +28,13 @@ const nav: NavGroup[] = [
 ];
 beforeEach(() => localStorage.clear());
 
-const search = vi.fn();
 const signOut = vi.fn();
 function start(path = '/', can: (p: string) => boolean = () => true) {
   render(
     <ConfirmProvider>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route element={<AppLayout nav={nav} can={can} header="My app" navbar={{ center: <NavbarSearch onOpen={search} />, right: <UserMenu user={{ name: 'Asha Rao', email: 'a@b.co' }} onSignOut={signOut} /> }} />}>
+          <Route element={<AppLayout nav={nav} can={can} header="My app" navbar={{ right: <UserMenu user={{ name: 'Asha Rao', email: 'a@b.co' }} onSignOut={signOut} /> }} />}>
             <Route path="/" element={<PageHeader title="Home" />} />
             <Route path="/users" element={<PageHeader title="People" breadcrumb={[{ label: 'Home', to: '/' }, { label: 'People' }]} />} />
             <Route path="/secret" element={<p>Secret page</p>} />
@@ -102,14 +101,12 @@ describe('app shell', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('has a skip link, search shortcut and user menu', async () => {
+  it('has a skip link and a user menu', async () => {
     const user = userEvent.setup();
     start('/', () => false);
     expect(screen.queryByText('Admin')).toBeNull();
     await user.tab();
     expect(screen.getByText('Skip to main content')).toHaveFocus();
-    await user.keyboard('{Control>}k{/Control}');
-    expect(search).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Account: Asha Rao' }));
     await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
     expect(signOut).toHaveBeenCalled();
@@ -159,18 +156,5 @@ describe('app shell', () => {
     await user.clear(menu().getByRole('searchbox', { name: 'Filter the menu' }));
     await user.type(menu().getByRole('searchbox', { name: 'Filter the menu' }), 'zzz');
     expect(menu().getByText('No page matches')).toBeVisible();
-  });
-
-  it('NotificationMenu lists, opens and shows empty', async () => {
-    const user = userEvent.setup();
-    const onOpenItem = vi.fn();
-    const item = { id: '1', title: 'New order', read: false };
-    const { rerender } = render(<NotificationMenu items={[item]} unreadCount={1} onOpenItem={onOpenItem} />);
-    await user.click(screen.getByRole('button', { name: 'Notifications, 1 unread' }));
-    await user.click(screen.getByRole('button', { name: /New order/ }));
-    expect(onOpenItem).toHaveBeenCalledWith(item);
-    rerender(<NotificationMenu items={[]} unreadCount={0} onOpenItem={onOpenItem} />);
-    await user.click(screen.getByRole('button', { name: 'Notifications' }));
-    expect(screen.getByText('You have no notifications')).toBeVisible();
   });
 });

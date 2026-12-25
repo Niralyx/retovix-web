@@ -49,10 +49,8 @@ export interface ItemFormValues {
   costPrice: number | null;
   purchaseAccount: string | null;
   purchaseDescription: string;
-  vendor: string | null;
   tracked: boolean;
   inventoryAccount: string | null;
-  valuation: string | null;
   reorderPoint: number | null;
   returnable: 'yes' | 'no' | null;
   dimensions: Measure;
