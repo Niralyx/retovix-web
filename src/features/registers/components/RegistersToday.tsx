@@ -23,7 +23,7 @@ export function RegistersToday() {
       <h2 id="registers" className="text-lg font-semibold">Registers</h2>
       <AsyncView data={registers.data} isLoading={registers.isLoading} error={registers.error && getErrorMessage(registers.error)} onRetry={() => void registers.refetch()}>
         {(data) => {
-          const usable = data.registers.filter(({ active, session }) => active || session);
+          const usable = data.registers.filter(({ active, storeClosed, session }) => (active && !storeClosed) || session);
           if (!usable.length) return (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface p-4 text-sm">
               <p className="text-muted">You need a register before the first bill. It is the counter where you take the money.</p>

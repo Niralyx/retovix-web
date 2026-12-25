@@ -16,7 +16,7 @@ vi.mock('./services/registers.service');
 const service = vi.mocked(registersService);
 
 const branches = [{ id: 'b1', name: 'Main' }];
-const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', active: true, used: false, session: null, ...changes });
+const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', storeClosed: false, active: true, used: false, session: null, ...changes });
 const open: Session = {
   id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cancelledCount: 0, cashSales: null, returnsCount: 0, cashRefunds: null,
 };

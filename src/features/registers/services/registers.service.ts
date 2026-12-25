@@ -10,6 +10,8 @@ export interface RegisterRequest {
 export interface Register extends RegisterRequest {
   id: string;
   branch: string;
+  /** It cannot be opened until its store is open again. */
+  storeClosed: boolean;
   /** Was opened before: it keeps its store and cannot be deleted. */
   used: boolean;
   session: { id: string; openedAt: string; openedBy: string } | null;

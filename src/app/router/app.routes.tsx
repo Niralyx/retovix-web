@@ -84,6 +84,9 @@ export const appRoutes: RouteObject[] = [
       ]),
       needs('business.manage', [
         { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
+        { path: ROUTES.stores, lazy: async () => ({ Component: (await import('@/features/stores/pages/StoresPage')).StoresPage }) },
+        { path: ROUTES.newStore, lazy: async () => ({ Component: (await import('@/features/stores/pages/StoreFormPage')).StoreFormPage }) },
+        { path: ROUTES.store, lazy: async () => ({ Component: (await import('@/features/stores/pages/StoreFormPage')).StoreFormPage }) },
         {
           path: ROUTES.taxes,
           lazy: async () => ({ Component: (await import('@/features/taxes/components/TaxesLayout')).TaxesLayout }),

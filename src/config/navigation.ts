@@ -65,6 +65,7 @@ export const SETTINGS_AREA: NavArea = {
       id: 'settings-business', label: 'Business', icon: Building2,
       children: [
         { id: 'business-profile', permission: 'business.manage', label: 'Business Profile', to: ROUTES.businessProfile },
+        { id: 'stores', permission: 'business.manage', label: 'Stores', to: ROUTES.stores, add: { to: ROUTES.newStore, label: 'New store' } },
         { id: 'subscription', permission: 'business.manage', label: 'Subscription', to: ROUTES.subscription },
       ],
     },

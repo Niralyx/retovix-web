@@ -9,6 +9,7 @@ import { usePermission } from '@/features/auth';
 /** What each page is for, by its id in the menu. */
 const HINTS: Record<string, string> = {
   'business-profile': 'Name, address and phone on your bills, and your logo',
+  stores: 'Where you sell and keep stock: add, change and close them',
   subscription: 'Your plan, its price and your trial',
   users: 'Who may open this shop, and what they may do',
   roles: 'What a cashier, a manager and the others may do',

@@ -84,7 +84,8 @@ function RegisterCards({ data: { registers, branches }, onEdit, onOpen }: { data
   return (
     <ul className="grid gap-4 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-3">
       {registers.map((register) => {
-        const { id, name, code, branch, active, session } = register;
+        const { id, name, code, branch, storeClosed, session } = register;
+        const active = register.active && !storeClosed;
         const more = [...(canManage ? actions(register) : []), ...(can('sale.view') ? [{ label: 'All sessions', onSelect: () => void navigate(ROUTES.sessions) }] : [])];
         const cash = session && generatePath(ROUTES.session, { sessionId: session.id });
         return (
@@ -92,7 +93,7 @@ function RegisterCards({ data: { registers, branches }, onEdit, onOpen }: { data
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <h2 className="text-lg font-semibold break-words">{name}</h2>
-                <p className="text-sm break-words text-muted">{[`Code ${code}`, branches.length > 1 && branch].filter(Boolean).join(' · ')}</p>
+                <p className="text-sm break-words text-muted">{[`Code ${code}`, (branches.length > 1 || storeClosed) && branch].filter(Boolean).join(' · ')}</p>
               </div>
               {more.length > 0 && <DropdownMenu
                 placement="bottom-end" items={more}
@@ -102,8 +103,8 @@ function RegisterCards({ data: { registers, branches }, onEdit, onOpen }: { data
             <div className="mt-4 mb-5 flex gap-3 border-t border-dashed border-line pt-4 text-sm">
               <span aria-hidden className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', session ? 'bg-success' : 'border border-control-line')} />
               <div>
-                <p className="font-medium">{session ? 'Open' : active ? 'Closed' : 'Inactive'}</p>
-                <p className="text-muted">{session ? `Since ${formatMoment(session.openedAt)}, ${session.openedBy}` : active ? 'Open it to start billing.' : 'It cannot be opened.'}</p>
+                <p className="font-medium">{session ? 'Open' : active ? 'Closed' : storeClosed ? 'Store closed' : 'Inactive'}</p>
+                <p className="text-muted">{session ? `Since ${formatMoment(session.openedAt)}, ${session.openedBy}` : active ? 'Open it to start billing.' : storeClosed ? 'Open its store again first.' : 'It cannot be opened.'}</p>
               </div>
             </div>
             <div className="mt-auto flex flex-wrap items-center gap-2">
