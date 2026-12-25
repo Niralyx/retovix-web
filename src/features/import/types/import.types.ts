@@ -85,7 +85,6 @@ export interface ImportRequest {
   module: string;
   fileName: string;
   duplicates: DuplicateHandling;
-  matchKey: string;
   fields: ImportedField[];
   decimal: DecimalMark;
   /** Fields whose new names may be created. Other new names are left empty. */
@@ -116,6 +115,8 @@ export interface ImportSummary {
   skipped: number;
   failed: number;
   leftOut: number;
+  /** For some days after it ended. */
+  canUndo: boolean;
   /** Kept: records that are already used, for example in a sale. */
   undone: { at: string; removed: number; kept: number } | null;
 }

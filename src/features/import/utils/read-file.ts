@@ -2,6 +2,8 @@ import { parseCsv } from '@/utils/parse-csv';
 import type { FileCell, ImportTable } from '../types/import.types';
 
 export const MAX_FILE_SIZE = 25 * 1024 * 1024;
+/** The limit of the server. */
+export const MAX_ROWS = 20_000;
 export const ACCEPT = '.csv,.tsv,.xlsx';
 export const ENCODINGS = [
   { value: 'utf-8', label: 'UTF-8 (Unicode)' }, { value: 'utf-16le', label: 'UTF-16 (Unicode)' }, { value: 'windows-1252', label: 'Windows-1252 (Western Europe)' },
@@ -29,6 +31,7 @@ export async function readImportFile(file: File, encoding: string): Promise<Impo
   const [head, ...rows] = filled;
   if (!head) throw new ImportFileError('The file is empty.');
   if (!rows.length) throw new ImportFileError('The file has headings but no rows below them.');
+  if (rows.length > MAX_ROWS) throw new ImportFileError(`The file has ${rows.length.toLocaleString('en')} rows. Split it into files of at most ${MAX_ROWS.toLocaleString('en')} rows.`);
   // A column without a heading can still be chosen.
   const width = Math.max(...[head, ...rows.slice(0, 100)].map(({ cells }) => cells.length));
   return { headings: Array.from({ length: width }, (_, i) => String(head.cells[i] ?? '') || `Column ${i + 1}`), rows };

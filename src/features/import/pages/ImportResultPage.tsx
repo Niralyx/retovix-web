@@ -51,7 +51,7 @@ function Working({ job: { fileName, processed, total }, module }: { job: ImportJ
 }
 
 function Result({ job, module }: { job: ImportJob; module: ImportModule }) {
-  const { fileName, status, total, processed, added, updated, skipped, failed, leftOut, undone, problems, createdAt, createdBy, fields } = job;
+  const { fileName, status, total, processed, added, updated, skipped, failed, leftOut, undone, canUndo, problems, createdAt, createdBy, fields } = job;
   const { name, noun, paths } = module;
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -112,7 +112,7 @@ function Result({ job, module }: { job: ImportJob; module: ImportModule }) {
       <FormFooter>
         <Button onClick={() => void navigate(paths.list)}>View {name}</Button>
         <Button variant="outline" onClick={() => void navigate(paths.start)}>Import another file</Button>
-        {added > 0 && !undone && <Button variant="outline" leftIcon={Undo2} className="text-danger sm:ms-auto" onClick={askUndo}>Undo import</Button>}
+        {canUndo && <Button variant="outline" leftIcon={Undo2} className="text-danger sm:ms-auto" onClick={askUndo}>Undo import</Button>}
       </FormFooter>
     </>
   );

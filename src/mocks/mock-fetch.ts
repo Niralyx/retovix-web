@@ -1,5 +1,4 @@
 import meTenantsData from './data/me-tenants.json';
-import { mockImports } from './imports';
 
 interface MockTenantRecord {
   id: string;
@@ -54,12 +53,6 @@ export async function mockFetch(input: RequestInfo | URL, init?: RequestInit): P
   const path = url.pathname;
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = readJson(init);
-
-  if (path.startsWith('/tenant/imports')) {
-    const answer = await mockImports(method, path.slice('/tenant/imports'.length), url.searchParams, init?.body instanceof FormData ? init.body : body);
-    if (answer) return json(answer);
-    return new Response(JSON.stringify({ message: 'This import could not be found.' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
-  }
 
   if (path === '/invitations/accept' && method === 'POST') {
     const token = typeof body.token === 'string' ? body.token : '';

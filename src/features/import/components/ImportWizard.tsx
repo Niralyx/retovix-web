@@ -140,7 +140,7 @@ export function ImportWizard({ config, onClose }: ImportWizardProps) {
       // The ones that exist are sent too: the server decides again, and the history shows them.
       const rows = [...preview.fresh, ...preview.existing].sort((x, y) => x.row - y.row);
       const job = await importService.start({
-        module: module.id, fileName: file.name, duplicates, matchKey: config.matchKey, decimal, leftOut: preview.wrong.length,
+        module: module.id, fileName: file.name, duplicates, decimal, leftOut: preview.wrong.length,
         fields: fieldsOf(config).filter(({ key }) => (mapping[key] ?? null) !== null).map(({ key, label, choices }) => ({ key, label, ...(choices && { choices: Object.fromEntries(choices.map((choice) => [choice.value, choice.label])) }) })),
         createNames: Object.keys(preview.newNames).filter((key) => !without.includes(key)),
         records: rows.map(({ row, record }) => ({ row, values: record })),

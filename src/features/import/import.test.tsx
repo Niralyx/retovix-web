@@ -29,7 +29,7 @@ const csv = (text: string, name = 'people.csv') => new File([text], name, { type
 
 const job = (more: Partial<ImportJob> = {}): ImportJob => ({
   id: 'j1', module: 'customers', fileName: 'people.csv', status: 'done', createdAt: '2026-12-24T10:00:00Z', createdBy: 'Asha', duplicates: 'skip', decimal: '.',
-  total: 4, processed: 4, added: 2, updated: 0, skipped: 1, failed: 1, leftOut: 3, undone: null,
+  total: 4, processed: 4, added: 2, updated: 0, skipped: 1, failed: 1, leftOut: 3, canUndo: true, undone: null,
   fields: [{ key: 'name', label: 'Customer Name' }, { key: 'group', label: 'Group', choices: { g1: 'Regular' } }, { key: 'credit', label: 'Credit Limit' }],
   problems: [{ row: 3, kind: 'skipped', message: '1 is already in Retovix', values: { name: 'Asha' } }, { row: 5, kind: 'failed', message: 'Phone is not valid', values: { name: 'Ravi', group: 'g1', credit: 1.5 } }],
   ...more,
@@ -81,7 +81,7 @@ it('goes from the file to the records of any module', async () => {
   expect(screen.getByText('City')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Import' }));
   expect(await screen.findByText('Result of the import')).toBeVisible();
-  expect(service.start.mock.calls[0]?.[0]).toMatchObject({ module: 'customers', fileName: 'people.csv', leftOut: 4, matchKey: 'phone', records: [{ row: 2, values: { name: 'Asha', phone: '1', credit: 1500.5 } }], duplicates: 'overwrite' });
+  expect(service.start.mock.calls[0]?.[0]).toMatchObject({ module: 'customers', fileName: 'people.csv', leftOut: 4, records: [{ row: 2, values: { name: 'Asha', phone: '1', credit: 1500.5 } }], duplicates: 'overwrite' });
 });
 
 it('needs the columns with a star, and keeps the choices when asked', async () => {
@@ -125,6 +125,7 @@ it('reads encodings, quotes and tabs', async () => {
   expect((await readImportFile(western, 'windows-1252')).rows).toEqual([{ row: 2, cells: ['Café'] }]);
   await expect(readImportFile(new File(['no zip'], 'a.xlsx'), 'utf-8')).rejects.toThrow(/cannot be opened/);
   expect(await readImportFile(csv('a\t\n1\t2', 'a.tsv'), 'utf-8')).toEqual({ headings: ['a', 'Column 2'], rows: [{ row: 2, cells: ['1', '2'] }] });
+  await expect(readImportFile(csv(`a\n${'1\n'.repeat(20_001)}`), 'utf-8')).rejects.toThrow(/20,001 rows/);
   expect(fileProblem(csv(''))).toBe('The file is empty.');
   const rows = [['a "b"', 'x,y', 'line 1\nline 2'], ['1', '', '3']];
   expect(parseCsv(toCsv(rows))).toEqual(rows);
@@ -180,7 +181,7 @@ it('shows what exists already and asks before it creates new names', async () =>
 
 it('follows an import to its result and can undo it', async () => {
   service.get.mockResolvedValueOnce(job({ status: 'running', processed: 2 })).mockResolvedValue(job());
-  service.undo.mockResolvedValue(job({ undone: { at: '2026-12-24T11:00:00Z', removed: 1, kept: 1 } }));
+  service.undo.mockResolvedValue(job({ canUndo: false, undone: { at: '2026-12-24T11:00:00Z', removed: 1, kept: 1 } }));
   const { user } = show(<ImportResultPage module={module} />, '/history/j1');
   expect(await screen.findByRole('progressbar', { name: 'Importing customers' })).toHaveAttribute('aria-valuenow', '50');
   expect(await screen.findByText('Phone is not valid', {}, { timeout: 4000 })).toBeVisible();
