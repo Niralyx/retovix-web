@@ -14,7 +14,6 @@ export const posRoutes: RouteObject[] = [
   {
     element: <BusinessRoute />,
     children: [needs('pos.use', [
-      { path: ROUTES.pos, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosEntryPage }) },
       { path: ROUTES.posSession, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosPage }) },
     ])],
   },
@@ -72,6 +71,7 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },
       ]),
       needs('pos.use', [
+        { path: ROUTES.pos, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosEntryPage }) },
         { path: ROUTES.registers, lazy: async () => ({ Component: (await import('@/features/registers/pages/RegistersPage')).RegistersPage }) },
       ]),
       needs('staff.manage', [

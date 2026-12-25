@@ -6,7 +6,6 @@ import { filterNav } from '@/components/layout/navigation';
 import { SectionTabs } from '@/components/layout/tabs';
 import { AsyncView, EmptyState, OfflineBanner } from '@/components/shared/states';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { PageLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { SELL_AREA } from '@/config/navigation';
@@ -30,9 +29,8 @@ import type { PaymentRequest, PosStart, Sale } from '../services/sales.service';
 
 /** "Billing" in the menu: straight to the open register, or to the registers to open or choose one. */
 export function PosEntryPage() {
-  const { data, error, refetch } = useRegisters();
-  if (error) return <main className="p-6"><AsyncView data={undefined} isLoading={false} error={getErrorMessage(error)} onRetry={() => void refetch()}>{() => null}</AsyncView></main>;
-  if (!data) return <PageLoader />;
+  const { data, error, isLoading, refetch } = useRegisters();
+  if (!data) return <AsyncView data={data} isLoading={isLoading} error={error && getErrorMessage(error)} onRetry={() => void refetch()}>{() => null}</AsyncView>;
   const open = data.registers.flatMap(({ session }) => (session ? [session.id] : []));
   return <Navigate to={open.length === 1 && open[0] ? generatePath(ROUTES.posSession, { sessionId: open[0] }) : ROUTES.registers} replace />;
 }

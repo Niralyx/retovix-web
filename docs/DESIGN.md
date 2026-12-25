@@ -11,6 +11,8 @@ Precise and warm: a tool for people who stand at a counter all day.
 - **Frame:** five parts in the top bar (Today, Sell, Stock, Customers, Reports), their pages as tabs. Phones have the parts at the bottom. Everything about the account and the settings is in the menu at the top right.
 - **Lists:** `SplitView` with a `DetailsPane`. The details open beside the list from 1024 px on, and replace it on phones. The whole row is the link (`rowLink`), and the list keeps its search and page.
 - **Reports:** the answer first in large type, then the chart, then the tables. One series, one colour: `primary`. A chart never replaces its table.
+- **Loading:** the frame of the page stays. `ActivityLine` at the top edge shows that the next page or any data is on its way; `SectionLoader`, a barcode that is being read, stands where the data will appear; `Spinner`, its small form, is for buttons and fields. All come after a short wait, so quick answers show none. Data that is asked for again and again has `meta: { quiet: true }`.
+- **Toasts:** Sonner behind our `toast`, below the top bar, on `ink` in both looks. The line below runs out with the time; errors stay until they are closed. Import `toast` from `components/ui/toast`, never from `sonner`.
 - No side menu, no floating boxes, no icons in coloured circles, no row of equal number cards.
 
 ## Forms

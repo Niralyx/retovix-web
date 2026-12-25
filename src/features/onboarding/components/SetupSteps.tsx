@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
-import { CardSkeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
@@ -21,7 +20,7 @@ export function SetupSteps() {
         <h2 id="setup" className="text-lg font-semibold">Set up your shop</h2>
         <Link to={ROUTES.gettingStarted} className="rounded-md text-sm text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">All steps with help</Link>
       </div>
-      <AsyncView data={wizard.data} isLoading={wizard.isLoading} error={wizard.error && getErrorMessage(wizard.error)} onRetry={() => void wizard.refetch()} loader={<CardSkeleton />}>
+      <AsyncView data={wizard.data} isLoading={wizard.isLoading} error={wizard.error && getErrorMessage(wizard.error)} onRetry={() => void wizard.refetch()}>
         {({ completedSteps, currentStep }) => {
           const left = CHECKLIST.filter(({ step }) => !completedSteps.includes(step));
           return (

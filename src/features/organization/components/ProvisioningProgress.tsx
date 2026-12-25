@@ -23,6 +23,7 @@ export function ProvisioningProgress({ started, onReady }: ProvisioningProgressP
     queryFn: ({ signal }) => organizationService.provisioning(started.tenantId, signal),
     initialData: started,
     // Keeps asking after a failure too: the server tries again by itself.
+    meta: { quiet: true },
     refetchInterval: ({ state }) => (state.data?.status === 'active' ? false : POLL_MS),
   });
   const { steps, status } = data;

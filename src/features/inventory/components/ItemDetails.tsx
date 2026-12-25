@@ -5,7 +5,6 @@ import { DetailsPane, Facts } from '@/components/layout/split';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CardSkeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/config/routes';
 import { usePermission } from '@/features/auth';
 import { useMoney } from '@/features/onboarding';
@@ -33,7 +32,7 @@ export function ItemDetails({ id, onHand, list, onClose }: ItemDetailsProps) {
       noun="item" list="Items" onClose={onClose}
       actions={canManage && <Button variant="outline" size="sm" leftIcon={Pencil} onClick={() => void navigate(generatePath(ROUTES.editItem, { itemId: id }), { state: { list } })}>Edit</Button>}
     >
-      <AsyncView data={item.data} isLoading={item.isLoading} error={item.error && getErrorMessage(item.error)} onRetry={() => void item.refetch()} loader={<div className="p-4 lg:p-6"><CardSkeleton /></div>}>
+      <AsyncView data={item.data} isLoading={item.isLoading} error={item.error && getErrorMessage(item.error)} onRetry={() => void item.refetch()}>
         {(data) => <Details item={data} onHand={onHand} />}
       </AsyncView>
     </DetailsPane>

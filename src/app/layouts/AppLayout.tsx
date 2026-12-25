@@ -6,7 +6,7 @@ import { filterNav, type CanSee, type NavGroup } from '@/components/layout/navig
 import { MobileSidebar, Sidebar, SidebarProvider, type SidebarProps } from '@/components/layout/sidebar';
 import { ErrorBoundary } from '@/components/shared/error-boundary';
 import { OfflineBanner } from '@/components/shared/states';
-import { PageSkeleton } from '@/components/ui/skeleton';
+import { SectionLoader } from '@/components/ui/loader';
 import { uiText } from '@/constants/ui-text';
 
 export interface AppLayoutProps extends Pick<SidebarProps, 'header' | 'footer' | 'loading' | 'filterable'> {
@@ -91,7 +91,7 @@ export function AppLayout({ nav, can = everything, navbar, menu, topbar, bottom,
             className="scrollbar-slim relative min-h-0 flex-1 overflow-auto outline-none"
           >
             <ErrorBoundary resetKey={pathname}>
-              <Suspense fallback={<div className="p-4 md:p-6"><PageSkeleton /></div>}>{children ?? <Outlet />}</Suspense>
+              <Suspense fallback={<SectionLoader />}>{children ?? <Outlet />}</Suspense>
             </ErrorBoundary>
           </main>
           {bottom}

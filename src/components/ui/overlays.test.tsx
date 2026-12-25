@@ -95,7 +95,7 @@ describe('Modal', () => {
       </>,
     );
     act(() => void toast.info('Hello'));
-    await user.click(document.querySelector('[data-toaster] li') as Element);
+    await user.click(await screen.findByText('Hello'));
     expect(onClose).not.toHaveBeenCalled();
     await user.click(screen.getByRole('dialog').parentElement as Element);
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -153,6 +153,8 @@ describe('toast', () => {
     vi.useRealTimers();
   });
   const list = () => within(screen.getByRole('list'));
+  /** A toast appears in the next moment, and leaves with a short move. */
+  const pass = (ms: number) => { for (const part of [ms, 500]) act(() => void vi.advanceTimersByTime(part)); };
 
   it('announces, and closes by itself except errors', () => {
     render(<Toaster />);
@@ -160,9 +162,12 @@ describe('toast', () => {
       toast.success('Saved');
       toast.error('Failed');
     });
-    expect(screen.getByRole('status')).toHaveTextContent('Saved');
-    expect(screen.getByRole('alert')).toHaveTextContent('Failed');
-    act(() => void vi.advanceTimersByTime(5100));
+    pass(1);
+    const region = screen.getByRole('region', { name: /Notifications/ });
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toHaveTextContent('Saved');
+    expect(region).toHaveTextContent('Failed');
+    pass(5100);
     expect(list().queryByText('Saved')).toBeNull();
     expect(list().getByText('Failed')).toBeVisible();
   });
@@ -171,12 +176,13 @@ describe('toast', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<Toaster />);
     act(() => void toast.success('Saved'));
+    pass(1);
     await user.hover(list().getByText('Saved'));
     act(() => void vi.advanceTimersByTime(20_000));
     expect(list().getByText('Saved')).toBeVisible();
     await user.unhover(list().getByText('Saved'));
-    act(() => void vi.advanceTimersByTime(6000));
-    expect(list().queryByText('Saved')).toBeNull();
+    pass(6000);
+    expect(screen.queryByText('Saved')).toBeNull();
   });
 
   it('merges equal ones, limits the rest, and runs actions', async () => {
@@ -189,8 +195,11 @@ describe('toast', () => {
       toast.info('B', { action: { label: 'Undo', onClick } });
       toast.error('C');
     });
-    expect(list().getAllByRole('listitem')).toHaveLength(2);
-    expect(list().getByText('(2)', { exact: false })).toBeVisible();
+    pass(1);
+    const items = list().getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items.filter((item) => item.dataset.visible === 'true')).toHaveLength(2);
+    expect(list().getByText('(2)', { exact: false })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(list().getByText('C')).toBeVisible();
@@ -201,8 +210,10 @@ describe('toast', () => {
     let finish = (_value: string) => {};
     const work = new Promise<string>((resolve) => (finish = resolve));
     act(() => void toast.promise(work, { loading: 'Working', success: (v) => `Done ${v}`, error: 'Bad' }));
+    pass(1);
     expect(list().getByText('Working')).toBeVisible();
     await act(async () => finish('ok'));
+    pass(1);
     expect(list().getByText('Done ok')).toBeVisible();
     expect(list().queryByText('Working')).toBeNull();
   });

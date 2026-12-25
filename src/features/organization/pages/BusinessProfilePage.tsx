@@ -6,7 +6,6 @@ import { PageBar } from '@/components/layout/page';
 import { AsyncView } from '@/components/shared/states';
 import { Button, IconButton } from '@/components/ui/button';
 import { CountrySelect, CurrencySelect, Dropdown, EmailInput, Input, PhoneInput, phoneRule, TimezoneSelect } from '@/components/ui/fields';
-import { FormSkeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { useGstSettings } from '@/features/taxes/hooks/useTaxes';
@@ -47,7 +46,6 @@ export function BusinessProfilePage() {
         isLoading={profile.isLoading}
         error={profile.error}
         onRetry={() => void profile.refetch()}
-        loader={<div className="p-6"><FormSkeleton fields={8} /></div>}
       >
         {(data) => <ProfileForm profile={data} />}
       </AsyncView>

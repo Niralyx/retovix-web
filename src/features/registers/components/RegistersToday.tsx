@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { generatePath, Link, useNavigate } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { CardSkeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/config/routes';
 import { usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
@@ -22,7 +21,7 @@ export function RegistersToday() {
   return (
     <section aria-labelledby="registers">
       <h2 id="registers" className="text-lg font-semibold">Registers</h2>
-      <AsyncView data={registers.data} isLoading={registers.isLoading} error={registers.error && getErrorMessage(registers.error)} onRetry={() => void registers.refetch()} loader={<CardSkeleton />}>
+      <AsyncView data={registers.data} isLoading={registers.isLoading} error={registers.error && getErrorMessage(registers.error)} onRetry={() => void registers.refetch()}>
         {(data) => {
           const usable = data.registers.filter(({ active, session }) => active || session);
           if (!usable.length) return (

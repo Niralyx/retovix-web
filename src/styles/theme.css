@@ -51,6 +51,27 @@
   --spacing-sidebar-collapsed: 4rem;
 
   --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
+  /* Loaders: a barcode that is read from left to right, and its small form for buttons. */
+  --animate-scan-read: scan-read 1.6s ease-in-out infinite;
+  --animate-scan-line: scan-line 1.6s ease-in-out infinite;
+  --animate-bar: bar 0.9s ease-in-out infinite;
+
+  @keyframes scan-read {
+    0% { clip-path: inset(0 100% 0 0); }
+    60%, 80% { clip-path: inset(0 0 0 0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
+  }
+
+  @keyframes scan-line {
+    0% { transform: translateX(0); opacity: 1; }
+    60% { transform: translateX(100%); opacity: 1; }
+    70%, 100% { transform: translateX(100%); opacity: 0; }
+  }
+
+  @keyframes bar {
+    0%, 60%, 100% { transform: scaleY(0.4); }
+    30% { transform: scaleY(1); }
+  }
 
   @keyframes indeterminate {
     from {

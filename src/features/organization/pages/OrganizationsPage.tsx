@@ -32,6 +32,7 @@ export function OrganizationsPage() {
   const { data: organizations, error, refetch } = useQuery({
     queryKey: organizationKeys.list,
     queryFn: ({ signal }) => organizationService.list(signal),
+    meta: { quiet: true },
     refetchInterval: ({ state }) => (state.data?.some((o) => o.status === 'provisioning') ? 2000 : false),
   });
 

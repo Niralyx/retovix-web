@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { PageSkeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { env } from '@/config/env';
@@ -32,7 +31,6 @@ export function GettingStartedPage() {
         isLoading={wizard.isLoading}
         error={wizard.error}
         onRetry={() => void wizard.refetch()}
-        loader={<div className="p-6"><PageSkeleton /></div>}
       >
         {(state) => <Checklist state={state} />}
       </AsyncView>

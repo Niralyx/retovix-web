@@ -1,8 +1,8 @@
-import type { RouteObject } from 'react-router-dom';
+import { Outlet, type RouteObject } from 'react-router-dom';
 import { AppShell } from '@/app/layouts/AppShell';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { RouteErrorPage } from '@/app/pages/StatusPages';
-import { PageLoader } from '@/components/ui/loader';
+import { ActivityLine, PageLoader } from '@/components/ui/loader';
 import { ROUTES } from '@/config/routes';
 import { ProtectedRoute } from '@/features/auth';
 import { appRoutes, posRoutes } from './app.routes';
@@ -13,6 +13,7 @@ import { organizationRoutes } from './organization.routes';
 export const routes: RouteObject[] = [
   {
     HydrateFallback: PageLoader,
+    element: <><ActivityLine /><Outlet /></>,
     errorElement: <RouteErrorPage />,
     children: [
       ...organizationRoutes,

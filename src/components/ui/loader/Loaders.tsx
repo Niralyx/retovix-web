@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { uiText } from '@/constants/ui-text';
 import { cn } from '@/lib/cn';
-import { Spinner } from './Spinner';
+import { ScanLoader } from './ScanLoader';
 
 function SlowNote({ after = 10_000 }: { after?: number }) {
   const [slow, setSlow] = useState(false);
@@ -21,17 +21,17 @@ interface LoaderProps {
 export function PageLoader({ label = uiText.loading, className }: LoaderProps) {
   return (
     <div className={cn('flex min-h-dvh flex-col items-center justify-center gap-3', className)}>
-      <Spinner size="lg" label={label} />
+      <ScanLoader size="lg" label={label} />
       <SlowNote />
     </div>
   );
 }
 
-/** One card or panel without a known layout. */
+/** The page, a card or a panel while its data comes from the API. */
 export function SectionLoader({ label = uiText.loading, className }: LoaderProps) {
   return (
-    <div className={cn('flex min-h-40 flex-col items-center justify-center gap-3', className)}>
-      <Spinner size="md" label={label} />
+    <div className={cn('flex min-h-40 flex-col items-center justify-center gap-3 p-6', className)}>
+      <ScanLoader label={label} />
       <SlowNote />
     </div>
   );

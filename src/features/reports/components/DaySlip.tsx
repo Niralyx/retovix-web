@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
-import { CardSkeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
 import { METHOD_LABELS } from '@/features/sales';
@@ -25,7 +24,7 @@ export function DaySlip() {
     <section aria-labelledby="slip" className="receipt-edge bg-surface">
       <div className="px-5 pt-5 pb-6">
         <h2 id="slip" className="text-sm font-medium text-muted">Sales so far</h2>
-        <AsyncView data={today && day.data && month.data ? { today, day: day.data, month: month.data.totals } : undefined} isLoading={!error && !(day.data && month.data)} error={error && getErrorMessage(error)} onRetry={retry} loader={<CardSkeleton />}>
+        <AsyncView data={today && day.data && month.data ? { today, day: day.data, month: month.data.totals } : undefined} isLoading={!error && !(day.data && month.data)} error={error && getErrorMessage(error)} onRetry={retry}>
           {({ today: date, day: { totals, payments }, month: { net, bills: count } }) => (
             <div className="text-sm tabular-nums">
               <p className="mt-1 text-4xl font-semibold tracking-tight break-words">{format(totals.net)}</p>

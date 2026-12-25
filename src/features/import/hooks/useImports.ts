@@ -11,6 +11,7 @@ export function useImportHistory(module: string) {
     queryFn: ({ pageParam, signal }) => importService.list(module, pageParam, signal),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (pages.reduce((sum, { items }) => sum + items.length, 0) < last.total && last.items.length ? pages.length + 1 : undefined),
+    meta: { quiet: true },
     refetchInterval: ({ state }) => (state.data?.pages.some(({ items }) => items.some(isWorking)) ? 3000 : false),
     refetchOnMount: 'always',
   });
@@ -21,6 +22,7 @@ export function useImport(id: string) {
   return useQuery({
     queryKey: importKeys.one(id),
     queryFn: ({ signal }) => importService.get(id, signal),
+    meta: { quiet: true },
     refetchInterval: ({ state }) => (state.data && isWorking(state.data) ? 1000 : false),
   });
 }

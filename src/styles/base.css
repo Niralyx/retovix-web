@@ -39,8 +39,30 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The time that a toast has left. It stands still while someone reads, like the toast itself. */
+.toast-time {
+  animation: toast-time linear forwards;
+}
+
+[data-sonner-toaster]:hover .toast-time {
+  animation-play-state: paused;
+}
+
+@keyframes toast-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-time {
+    display: none;
   }
 }
 
