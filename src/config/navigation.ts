@@ -49,7 +49,7 @@ const SHOP_AREAS: NavArea[] = [
       {
         id: 'customers', label: 'Customers & Perks', icon: UserRound,
         children: [
-          { id: 'customer-list', label: 'Customers', to: '/customers', planned: 'Your customers, their purchases and credit.' },
+          { id: 'customer-list', permission: 'customer.view', label: 'Customers', to: ROUTES.customers, add: { to: `${ROUTES.customers}?new=1`, label: 'New Customer', permission: 'customer.add' } },
           { id: 'price-lists', label: 'Price lists', to: '/price-lists', planned: 'Special prices for groups of customers.' },
         ],
       },

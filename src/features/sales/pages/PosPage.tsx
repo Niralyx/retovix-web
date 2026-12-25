@@ -7,6 +7,8 @@ import { PageLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
+import { usePermission } from '@/features/auth';
+import { CustomerPicker } from '@/features/customers';
 import { useMoney } from '@/features/onboarding';
 import { useRegisters } from '@/features/registers';
 import { ApiError, getErrorMessage } from '@/services/api-error';
@@ -73,7 +75,8 @@ function Billing({ start }: { start: PosStart }) {
   const [done, setDone] = useState<Sale | null>(null);
   const checkout = useCheckout();
 
-  const { id, lines, discount } = bill.bill;
+  const { id, lines, discount, customer } = bill.bill;
+  const customerId = customer?.id ?? null;
   const complete = lines.length > 0 && lines.every(({ quantity }) => quantity);
   const request = complete ? { sessionId, discount, lines: lines.map(({ item, quantity, discount: own }) => ({ variantId: item.variantId, quantity: quantity ?? 0, discount: own })) } : null;
   const quote = useQuote(request);
@@ -86,18 +89,22 @@ function Billing({ start }: { start: PosStart }) {
   const canHold = Boolean(request && data && !quote.isPlaceholderData && !quote.error);
   const hold = () => { if (canHold) setHolding(true); };
   useFunctionKey('F8', hold);
+  const canSeeCustomers = usePermission().can('customer.view');
+  const [asking, setAsking] = useState(false);
+  const chooseCustomer = () => { if (canSeeCustomers) setAsking(true); };
+  useFunctionKey('F7', chooseCustomer);
 
   const save = async (payments: PaymentRequest[]) => {
     if (!request || !data) return;
     try {
-      const sale = await checkout.mutateAsync({ request: { ...request, payments, expectedTotal: data.total }, billId: id });
+      const sale = await checkout.mutateAsync({ request: { ...request, customerId, payments, expectedTotal: data.total }, billId: id });
       setDone(sale);
       setPaying(false);
       setSide('items');
       bill.clear();
     } catch (error) {
       // Something about the bill itself: the cashier has to look at it.
-      const aboutBill = error instanceof ApiError && (error.status === 409 || Object.keys(error.fieldErrors).some((field) => /^(lines|discount)/.test(field)));
+      const aboutBill = error instanceof ApiError && (error.status === 409 || Object.keys(error.fieldErrors).some((field) => /^(lines|discount|customerId)/.test(field)));
       if (!aboutBill) throw error;
       setPaying(false);
       toast.error(Object.values(error.fieldErrors)[0] ?? getErrorMessage(error));
@@ -106,7 +113,7 @@ function Billing({ start }: { start: PosStart }) {
 
   const saveHeld = async (name: string) => {
     if (!request) return;
-    await holdBill.mutateAsync({ request: { ...request, name }, billId: id });
+    await holdBill.mutateAsync({ request: { ...request, name, customerId }, billId: id });
     toast.success('The bill is on hold.');
     setHolding(false);
     setSide('items');
@@ -127,10 +134,11 @@ function Billing({ start }: { start: PosStart }) {
           )}
           {count === 0 && waiting > 0 && <div className="border-t border-line bg-surface p-3 lg:hidden">{heldButton({ size: 'lg', fullWidth: true })}</div>}
         </div>
-        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} onPay={pay} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' ? 'flex' : 'hidden lg:flex'} />
+        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' ? 'flex' : 'hidden lg:flex'} />
       </div>
       {paying && data && <PaymentDialog total={data.total} busy={checkout.isPending} onPay={save} onClose={() => setPaying(false)} />}
-      {holding && <HoldDialog onHold={saveHeld} onClose={() => setHolding(false)} />}
+      {asking && <CustomerPicker onChoose={bill.setCustomer} onClose={() => setAsking(false)} />}
+      {holding && <HoldDialog name={customer?.name ?? ''} onHold={saveHeld} onClose={() => setHolding(false)} />}
       {choosing && (
         <HeldBillsDialog
           sessionId={sessionId} onClose={() => setChoosing(false)}

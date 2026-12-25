@@ -71,9 +71,28 @@ export interface HeldRow {
   /** At the prices of that moment. */
   total: number;
 }
+/** Who buys, on the open bill. */
+export interface BillCustomer {
+  id: string;
+  name: string;
+  phone: string;
+}
+/** Who bought, as it was on that day. */
+export interface SaleCustomer {
+  name: string;
+  phone: string;
+  taxNumber: string;
+  address: string;
+}
 export interface HeldBill {
   lines: (Omit<PosItem, 'thumbnail' | 'onHand' | 'price'> & { price: number; quantity: number; discount: Discount | null })[];
   discount: Discount | null;
+  /** Null also when it was deleted since. */
+  customer: BillCustomer | null;
+}
+export interface HoldRequest extends QuoteRequest {
+  name: string;
+  customerId: string | null;
 }
 export interface BillingSettings {
   roundTotal: boolean;
@@ -85,6 +104,7 @@ export interface PaymentRequest {
   reference: string;
 }
 export interface CheckoutRequest extends QuoteRequest {
+  customerId: string | null;
   payments: PaymentRequest[];
   /** The total that the cashier saw. */
   expectedTotal: number;
@@ -111,6 +131,7 @@ export interface Sale extends Totals {
   register: string;
   cashier: string;
   seller: { name: string; legalName: string; address: string[]; phone: string; taxNumber: string };
+  customer: SaleCustomer | null;
   lines: (SoldLine & {
     variantId: string;
     decimals: number;
@@ -145,7 +166,7 @@ export interface ReturnRequest {
   /** The refund that the cashier saw. */
   expectedTotal: number;
 }
-export interface SaleReturn extends Totals, Pick<Sale, 'id' | 'number' | 'title' | 'branch' | 'register' | 'cashier' | 'seller'> {
+export interface SaleReturn extends Totals, Pick<Sale, 'id' | 'number' | 'title' | 'branch' | 'register' | 'cashier' | 'seller' | 'customer'> {
   saleId: string;
   saleNumber: string;
   returnedAt: string;
@@ -178,6 +199,8 @@ export interface SaleRow {
   branch: string;
   register: string;
   cashier: string;
+  /** Empty without one. */
+  customer: string;
   itemsCount: number;
   methods: PaymentMethod[];
   total: number;
@@ -192,6 +215,7 @@ export interface SalePage {
   pageSize: number;
 }
 export interface SalesQuery {
+  customerId?: string;
   search: string;
   page: number;
 }
@@ -209,7 +233,7 @@ export const salesService = {
   checkout: (request: CheckoutRequest, billId: string) => data(api.post<ApiAnswer<Sale>>('/tenant/pos/checkout', request, { headers: { 'Idempotency-Key': billId } })),
   held: (sessionId: string, signal?: AbortSignal) => data(api.get<ApiAnswer<{ items: HeldRow[] }>>('/tenant/pos/held', { query: { sessionId }, signal })),
   /** Holding the same `billId` again replaces it. */
-  hold: (request: QuoteRequest & { name: string }, billId: string) => data(api.post<ApiAnswer<HeldRow>>('/tenant/pos/held', request, { headers: { 'Idempotency-Key': billId } })),
+  hold: (request: HoldRequest, billId: string) => data(api.post<ApiAnswer<HeldRow>>('/tenant/pos/held', request, { headers: { 'Idempotency-Key': billId } })),
   /** Only one cashier gets it; the same `requestId` gets it again. */
   resume: (id: string, requestId: string) => data(api.post<ApiAnswer<HeldBill>>(`/tenant/pos/held/${encodeURIComponent(id)}/resume`, undefined, { headers: { 'Idempotency-Key': requestId } })),
   deleteHeld: (id: string) => api.delete(`/tenant/pos/held/${encodeURIComponent(id)}`),

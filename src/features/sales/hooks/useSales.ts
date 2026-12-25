@@ -1,5 +1,5 @@
 import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { salesService, type BillingSettings, type CheckoutRequest, type PosItemsQuery, type QuoteRequest, type ReturnLine, type ReturnRequest, type SalesQuery } from '../services/sales.service';
+import { salesService, type BillingSettings, type CheckoutRequest, type HoldRequest, type PosItemsQuery, type QuoteRequest, type ReturnLine, type ReturnRequest, type SalesQuery } from '../services/sales.service';
 
 const QUOTE_DELAY_MS = 150;
 
@@ -32,7 +32,7 @@ export function useCheckout() {
   return useMutation({
     mutationFn: ({ request, billId }: { request: CheckoutRequest; billId: string }) => salesService.checkout(request, billId),
     onSuccess: () => {
-      for (const queryKey of [['pos', 'items'], ['sales'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
+      for (const queryKey of [['pos', 'items'], ['sales'], ['customers'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
     },
     // A price or the stock is different now.
     onError: () => void client.invalidateQueries({ queryKey: ['pos'] }),
@@ -47,7 +47,7 @@ function useChangeHeld<V, T>(mutationFn: (values: V) => Promise<T>) {
   // After an error too: another cashier may have been faster.
   return useMutation({ mutationFn, onSettled: () => client.invalidateQueries({ queryKey: ['pos', 'held'] }) });
 }
-export const useHoldBill = () => useChangeHeld(({ request, billId }: { request: QuoteRequest & { name: string }; billId: string }) => salesService.hold(request, billId));
+export const useHoldBill = () => useChangeHeld(({ request, billId }: { request: HoldRequest; billId: string }) => salesService.hold(request, billId));
 export const useResumeBill = () => useChangeHeld(({ id, requestId }: { id: string; requestId: string }) => salesService.resume(id, requestId));
 export const useDeleteHeldBill = () => useChangeHeld((id: string) => salesService.deleteHeld(id));
 
@@ -68,7 +68,7 @@ export function useCancelSale(id: string) {
     mutationFn: (reason: string) => salesService.cancel(id, reason),
     // After an error too: something came back, or the register was closed.
     onSettled: () => {
-      for (const queryKey of [['sales'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
+      for (const queryKey of [['sales'], ['customers'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
     },
   });
 }
@@ -79,7 +79,7 @@ export function useSaveReturn(saleId: string) {
     mutationFn: ({ request, requestId }: { request: ReturnRequest; requestId: string }) => salesService.saveReturn(saleId, request, requestId),
     // After an error too: another cashier may have been faster.
     onSettled: () => {
-      for (const queryKey of [['sales'], ['returns'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
+      for (const queryKey of [['sales'], ['customers'], ['returns'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
     },
   });
 }

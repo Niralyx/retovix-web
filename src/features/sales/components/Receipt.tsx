@@ -10,7 +10,7 @@ const row = 'flex justify-between gap-3';
 const part = 'border-t border-dashed border-foreground py-2 tabular-nums';
 
 interface PaperProps {
-  document: Totals & Pick<Sale, 'seller' | 'title' | 'number' | 'register' | 'cashier'> & { lines: (SoldLine & { note?: string })[] };
+  document: Totals & Pick<Sale, 'seller' | 'customer' | 'title' | 'number' | 'register' | 'cashier'> & { lines: (SoldLine & { note?: string })[] };
   label: string;
   /** Below the number: date, and the bill of a return. */
   facts: [string, string][];
@@ -22,9 +22,10 @@ interface PaperProps {
 }
 
 /** What a bill and a credit note share, for paper that is 80 mm wide. */
-function Paper({ document: { seller, title, number, register, cashier, lines, subtotal, discount, taxInclusive, taxes, rounding, total }, label, facts, totalLabel, cancelled, children, className }: PaperProps) {
-  const { format } = useMoney();
+function Paper({ document: { seller, customer, title, number, register, cashier, lines, subtotal, discount, taxInclusive, taxes, rounding, total }, label, facts, totalLabel, cancelled, children, className }: PaperProps) {
+  const { currency, format } = useMoney();
   const taxRows = taxes.map(({ name, ratePercent, taxable, amount }) => <p key={`${name}-${ratePercent}`} className={row}><span>{name} {ratePercent}% on {format(taxable)}</span><span>{format(amount)}</span></p>);
+  const buyer = customer ? [['Customer', customer.name], ['Phone', customer.phone], [currency === 'INR' ? 'GSTIN' : 'Tax number', customer.taxNumber], ['Address', customer.address]].filter(([, text]) => text) : [];
   return (
     <article aria-label={label} className={cn('w-[72mm] max-w-full bg-surface text-xs text-foreground', className)}>
       <header className="text-center">
@@ -41,6 +42,7 @@ function Paper({ document: { seller, title, number, register, cashier, lines, su
         {facts.map(([name, text]) => <p key={name} className={row}><span>{name}</span><span className="min-w-0 text-end break-words">{text}</span></p>)}
         <p className={row}><span>{register}</span><span className="text-end">{cashier}</span></p>
       </div>
+      {buyer.length > 0 && <div className="border-t border-dashed border-foreground py-2">{buyer.map(([name, text]) => <p key={name} className={row}><span className="shrink-0">{name}</span><span className="min-w-0 text-end break-words">{text}</span></p>)}</div>}
       <ul className="border-y border-dashed border-foreground py-1">
         {lines.map(({ name, sku, hsnCode, quantity, unit, price, amount, taxRatePercent, note }) => (
           <li key={`${name}-${sku}`} className="py-1">

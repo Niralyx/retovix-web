@@ -55,6 +55,10 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
         { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },
       ]),
+      needs('customer.view', [
+        { path: ROUTES.customers, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },
+        { path: ROUTES.customer, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomerPage')).CustomerPage }) },
+      ]),
       needs('sale.return', [
         { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },
       ]),

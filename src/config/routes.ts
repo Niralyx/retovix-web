@@ -35,6 +35,8 @@ export const ROUTES = {
   invoice: '/sales/invoices/:saleId',
   newReturn: '/sales/invoices/:saleId/return',
   returns: '/sales/returns',
+  customers: '/customers',
+  customer: '/customers/:customerId',
   return: '/sales/returns/:returnId',
   registers: '/channels/registers',
   sessions: '/channels/sessions',

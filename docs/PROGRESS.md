@@ -18,3 +18,4 @@
 - [~] 14. Returns and refunds (`src/features/sales`: return from a bill, restock or damaged, refund, credit note, list)
 - [~] 15. Staff and roles (`src/features/staff`: users, invitations by email, access per store, roles, joining by link). Menu, pages and buttons follow the permissions of the server (`usePermission`, `needs` in `app.routes.tsx`)
 - [~] 16. Hold bills, cancel a bill, round the total (`src/features/sales`: F8 and Held Bills on the billing screen, Cancel Bill on an invoice, Billing preferences in the settings)
+- [~] 17. Customers (`src/features/customers`: list, search, add, edit, delete, page with their bills; chosen on the billing screen with F7, printed on bill and credit note)

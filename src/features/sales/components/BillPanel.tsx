@@ -1,4 +1,4 @@
-import { ChevronLeft, Pause, ReceiptText, Tag, Trash2 } from 'lucide-react';
+import { ChevronLeft, Pause, ReceiptText, Tag, Trash2, UserRound, UserRoundPlus, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useConfirm } from '@/components/shared/confirm';
@@ -28,6 +28,7 @@ interface BillPanelProps {
   /** The totals belong to what is shown, and everything is in stock. */
   ready: boolean;
   onPay: () => void;
+  onCustomer: () => void;
   /** Undefined: the bill is not ready for it. */
   onHold: (() => void) | undefined;
   /** The way to the bills on hold, while this one is empty. */
@@ -37,12 +38,14 @@ interface BillPanelProps {
   className?: string;
 }
 
-export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, remove, clear }, quote, tax, ready, onPay, onHold, held, onBack, className }: BillPanelProps) {
+export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, setCustomer, remove, clear }, quote, tax, ready, onPay, onCustomer, onHold, held, onBack, className }: BillPanelProps) {
   const { format } = useMoney();
-  const canSetTax = usePermission().can('business.manage');
+  const { can } = usePermission();
+  const canSetTax = can('business.manage');
+  const canSeeCustomers = can('customer.view');
   const confirm = useConfirm();
   const [editing, setEditing] = useState<string | null>(null);
-  const { lines, discount } = bill;
+  const { lines, discount, customer } = bill;
   const problems = quote.error instanceof ApiError ? quote.error.fieldErrors : {};
   const data = lines.length && !quote.error ? quote.data : undefined;
   const line = lines.find(({ item }) => item.variantId === editing);
@@ -67,6 +70,16 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
           )}
         </div>
       </header>
+      {customer ? (
+        <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-sm md:px-4">
+          <UserRound aria-hidden className="size-4 shrink-0 text-muted" />
+          <button type="button" aria-label={`Customer: ${customer.name}`} onClick={onCustomer} className={cn(link, 'min-h-8 min-w-0 truncate text-start font-medium')}>{customer.name}</button>
+          {customer.phone && <span className="shrink-0 text-xs text-muted">{customer.phone}</span>}
+          <IconButton icon={X} size="sm" label={`Remove ${customer.name} from the bill`} className="ms-auto" onClick={() => setCustomer(null)} />
+        </div>
+      ) : canSeeCustomers && (
+        <div className="border-b border-line px-1.5 py-1.5 md:px-2.5"><Button variant="ghost" size="sm" leftIcon={UserRoundPlus} onClick={onCustomer}>Add Customer<span className="hidden font-normal lg:inline">(F7)</span></Button></div>
+      )}
       <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto">
         {lines.length ? (
           <ul>

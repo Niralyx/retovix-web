@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Discount, HeldBill, PosItem } from '../services/sales.service';
+import type { BillCustomer, Discount, HeldBill, PosItem } from '../services/sales.service';
 
 export interface BillLine {
   item: Omit<PosItem, 'thumbnail' | 'onHand'>;
@@ -12,15 +12,17 @@ export interface Bill {
   id: string;
   lines: BillLine[];
   discount: Discount | null;
+  /** Null: a customer without a name. */
+  customer: BillCustomer | null;
 }
 
-const emptyBill = (): Bill => ({ id: crypto.randomUUID(), lines: [], discount: null });
+const emptyBill = (): Bill => ({ id: crypto.randomUUID(), lines: [], discount: null, customer: null });
 const keyOf = (sessionId: string) => `retovix.bill.${sessionId}`;
 
 function read(sessionId: string): Bill {
   try {
     const saved = JSON.parse(localStorage.getItem(keyOf(sessionId)) ?? 'null') as Bill | null;
-    if (saved && Array.isArray(saved.lines) && typeof saved.id === 'string') return saved;
+    if (saved && Array.isArray(saved.lines) && typeof saved.id === 'string') return { ...emptyBill(), ...saved };
   } catch {
     // Not readable: start a new one.
   }
@@ -32,7 +34,7 @@ export function useBill(sessionId: string) {
   const [bill, setBill] = useState(() => read(sessionId));
   useEffect(() => {
     try {
-      if (bill.lines.length) localStorage.setItem(keyOf(sessionId), JSON.stringify(bill));
+      if (bill.lines.length || bill.customer) localStorage.setItem(keyOf(sessionId), JSON.stringify(bill));
       else localStorage.removeItem(keyOf(sessionId));
     } catch {
       // Storage is full or blocked: the bill lives as long as the page.
@@ -52,13 +54,14 @@ export function useBill(sessionId: string) {
       setQuantity: (variantId: string, quantity: number | null) => change(variantId, { quantity }),
       setLineDiscount: (variantId: string, discount: Discount | null) => change(variantId, { discount }),
       setDiscount: (discount: Discount | null) => setBill((old) => ({ ...old, discount })),
+      setCustomer: (customer: BillCustomer | null) => setBill((old) => ({ ...old, customer })),
       remove: (variantId: string) => setBill((old) => {
         const lines = old.lines.filter((line) => line.item.variantId !== variantId);
         return lines.length ? { ...old, lines } : { ...old, lines, discount: null };
       }),
       clear: () => setBill(emptyBill()),
       /** A held bill goes on, as a new one. */
-      load: ({ lines, discount }: HeldBill) => setBill({ ...emptyBill(), discount, lines: lines.map(({ quantity, discount: own, ...item }) => ({ item, quantity, discount: own })) }),
+      load: ({ lines, discount, customer }: HeldBill) => setBill({ ...emptyBill(), discount, customer, lines: lines.map(({ quantity, discount: own, ...item }) => ({ item, quantity, discount: own })) }),
     };
   }, []);
   return { bill, ...actions };

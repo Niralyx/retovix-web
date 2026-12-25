@@ -5,8 +5,8 @@ import { Modal } from '@/components/ui/modal';
 import { StartIn } from './StartIn';
 
 /** Parks the open bill, so that the next customer can be served. */
-export function HoldDialog({ onHold, onClose }: { onHold: (name: string) => Promise<void>; onClose: () => void }) {
-  const form = useForm({ defaultValues: { name: '' } });
+export function HoldDialog({ name: start, onHold, onClose }: { name: string; onHold: (name: string) => Promise<void>; onClose: () => void }) {
+  const form = useForm({ defaultValues: { name: start.slice(0, 60) } });
   return (
     <Modal open onClose={onClose} title="Hold this bill" size="sm" initialFocus={-1}>
       <Form form={form} onSubmit={({ name }) => onHold(name.trim())}>
