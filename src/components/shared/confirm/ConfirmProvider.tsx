@@ -60,7 +60,7 @@ function ConfirmDialog({ request, onDone }: { request: Request; onDone: (answer:
         <div className="flex flex-col gap-3">
           {requireText && (
             <Input
-              label={uiText.typeToConfirm(requireText)}
+              label={uiText.typeToConfirm(requireText)} placeholder={requireText}
               value={text}
               autoComplete="off"
               onChange={(event) => setText(event.target.value)}

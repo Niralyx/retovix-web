@@ -1,12 +1,12 @@
 /*
- * Arial with the size of Inter, shown until Inter has loaded, so the text does
- * not jump. For another font, replace these numbers.
+ * Arial with the size of Anek Latin, shown until Anek Latin has loaded, so the
+ * text does not jump. For another font, replace these numbers.
  */
 @font-face {
-  font-family: 'Inter Fallback';
+  font-family: 'Anek Latin Fallback';
   src: local('Arial');
-  ascent-override: 90.2%;
-  descent-override: 22.48%;
+  ascent-override: 98%;
+  descent-override: 33%;
   line-gap-override: 0%;
-  size-adjust: 107.4%;
+  size-adjust: 96%;
 }

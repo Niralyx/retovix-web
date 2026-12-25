@@ -25,7 +25,7 @@ export function OrganizationResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <h2 className="text-lg font-bold text-foreground">{token ? 'Set a new password' : 'This link does not work'}</h2>
+      <h1 className="text-xl font-semibold">{token ? 'Set a new password' : 'This link does not work'}</h1>
       {token ? (
         <Form
           form={form}
@@ -47,7 +47,7 @@ export function OrganizationResetPasswordPage() {
       ) : (
         <p className="mt-2 text-sm text-muted">It may be old or already used.</p>
       )}
-      <Link to={ROUTES.forgotPassword} className="mt-4 inline-block text-xs font-medium text-primary hover:underline">Get a new link</Link>
+      <Link to={ROUTES.forgotPassword} className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Get a new link</Link>
     </AuthLayout>
   );
 }

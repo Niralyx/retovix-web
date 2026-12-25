@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-/** Last in a dialog with `initialFocus={-1}`: puts the cursor into a field once the dialog is there. */
+/** Last in a form: puts the cursor into a field once the form is there. A dialog around it needs `initialFocus={-1}`. */
 export function StartIn({ focus }: { focus: () => void }) {
   const first = useRef(focus);
   useEffect(() => first.current(), []);

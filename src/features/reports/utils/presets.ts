@@ -1,4 +1,9 @@
-import { addDays, addMonths, startOfMonth } from '@/utils/date';
+import { addDays, addMonths, formatIso, startOfMonth } from '@/utils/date';
+
+const nameOf = (date: string) => formatIso(date, 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** "on 25 Dec 2026", "from 1 Dec 2026 to 25 Dec 2026". */
+export const daysText = ({ from, to }: { from: string; to: string }) => (from === to ? `on ${nameOf(from)}` : `from ${nameOf(from)} to ${nameOf(to)}`);
 
 /** Days that are asked for often. */
 export function presetsOf(today: string) {

@@ -11,11 +11,9 @@ import { ApiError } from '@/services/api-error';
 import { CASHIER, openShop } from '@/test/open-shop';
 import { BillingPreferencesPage } from './pages/BillingPreferencesPage';
 import { customersService, type Customer } from '@/features/customers/services/customers.service';
-import { InvoicePage } from './pages/InvoicePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { PosEntryPage, PosPage } from './pages/PosPage';
 import { ReturnFormPage } from './pages/ReturnFormPage';
-import { ReturnPage } from './pages/ReturnPage';
 import { ReturnsPage } from './pages/ReturnsPage';
 import { salesService, type HeldRow, type PosItem, type QuoteRequest, type Sale, type SaleReturn } from './services/sales.service';
 import { cashSuggestions } from './utils/sales-text';
@@ -50,6 +48,8 @@ beforeEach(() => {
   service.quote.mockImplementation(quote);
   service.held.mockResolvedValue({ items: [] });
   service.checkout.mockResolvedValue(sale);
+  service.list.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+  service.returns.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
 });
 
 function show(path = '/pos/x1') {
@@ -58,8 +58,8 @@ function show(path = '/pos/x1') {
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path={ROUTES.pos} element={<PosEntryPage />} /><Route path={ROUTES.posSession} element={<PosPage />} /><Route path={ROUTES.registers} element={<p>Registers page</p>} />
-        <Route path={ROUTES.invoices} element={<InvoicesPage />} /><Route path={ROUTES.invoice} element={<InvoicePage />} />
-        <Route path={ROUTES.billingPreferences} element={<BillingPreferencesPage />} /><Route path={ROUTES.newReturn} element={<ReturnFormPage />} /><Route path={ROUTES.returns} element={<ReturnsPage />} /><Route path={ROUTES.return} element={<ReturnPage />} />
+        <Route path={ROUTES.invoices} element={<InvoicesPage />} /><Route path={ROUTES.invoice} element={<InvoicesPage />} />
+        <Route path={ROUTES.billingPreferences} element={<BillingPreferencesPage />} /><Route path={ROUTES.newReturn} element={<ReturnFormPage />} /><Route path={ROUTES.returns} element={<ReturnsPage />} /><Route path={ROUTES.return} element={<ReturnsPage />} />
       </Routes>
     </MemoryRouter><Toaster /></ConfirmProvider></QueryClientProvider>,
   );
@@ -79,7 +79,7 @@ it('sells for cash and shows the change', async () => {
   await waitFor(async () => expect(await pay()).toBeEnabled());
   expect(await pay()).toHaveTextContent('₹91.00');
   await user.keyboard('{F9}');
-  const dialog = within(await screen.findByRole('dialog', { name: 'Payment' }));
+  const dialog = within(await screen.findByRole('region', { name: 'Payment' }));
   await user.type(dialog.getByRole('spinbutton', { name: /Cash received/ }), '50');
   await user.click(dialog.getByRole('button', { name: 'Complete Sale' }));
   expect(await dialog.findByText('₹41.00 is still missing.')).toBeVisible();
@@ -95,6 +95,25 @@ it('sells for cash and shows the change', async () => {
   expect(print).toHaveBeenCalledOnce();
   await user.click(done.getByRole('button', { name: 'New Bill' }));
   expect(await screen.findByText('The bill is empty')).toBeVisible();
+});
+
+it('goes back from the payment to the same bill, which is locked while the customer pays', async () => {
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  await user.click(await tile(/^Soap/));
+  expect(await tile(/^Soap.*on the bill:\s*1$/)).toBeVisible();
+  await waitFor(async () => expect(await pay()).toBeEnabled());
+  await user.click(await pay());
+  await waitFor(() => expect(screen.getByRole('spinbutton', { name: /Cash received/ })).toHaveFocus());
+  expect(screen.getByRole('region', { name: 'Bill' })).toHaveAttribute('inert');
+  // Neither key belongs to the payment.
+  await user.keyboard('{F8}{F7}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('region', { name: 'Payment' })).toBeNull();
+  expect(screen.getByRole('region', { name: 'Bill' })).not.toHaveAttribute('inert');
+  expect(await quantity()).toHaveValue('1');
+  expect(service.checkout).not.toHaveBeenCalled();
 });
 
 it('adds scanned items, and searches for words', async () => {
@@ -150,14 +169,14 @@ it('sends the same bill ID again after a lost answer, and shows a changed price'
   await user.click(await tile(/^Soap/));
   await waitFor(async () => expect(await pay()).toBeEnabled());
   await user.click(await pay());
-  const dialog = within(await screen.findByRole('dialog', { name: 'Payment' }));
+  const dialog = within(await screen.findByRole('region', { name: 'Payment' }));
   await user.click(dialog.getByRole('radio', { name: 'UPI' }));
   await user.type(dialog.getByRole('textbox', { name: /Reference/ }), 'U-1');
   await user.click(dialog.getByRole('button', { name: 'Complete Sale' }));
   expect(await dialog.findByText('Could not reach the server.')).toBeVisible();
   await user.click(dialog.getByRole('button', { name: 'Complete Sale' }));
   await waitFor(() => expect(screen.getAllByText(/Check the new total/).length).toBeGreaterThan(0));
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Payment' })).toBeNull());
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Payment' })).toBeNull());
   const [first, second] = service.checkout.mock.calls;
   expect(first?.[1]).toBe(second?.[1]);
   expect(first?.[0].payments).toEqual([{ method: 'upi', amount: 45.5, reference: 'U-1' }]);
@@ -183,7 +202,7 @@ it('finds the open register, or sends to the registers', async () => {
 it('lists invoices and shows one as a receipt', async () => {
   service.list.mockResolvedValue({ items: [{ id: 's1', number: sale.number, soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', customer: 'Meena Stores', itemsCount: 1, methods: ['cash', 'upi'], total: 91, refunded: 45.5, cancelled: false }, { id: 's2', number: 'C1/26-27/00002', soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', customer: '', itemsCount: 1, methods: ['card'], total: 20, refunded: 0, cancelled: true }], total: 1, page: 1, pageSize: 25 });
   service.get.mockResolvedValue(sale);
-  const user = show('/sales/invoices');
+  const user = show('/sales/invoices?search=C1');
   expect(await screen.findByText('Cash, UPI')).toBeVisible();
   expect(screen.getByText('₹45.50 returned')).toBeVisible();
   expect(screen.getByText('Meena Stores')).toBeVisible();
@@ -191,6 +210,12 @@ it('lists invoices and shows one as a receipt', async () => {
   await user.click(screen.getByRole('link', { name: sale.number }));
   const receipt = within(await screen.findByRole('article', { name: `Bill ${sale.number}` }));
   for (const text of ['Tax Invoice', 'GSTIN: 33AABCS1429B1ZS', 'HSN 3401 · Tax 18%', 'CGST 9% on ₹77.12', 'Tax included in the total']) expect(receipt.getByText(text)).toBeVisible();
+  // The list and its search stay beside the bill.
+  expect(screen.getByRole('link', { name: sale.number })).toHaveAttribute('aria-current', 'true');
+  await user.click(screen.getByRole('button', { name: 'Close the bill' }));
+  await waitFor(() => expect(screen.queryByRole('article')).toBeNull());
+  expect(screen.getByRole('searchbox', { name: 'Search invoices' })).toHaveValue('C1');
+  expect(service.list).toHaveBeenCalledTimes(1);
 });
 
 it('takes one of two back as damaged, and prints the credit note', async () => {
@@ -212,7 +237,9 @@ it('takes one of two back as damaged, and prints the credit note', async () => {
   await user.clear(field);
   await user.type(field, '1');
   await user.click(await screen.findByRole('radio', { name: 'Damaged' }));
-  expect(await screen.findByText('₹45.50')).toBeVisible();
+  // On the slip and beside the button.
+  expect(await screen.findAllByText('₹45.50')).toHaveLength(2);
+  expect(within(screen.getByRole('complementary', { name: 'Preview' })).getByText(/Damaged/)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Save Return' }));
   expect(await screen.findByText('Write down the reason')).toBeVisible();
   await user.type(screen.getByRole('textbox', { name: /Reason/ }), 'Broken');
@@ -290,7 +317,7 @@ it('shows what rounding adds, on the bill and on paper', async () => {
   expect((await screen.findByText('Round off')).nextSibling).toHaveTextContent('+₹0.50');
   await waitFor(async () => expect(await pay()).toBeEnabled());
   await user.click(await pay());
-  await user.click(within(await screen.findByRole('dialog', { name: 'Payment' })).getByRole('button', { name: 'Complete Sale' }));
+  await user.click(within(await screen.findByRole('region', { name: 'Payment' })).getByRole('button', { name: 'Complete Sale' }));
   await screen.findByRole('dialog', { name: /is saved/ });
   expect(service.checkout.mock.calls[0]?.[0]).toMatchObject({ expectedTotal: 46, payments: [{ method: 'cash', amount: 46 }] });
   expect(screen.getByText('Round off').nextSibling).toHaveTextContent('-₹0.40');
@@ -368,11 +395,11 @@ it('bills to a customer, found or added on the way', async () => {
   const complete = async () => {
     await waitFor(async () => expect(await pay()).toBeEnabled());
     await user.click(await pay());
-    await user.click(within(await screen.findByRole('dialog', { name: 'Payment' })).getByRole('button', { name: 'Complete Sale' }));
+    await user.click(within(await screen.findByRole('region', { name: 'Payment' })).getByRole('button', { name: 'Complete Sale' }));
   };
   await complete();
   await waitFor(() => expect(screen.getAllByText('This customer was deleted. Choose another one').length).toBeGreaterThan(0));
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Payment' })).toBeNull());
   await complete();
   await screen.findByRole('dialog', { name: /is saved/ });
   expect(service.checkout.mock.calls[1]?.[0]).toMatchObject({ customerId: 'k1' });

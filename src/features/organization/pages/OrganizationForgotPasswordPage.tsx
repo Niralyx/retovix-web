@@ -16,14 +16,14 @@ export function OrganizationForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <h2 className="text-lg font-bold text-foreground">{sentTo ? 'Check your email' : 'Forgot password'}</h2>
+      <h1 className="text-xl font-semibold">{sentTo ? 'Check your email' : 'Forgot password'}</h1>
       {sentTo ? (
         <p role="status" className="mt-2 text-sm text-muted">
           If {sentTo} has an account, we sent a link to it. The link works for 30 minutes.
         </p>
       ) : (
         <>
-          <p className="mt-1 text-xs text-muted">We will email you a link to set a new one.</p>
+          <p className="mt-1 text-sm text-muted">We will email you a link to set a new one.</p>
           <Form
             form={form}
             onSubmit={async ({ email }) => {
@@ -40,7 +40,7 @@ export function OrganizationForgotPasswordPage() {
           </Form>
         </>
       )}
-      <Link to={ROUTES.login} className="mt-4 inline-block text-xs font-medium text-primary hover:underline">Back to sign in</Link>
+      <Link to={ROUTES.login} className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Back to sign in</Link>
     </AuthLayout>
   );
 }

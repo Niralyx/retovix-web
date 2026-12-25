@@ -15,11 +15,13 @@ export interface AppLayoutProps extends Pick<SidebarProps, 'header' | 'footer' |
   can?: CanSee;
   /** `left` comes after the sidebar button and the location; `trail: false` hides the location. */
   navbar?: Pick<NavbarProps, 'center' | 'right'> & { left?: ReactNode; trail?: boolean };
-  /** Your own menu instead of the sidebar; `useSidebar()` works inside it. */
+  /** Your own menu instead of the sidebar, or `false` for none. */
   menu?: ReactNode;
   /** Your own bar instead of the navbar. */
   topbar?: ReactNode;
-  /** Stays at the bottom right, above the page. */
+  /** Below the page, e.g. the menu of phones. */
+  bottom?: ReactNode;
+  /** Dialogs and boxes above the page. */
   floating?: ReactNode;
   /** Instead of the routed page. */
   children?: ReactNode;
@@ -28,7 +30,7 @@ export interface AppLayoutProps extends Pick<SidebarProps, 'header' | 'footer' |
 const everything: CanSee = () => true;
 
 /** Sidebar, navbar and the page. Only the main area scrolls. */
-export function AppLayout({ nav, can = everything, navbar, menu, topbar, floating, children, header = (collapsed: boolean) => <AppLogo compact={collapsed} />, ...sidebar }: AppLayoutProps) {
+export function AppLayout({ nav, can = everything, navbar, menu, topbar, bottom, floating, children, header = (collapsed: boolean) => <AppLogo compact={collapsed} />, ...sidebar }: AppLayoutProps) {
   const groups = useMemo(() => filterNav(nav, can), [nav, can]);
   const { pathname, key } = useLocation();
   const type = useNavigationType();
@@ -37,13 +39,16 @@ export function AppLayout({ nav, can = everything, navbar, menu, topbar, floatin
   const firstPath = useRef<string | null>(null);
 
   // New page: focus it and start at the top. Back: return to the old position.
+  // The focus stays on a link that is still there, such as a row whose details open beside the list.
   useEffect(() => {
     const element = main.current;
     if (!element) return;
     if (firstPath.current === null) firstPath.current = pathname;
     else if (firstPath.current !== pathname) {
       firstPath.current = pathname;
-      element.focus({ preventScroll: true });
+      const focused = document.activeElement;
+      const stays = focused !== element && element.contains(focused) && focused?.checkVisibility?.() !== false;
+      if (!stays) element.focus({ preventScroll: true });
       element.scrollTop = type === 'POP' ? (positions.current.get(key) ?? 0) : 0;
     }
   }, [pathname, key, type]);
@@ -89,6 +94,7 @@ export function AppLayout({ nav, can = everything, navbar, menu, topbar, floatin
               <Suspense fallback={<div className="p-4 md:p-6"><PageSkeleton /></div>}>{children ?? <Outlet />}</Suspense>
             </ErrorBoundary>
           </main>
+          {bottom}
           {floating}
         </div>
       </div>

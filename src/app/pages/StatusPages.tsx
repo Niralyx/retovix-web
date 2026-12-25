@@ -1,6 +1,7 @@
 import { ArrowLeft, Home, LogIn, RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { isRouteErrorResponse, Link, useNavigate, useRouteError } from 'react-router-dom';
+import { ShopBackdrop } from '@/components/layout/backdrop';
 import { AppLogo } from '@/components/layout/logo';
 import { StatusIllustration, type StatusKind } from '@/components/shared/states/StatusIllustration';
 import { Button } from '@/components/ui/button';
@@ -23,33 +24,18 @@ interface StatusViewProps {
   role?: 'alert' | 'status';
 }
 
-/** Centered status card with custom Retovix Red & Black SVG illustration. */
+/** A card in the middle, with a drawing of what happened. */
 export function StatusView({ kind, code, title, description, actions, fullScreen = false, role }: StatusViewProps) {
   return (
     <div
       role={role}
       className={cn(
-        'relative grid w-full place-items-center overflow-hidden bg-page p-4 sm:p-6',
-        fullScreen ? 'min-h-dvh' : 'min-h-full py-12',
+        'relative isolate grid w-full place-items-center overflow-hidden p-4 sm:p-6',
+        fullScreen ? 'min-h-dvh bg-ink' : 'min-h-full bg-page py-12',
       )}
     >
       <title>{`${title} · ${appConfig.name}`}</title>
-      {fullScreen && (
-        <>
-          <img
-            src="/images/auth-top-bg.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none fixed top-0 left-1/2 z-0 max-h-[26vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-top opacity-80 md:left-0 md:translate-x-0"
-          />
-          <img
-            src="/images/auth-street-bg.svg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none fixed bottom-0 left-1/2 z-0 max-h-[28vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-bottom opacity-80 md:left-0 md:translate-x-0"
-          />
-        </>
-      )}
+      {fullScreen && <ShopBackdrop />}
       <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center rounded-md border border-line bg-surface p-6 text-center">
         {fullScreen && (
           <div className="mb-3">

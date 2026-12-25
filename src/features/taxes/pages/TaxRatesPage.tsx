@@ -55,7 +55,7 @@ export function TaxRatesPage() {
         <DropdownMenu
           items={FILTERS.map(({ id, title }) => ({ label: title, onSelect: () => set('show', id === 'active' ? null : id) }))}
           trigger={(props) => (
-            <button type="button" {...props} aria-label={`Show: ${filter.title}`} className={`flex min-h-10 items-center gap-1.5 text-lg font-medium ${focus}`}>
+            <button type="button" {...props} aria-label={`Show: ${filter.title}`} className={`flex min-h-10 items-center gap-1.5 text-lg font-semibold ${focus}`}>
               {filter.title}<ChevronDown aria-hidden className="size-4 text-primary" />
             </button>
           )}
@@ -104,24 +104,24 @@ function RateTable({ taxes, shows, empty }: { taxes: TaxRates; shows: (rate: Tax
 
   return (
     <table className="w-full table-fixed text-start text-sm">
-      <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+      <thead className="border-b border-line text-xs text-muted">
         <tr>
-          <th scope="col" className="px-4 py-2.5 text-start font-semibold md:px-6">Tax name</th>
-          <th scope="col" className="w-24 px-2 py-2.5 text-start font-semibold md:w-2/5">Rate (%)</th>
+          <th scope="col" className="px-4 py-2.5 text-start font-medium md:px-6">Tax name</th>
+          <th scope="col" className="w-24 px-2 py-2.5 text-start font-medium md:w-2/5">Rate (%)</th>
           <th scope="col" className="w-16"><span className="sr-only">{uiText.actions}</span></th>
         </tr>
       </thead>
       <tbody>
         {rates.map((rate) => (
           <tr key={rate.id} className="border-b border-line hover:bg-page">
-            <td className="px-4 py-1.5 md:px-6">
+            <td className="px-4 py-2.5 md:px-6">
               <span className="flex flex-wrap items-center gap-2">
-                <Link to={generatePath(ROUTES.taxRate, { taxRateId: rate.id })} className={`min-w-0 break-words text-primary hover:underline ${focus}`}>{rate.name}</Link>
+                <Link to={generatePath(ROUTES.taxRate, { taxRateId: rate.id })} className={`min-w-0 break-words font-medium hover:underline ${focus}`}>{rate.name}</Link>
                 {rate.isDefault && <Badge variant="info">Default</Badge>}
                 {!rate.active && <Badge>Inactive</Badge>}
               </span>
             </td>
-            <td className="px-2 py-1.5 tabular-nums">{rate.ratePercent}</td>
+            <td className="px-2 py-2.5 text-lg font-semibold tabular-nums">{rate.ratePercent}</td>
             <td className="py-1.5">
               <DropdownMenu
                 placement="bottom-end" items={actions(rate)}

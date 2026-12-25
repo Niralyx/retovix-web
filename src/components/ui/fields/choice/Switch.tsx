@@ -43,7 +43,7 @@ export function Switch(props: SwitchProps) {
             onChange={(event) => setOn(event.target.checked)}
             onBlur={rest.onBlur}
             className={cn(
-              'peer h-6 w-11 appearance-none rounded-full bg-control-line transition-colors duration-150 checked:bg-primary',
+              'peer h-6 w-11 appearance-none rounded-full bg-control-line transition-colors duration-150 checked:bg-foreground',
               'disabled:cursor-not-allowed disabled:opacity-60',
               state.invalid && 'outline-2 outline-danger',
               focusRing,

@@ -12,6 +12,11 @@ export function useItem(id: string | null) {
   return useQuery({ queryKey: itemKeys.one(id), queryFn: id ? ({ signal }) => itemsService.get(id, signal) : skipToken, gcTime: 0, staleTime: Infinity });
 }
 
+/** One item to read, always with its latest changes. */
+export function useItemDetails(id: string) {
+  return useQuery({ queryKey: [...itemKeys.all, 'one', id], queryFn: ({ signal }) => itemsService.get(id, signal) });
+}
+
 /** A saved picture never changes; a new one gets a new ID. */
 export function useItemImage(id: string) {
   return useQuery({ queryKey: itemKeys.image(id), queryFn: ({ signal }) => itemsService.image(id, signal), staleTime: Infinity });

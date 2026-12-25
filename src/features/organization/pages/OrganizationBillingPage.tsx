@@ -1,14 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
 import { SectionLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
-import { ROUTES } from '@/config/routes';
 import type { BillingCycle } from '../data/options';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
@@ -26,19 +24,16 @@ export function OrganizationBillingPage() {
   const failed = organizations.error ?? plans.error;
 
   return (
-    <OrganizationPageFrame>
-      <Link to={ROUTES.organizations} className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-        <ArrowLeft aria-hidden className="size-4" /> My organizations
-      </Link>
+    <OrganizationPageFrame title="Plan and billing" description={organization?.name} back>
       {failed ? (
-        <Alert variant="error" className="mt-4"
+        <Alert variant="error"
           action={<Button size="sm" variant="outline" onClick={() => void Promise.all([organizations.refetch(), plans.refetch()])}>Try again</Button>}>
           {getErrorMessage(failed)}
         </Alert>
       ) : !organizations.data || !plans.data ? (
         <SectionLoader />
       ) : !organization ? (
-        <Alert variant="error" className="mt-4">This organization could not be found.</Alert>
+        <Alert variant="error">This organization could not be found.</Alert>
       ) : (
         <PlanChooser organization={organization} plans={plans.data} />
       )}
@@ -59,13 +54,12 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
   });
 
   return (
-    <section className="mt-4 rounded-md border border-line bg-surface p-5 sm:p-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-xl font-bold text-foreground sm:text-2xl">Plan and billing</h1>
+    <section className="rounded-md border border-line bg-surface p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <SubscriptionBadge subscription={current} />
+        <Switch label="Bill yearly" value={billing === 'yearly'} onChange={(yearly) => setBilling(yearly ? 'yearly' : 'monthly')} />
       </div>
-      <p className="mt-1 text-sm text-muted">{name}</p>
-      <p className="mt-4 text-sm text-foreground">
+      <p className="mt-4 text-base">
         {current.perPeriodMinor === 0
           ? 'This plan is free.'
           : `${formatMinor(current.perPeriodMinor, current.currency)} + tax per ${current.billing === 'yearly' ? 'year' : 'month'} for ${current.locations} location${current.locations === 1 ? '' : 's'}.`}
@@ -76,21 +70,18 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
       )}
       {change.error && <Alert variant="error" className="mt-4">{getErrorMessage(change.error)}</Alert>}
 
-      <div className="mt-6">
-        <Switch label="Bill yearly" value={billing === 'yearly'} onChange={(yearly) => setBilling(yearly ? 'yearly' : 'monthly')} />
-      </div>
-      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => {
           const isCurrent = plan.code === current.plan && (billing === current.billing || plan.monthlyMinor === 0);
           return (
             <li key={plan.code}
-              className={cn('flex flex-col gap-3 rounded-md border p-4', isCurrent ? 'border-primary bg-primary-subtle/50' : 'border-line')}>
+              className={cn('flex flex-col gap-3 rounded-md border p-4', isCurrent ? 'border-primary bg-primary-subtle' : 'border-line')}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-semibold text-foreground">{plan.name}</h2>
                 {isCurrent && <Badge variant="primary" size="sm">Current plan</Badge>}
               </div>
               <p className="text-sm text-muted">
-                <span className="text-lg font-bold text-foreground">
+                <span className="block text-2xl font-semibold text-foreground tabular-nums">
                   {formatMinor(billing === 'yearly' ? plan.yearlyMinor : plan.monthlyMinor, plan.currency)}
                 </span>{' '}
                 per location and month

@@ -42,7 +42,7 @@ export function NumberInput(props: NumberInputProps) {
   const { shell, aria, state, controlClassName, rest } = useField(props);
   const {
     value, defaultValue = null, onChange, onBlur, min, max, step = 1, precision = 0,
-    grouping = true, hideStepper, align = 'start', locale = appConfig.locale, placeholder, name,
+    grouping = true, hideStepper, align = 'start', locale = appConfig.locale, placeholder = '0', name,
     ref, leftIcon, prefix, suffix, clearable, onClear,
   } = rest;
   const [number, setNumber] = useControllableState<number | null>({ value, defaultValue, onChange });

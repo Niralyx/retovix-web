@@ -3,8 +3,8 @@ import { registersService, type SessionQuery } from '../services/registers.servi
 
 const registerKeys = { all: ['registers'] as const, list: ['registers', 'list'] as const, sessions: (query: SessionQuery) => ['registers', 'sessions', query] as const, session: (id: string) => ['registers', 'session', id] as const };
 
-export function useRegisters() {
-  return useQuery({ queryKey: registerKeys.list, queryFn: ({ signal }) => registersService.list(signal) });
+export function useRegisters(enabled = true) {
+  return useQuery({ enabled, queryKey: registerKeys.list, queryFn: ({ signal }) => registersService.list(signal) });
 }
 
 export function useSessions(query: SessionQuery) {

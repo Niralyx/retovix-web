@@ -42,7 +42,7 @@ export const appRoutes: RouteObject[] = [
       ]),
       needs('cost.view', [
         { path: ROUTES.adjustments, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentsPage')).AdjustmentsPage }) },
-        { path: ROUTES.adjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentPage')).AdjustmentPage }) },
+        { path: ROUTES.adjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentsPage')).AdjustmentsPage }) },
       ]),
       needs('stock.manage', [
         { path: ROUTES.newAdjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentFormPage')).AdjustmentFormPage }) },
@@ -50,17 +50,18 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
         { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
       ]),
+      // A list and its details are one page, so opening a row keeps the list where it is.
       needs('sale.view', [
         { path: ROUTES.invoices, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicesPage')).InvoicesPage }) },
-        { path: ROUTES.invoice, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicePage')).InvoicePage }) },
+        { path: ROUTES.invoice, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicesPage')).InvoicesPage }) },
         { path: ROUTES.returns, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnsPage')).ReturnsPage }) },
-        { path: ROUTES.return, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnPage')).ReturnPage }) },
+        { path: ROUTES.return, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnsPage')).ReturnsPage }) },
         { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
-        { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },
+        { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
       ]),
       needs('customer.view', [
         { path: ROUTES.customers, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },
-        { path: ROUTES.customer, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomerPage')).CustomerPage }) },
+        { path: ROUTES.customer, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },
       ]),
       needs('report.view', [
         { path: ROUTES.salesReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/SalesReportPage')).SalesReportPage }) },

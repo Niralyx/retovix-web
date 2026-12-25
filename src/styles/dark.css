@@ -1,0 +1,36 @@
+/* Same tokens, dark values. Text and controls keep WCAG AA contrast on every surface. Paper stays white. */
+@media screen {
+  [data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-page: #171015;
+    --color-surface: #21181e;
+    --color-subtle: #2e232a;
+    --color-counter: #0f0a0d;
+    --color-foreground: #f5eef2;
+    --color-muted: #bba9b4;
+    --color-placeholder: #a5929d;
+    --color-line: #3b2e36;
+    --color-control-line: #8a7682;
+
+    --color-primary: #ff9fce;
+    --color-primary-hover: #ffbddd;
+    --color-primary-subtle: #45203a;
+    --color-on-primary: #3a0f27;
+    --color-secondary: #3f313a;
+    --color-secondary-hover: #4e3e48;
+    --color-on-secondary: #f5eef2;
+    --color-success: #6fce8f;
+    --color-warning: #f2a95c;
+    --color-danger: #ff8f85;
+    --color-danger-hover: #ffb3ac;
+    --color-on-danger: #24131d;
+    --color-info: #86c5d3;
+    --color-focus: #ff9fce;
+    --color-backdrop: rgb(0 0 0 / 0.65);
+    --color-banner: #45203a;
+
+    --color-scrollbar: #6b5a64;
+    --color-scrollbar-hover: #8a7682;
+  }
+}

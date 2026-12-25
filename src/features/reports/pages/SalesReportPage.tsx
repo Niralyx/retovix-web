@@ -2,11 +2,13 @@ import { appConfig } from '@/config/app.config';
 import { useMoney } from '@/features/onboarding';
 import { METHOD_LABELS } from '@/features/sales';
 import { formatIso } from '@/utils/date';
+import { DayChart } from '../components/DayChart';
 import { ReportFrame } from '../components/ReportFrame';
-import { ReportSums, ReportTable } from '../components/ReportTable';
+import { ReportAnswer, ReportTable } from '../components/ReportTable';
 import { useReportFilter } from '../hooks/useReportFilter';
 import { useSalesReport } from '../hooks/useReports';
 import type { SalesReport } from '../services/reports.service';
+import { daysText } from '../utils/presets';
 
 const DAY_HEADINGS = ['Date', 'Bills', 'Sales', 'Returns', 'Sales after returns', 'Tax'];
 const PAYMENT_HEADINGS = ['Paid by', 'Received', 'Paid back', 'Net'];
@@ -27,9 +29,13 @@ export function SalesReportPage() {
   const { format } = useMoney();
   return (
     <ReportFrame title="Sales Report" fileName="sales" filter={filter} report={report} isEmpty={({ days }) => days.length === 0} rows={rowsOf}>
-      {({ totals, days, payments }) => (
+      {({ totals, days, payments }, query) => (
         <>
-          <ReportSums sums={[{ label: 'Sales after returns', value: format(totals.net) }, { label: 'Bills', value: String(totals.bills) }, { label: 'Returns', value: format(totals.returns) }, { label: 'Tax', value: format(totals.tax) }]} />
+          <ReportAnswer
+            value={format(totals.net)} text={`${totals.bills === 1 ? '1 bill' : `${totals.bills} bills`} ${daysText(query)}`}
+            facts={[...(totals.returns ? [{ label: 'Before returns', value: format(totals.sales) }, { label: 'Returned', value: format(totals.returns) }] : []), { label: 'Tax in it', value: format(totals.tax) }]}
+          />
+          <DayChart days={days} from={query.from} to={query.to} />
           <ReportTable
             title="Payments" hint="Money received for bills, minus what was paid back for returns." rows={payments} keyOf={({ method }) => method}
             columns={[

@@ -1,22 +1,27 @@
-import { ChevronLeft, ListRestart, Wallet } from 'lucide-react';
-import { useState } from 'react';
+import { ListRestart, Wallet } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { generatePath, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { AppLogo } from '@/components/layout/logo';
+import { filterNav } from '@/components/layout/navigation';
+import { SectionTabs } from '@/components/layout/tabs';
 import { AsyncView, EmptyState, OfflineBanner } from '@/components/shared/states';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { PageLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
+import { SELL_AREA } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { usePermission } from '@/features/auth';
 import { CustomerPicker } from '@/features/customers';
 import { useMoney } from '@/features/onboarding';
 import { useRegisters } from '@/features/registers';
+import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { BillPanel } from '../components/BillPanel';
 import { HeldBillsDialog } from '../components/HeldBillsDialog';
 import { HoldDialog } from '../components/HoldDialog';
 import { ItemPicker } from '../components/ItemPicker';
-import { PaymentDialog } from '../components/PaymentDialog';
+import { PaymentPanel } from '../components/PaymentPanel';
 import { SaleDoneDialog } from '../components/SaleDoneDialog';
 import { useBill } from '../hooks/useBill';
 import { useFunctionKey } from '../hooks/useFunctionKey';
@@ -32,23 +37,30 @@ export function PosEntryPage() {
   return <Navigate to={open.length === 1 && open[0] ? generatePath(ROUTES.posSession, { sessionId: open[0] }) : ROUTES.registers} replace />;
 }
 
-/** The billing screen of an open register. It fills the window, without the menu. */
+/** The billing screen of an open register. It fills the window, with one slim line on top. */
 export function PosPage() {
   const { sessionId = '' } = useParams();
   const navigate = useNavigate();
   const start = usePosStart(sessionId);
   const { data, error } = start;
+  const [sell] = filterNav([SELL_AREA], usePermission().can);
   const closed = error instanceof ApiError && (error.code === 'REGISTER_NOT_OPEN' || error.status === 404);
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <title>{`Billing · ${appConfig.name}`}</title>
       <OfflineBanner />
-      <header className="flex h-header shrink-0 items-center gap-2 border-b border-line bg-surface px-3 md:px-4">
-        <Link to={ROUTES.registers} aria-label="Leave billing" className="-ms-1 grid size-9 shrink-0 place-items-center rounded-md hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"><ChevronLeft aria-hidden className="size-5" /></Link>
-        <h1 className="min-w-0 truncate text-base font-medium">{data?.register ?? 'Billing'}</h1>
-        {data && <p className="truncate border-s border-control-line ps-2 text-sm text-muted max-sm:hidden">{data.branch}</p>}
-        {data && <Button variant="outline" size="sm" leftIcon={Wallet} className="ms-auto" onClick={() => void navigate(generatePath(ROUTES.session, { sessionId }))}>Cash &amp; Closing</Button>}
+      <header className="flex h-header shrink-0 items-center gap-4 border-b border-line bg-surface px-3 md:gap-6 md:px-4">
+        <Link to={ROUTES.home} aria-label="Leave billing" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"><AppLogo compact /></Link>
+        <SectionTabs label="Pages of Sell" items={sell?.items ?? []} className="self-stretch max-md:hidden *:h-full" />
+        <div className="flex min-w-0 items-center gap-3 md:ms-auto">
+          <div className="min-w-0 text-sm leading-tight md:text-end">
+            <h1 className="truncate font-semibold">{data?.register ?? 'Billing'}</h1>
+            {data && <p className="truncate text-muted">{data.branch}</p>}
+          </div>
+        </div>
+        {data && <Button variant="outline" size="sm" leftIcon={Wallet} className="max-md:ms-auto" onClick={() => void navigate(generatePath(ROUTES.session, { sessionId }))}>Cash &amp; Closing</Button>}
       </header>
+      <SectionTabs label="Pages of Sell" items={sell?.items ?? []} className="shrink-0 border-b border-line bg-surface px-3 md:hidden" />
       {closed ? (
         <main className="p-4 md:p-6"><EmptyState title="This register is not open" description="Open it with its cash first. Then you can bill." action={<Button onClick={() => void navigate(ROUTES.registers)}>Go to POS Registers</Button>} /></main>
       ) : (
@@ -84,14 +96,15 @@ function Billing({ start }: { start: PosStart }) {
   const inStock = data?.lines.every(({ variantId, onHand }) => onHand === null || (lines.find(({ item }) => item.variantId === variantId)?.quantity ?? 0) <= onHand);
   const ready = Boolean(request && data && inStock && !quote.isFetching && !quote.isPlaceholderData && !quote.error);
   const pay = () => { if (ready) setPaying(true); };
+  const backToBill = useCallback(() => setPaying(false), []);
   useFunctionKey('F9', pay);
   /** Also what is out of stock can wait. */
-  const canHold = Boolean(request && data && !quote.isPlaceholderData && !quote.error);
+  const canHold = Boolean(!paying && request && data && !quote.isPlaceholderData && !quote.error);
   const hold = () => { if (canHold) setHolding(true); };
   useFunctionKey('F8', hold);
   const canSeeCustomers = usePermission().can('customer.view');
   const [asking, setAsking] = useState(false);
-  const chooseCustomer = () => { if (canSeeCustomers) setAsking(true); };
+  const chooseCustomer = () => { if (canSeeCustomers && !paying) setAsking(true); };
   useFunctionKey('F7', chooseCustomer);
 
   const save = async (payments: PaymentRequest[]) => {
@@ -121,12 +134,14 @@ function Billing({ start }: { start: PosStart }) {
   };
 
   const count = lines.length;
+  const counts = new Map(lines.map(({ item, quantity }) => [item.variantId, quantity ?? 0]));
   const heldButton = (props: ButtonProps) => waiting > 0 && <Button variant="outline" leftIcon={ListRestart} onClick={() => setChoosing(true)} {...props}>Held Bills ({waiting})</Button>;
   return (
     <>
       <div className="flex min-h-0 flex-1">
-        <div className={side === 'items' ? 'flex min-w-0 flex-1 flex-col' : 'hidden min-w-0 flex-1 flex-col lg:flex'}>
-          <ItemPicker start={start} onPick={bill.add} />
+        {paying && data && <PaymentPanel total={data.total} busy={checkout.isPending} onPay={save} onClose={backToBill} />}
+        <div className={cn('min-w-0 flex-1 flex-col', paying ? 'hidden' : side === 'items' ? 'flex' : 'hidden lg:flex')}>
+          <ItemPicker start={start} counts={counts} paused={paying} onPick={bill.add} />
           {count > 0 && (
             <div className="border-t border-line bg-surface p-3 lg:hidden">
               <Button size="lg" fullWidth className="tabular-nums" onClick={() => setSide('bill')}>View Bill ({count}){data && ` · ${format(data.total)}`}</Button>
@@ -134,9 +149,8 @@ function Billing({ start }: { start: PosStart }) {
           )}
           {count === 0 && waiting > 0 && <div className="border-t border-line bg-surface p-3 lg:hidden">{heldButton({ size: 'lg', fullWidth: true })}</div>}
         </div>
-        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' ? 'flex' : 'hidden lg:flex'} />
+        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} locked={paying} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' && !paying ? 'flex' : 'hidden lg:flex'} />
       </div>
-      {paying && data && <PaymentDialog total={data.total} busy={checkout.isPending} onPay={save} onClose={() => setPaying(false)} />}
       {asking && <CustomerPicker onChoose={bill.setCustomer} onClose={() => setAsking(false)} />}
       {holding && <HoldDialog name={customer?.name ?? ''} onHold={saveHeld} onClose={() => setHolding(false)} />}
       {choosing && (

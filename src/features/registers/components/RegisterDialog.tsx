@@ -34,7 +34,7 @@ export function RegisterDialog({ register, data: { registers, branches }, onClos
         <FormField control={form.control} name="name" rules={{ validate: (value) => Boolean(value.trim()) || 'Enter the register name' }} render={(field) => <Input {...field} label="Register Name" placeholder="e.g. Counter 1" maxLength={50} required />} />
         <FormField
           control={form.control} name="code" rules={{ validate: (value) => /^[a-z0-9]{1,6}$/i.test(value.trim()) || 'Use 1 to 6 letters or numbers' }}
-          render={(field) => <Input {...field} label="Register Code" helperText="Short, for the bill numbers of this register." maxLength={6} required />}
+          render={(field) => <Input {...field} label="Register Code" placeholder="e.g. C1" helperText="Short, for the bill numbers of this register." maxLength={6} required />}
         />
         {stores.length > 1 && (
           <FormField

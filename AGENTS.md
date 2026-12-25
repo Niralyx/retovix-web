@@ -24,7 +24,7 @@ Charts, dashboard, kanban, calendar, import, auth pages, dark mode, languages: u
 
 - Use the shared fields, dialogs, toasts, tables and API client. No second version.
 - No `<select>`, `<datalist>`, native date, time or color inputs, no `alert/confirm`.
-- Label on every field, error directly below, same height.
+- Label and placeholder on every field (an example or hint, not the label again), error directly below, same height.
 - Tokens from `src/styles/theme.css`, `rounded-md`, no shadows, Lucide icons.
 - Loading, empty and error with retry. Keyboard, WCAG AA, 360 px.
 - Pages → hooks → services → `api`. No `any`. Paths and menu in `src/config`.
@@ -38,5 +38,5 @@ structure, hooks, `ai-mistakes.md` for effects and async code).
 
 ## Decisions
 
-- Theme: light only; layout: sidebar
+- Look: `docs/DESIGN.md`. Layout: top bar with tabs, a bar at the bottom on phones
 - Modules: add them here

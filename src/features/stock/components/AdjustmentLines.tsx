@@ -39,13 +39,13 @@ interface AdjustmentLinesProps {
 export function AdjustmentLines({ control, setValue, currency }: AdjustmentLinesProps) {
   const { fields, append, remove } = useFieldArray({ control, name: 'lines' });
   return (
-    <section aria-labelledby="adjustment-items" className="flex flex-col items-start gap-3">
-      <h2 id="adjustment-items" className="text-base font-medium">Items</h2>
+    <section aria-labelledby="adjustment-items" className="flex flex-col items-start gap-3 py-6">
+      <h2 id="adjustment-items" className="text-base font-semibold">Items</h2>
       {/* Relative, so that the hidden labels scroll with the table and do not widen the page. */}
       <div className="relative scrollbar-slim w-full overflow-x-auto rounded-md border border-line">
         <table className="w-full min-w-4xl table-fixed text-sm">
           <caption className="sr-only">Items to adjust</caption>
-          <thead className="bg-page text-xs text-muted uppercase">
+          <thead className="text-xs text-muted">
             <tr>
               <th scope="col" className={cell}>Item</th><th scope="col" className={`${cell} w-32 text-end`}>In stock</th><th scope="col" className={`${cell} w-36`}>New quantity</th>
               <th scope="col" className={`${cell} w-36`}>Change</th><th scope="col" className={`${cell} w-40`}>Cost price</th><th scope="col" className="w-12"><span className="sr-only">Remove</span></th>

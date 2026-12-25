@@ -1,4 +1,4 @@
-import { Package, ScanBarcode } from 'lucide-react';
+import { ScanBarcode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageNav } from '@/components/shared/pagination';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
 import { ROUTES } from '@/config/routes';
+import { TileFace } from '@/features/inventory/components/TileFace';
 import { useMoney } from '@/features/onboarding';
 import { usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
@@ -20,7 +21,15 @@ import { formatQuantity } from '../utils/sales-text';
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** Search, scanner, categories and the items to tap. */
-export function ItemPicker({ start: { sessionId, categories }, onPick }: { start: PosStart; onPick: (item: PosItem) => void }) {
+interface ItemPickerProps {
+  start: PosStart;
+  /** How many of a variant are on the bill. */
+  counts: Map<string, number>;
+  /** While the customer pays. After it, the next scan can start at once. */
+  paused: boolean;
+  onPick: (item: PosItem) => void;
+}
+export function ItemPicker({ start: { sessionId, categories }, counts, paused, onPick }: ItemPickerProps) {
   const field = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const canAdd = usePermission().can('item.manage');
@@ -29,8 +38,8 @@ export function ItemPicker({ start: { sessionId, categories }, onPick }: { start
 
   // Scanners type into the field. A phone would open its keyboard, so not there.
   useEffect(() => {
-    if (window.innerWidth >= 1024) field.current?.focus();
-  }, []);
+    if (!paused && window.innerWidth >= 1024) field.current?.focus();
+  }, [paused]);
   // After a click on a button the next scan still belongs into the field, and its Enter must not press that button.
   // Enter in a quantity comes back to the field too.
   useEffect(() => {
@@ -65,7 +74,7 @@ export function ItemPicker({ start: { sessionId, categories }, onPick }: { start
   const chip = (id: string, name: string) => (
     <button
       key={id} type="button" aria-pressed={categoryId === id} onClick={() => setQuery({ search, categoryId: id, page: 1 })}
-      className={cn('min-h-9 shrink-0 rounded-md border px-3 text-sm whitespace-nowrap', focus, categoryId === id ? 'border-primary bg-primary-subtle font-medium text-primary' : 'border-control-line bg-surface hover:bg-subtle')}
+      className={cn('min-h-9 shrink-0 rounded-md border px-3 text-sm whitespace-nowrap', focus, categoryId === id ? 'border-foreground bg-foreground font-medium text-surface' : 'border-control-line bg-surface hover:bg-subtle')}
     >
       {name}
     </button>
@@ -87,8 +96,8 @@ export function ItemPicker({ start: { sessionId, categories }, onPick }: { start
         >
           {({ items: found, total, pageSize }) => (
             <>
-              <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
-                {found.map((item) => <li key={item.variantId}><Tile item={item} onPick={onPick} /></li>)}
+              <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
+                {found.map((item) => <li key={item.variantId}><Tile item={item} count={counts.get(item.variantId) ?? 0} onPick={onPick} /></li>)}
               </ul>
               {total > pageSize && <PageNav page={page} pageSize={pageSize} total={total} count={Math.min(pageSize, total - (page - 1) * pageSize)} onPage={(next) => setQuery((old) => ({ ...old, page: next }))} />}
             </>
@@ -99,23 +108,21 @@ export function ItemPicker({ start: { sessionId, categories }, onPick }: { start
   );
 }
 
-function Tile({ item, onPick }: { item: PosItem; onPick: (item: PosItem) => void }) {
+function Tile({ item, count, onPick }: { item: PosItem; count: number; onPick: (item: PosItem) => void }) {
   const { format } = useMoney();
   const { name, price, onHand, unit, thumbnail } = item;
   const gone = onHand !== null && onHand <= 0;
   return (
     <button
       type="button" disabled={gone || price === null} onClick={() => onPick(item)}
-      className={cn('flex h-full w-full flex-col overflow-hidden rounded-md border border-line bg-surface text-start enabled:hover:border-primary disabled:cursor-not-allowed disabled:bg-subtle', focus)}
+      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-md border bg-surface text-start enabled:hover:border-foreground enabled:active:bg-primary-subtle disabled:cursor-not-allowed disabled:bg-subtle', count ? 'border-foreground' : 'border-line', focus)}
     >
-      <span className="grid h-20 w-full place-items-center border-b border-line bg-page text-muted">
-        {thumbnail ? <img src={thumbnail} alt="" className="h-full w-full object-contain" /> : <Package aria-hidden className="size-6" strokeWidth={1.5} />}
-      </span>
-      <span className="flex flex-1 flex-col gap-1 p-2.5">
-        <span className="line-clamp-2 text-sm font-medium break-words">{name}</span>
-        <span className="mt-auto text-sm font-semibold tabular-nums">{price === null ? 'No price' : format(price)}</span>
-        {onHand !== null && <span className={cn('text-xs', gone ? 'text-danger' : 'text-muted')}>{gone ? 'Out of stock' : `${formatQuantity(onHand)} ${unit} in stock`}</span>}
-      </span>
+      <TileFace
+        name={name} price={price === null ? 'No price' : format(price)} className={count > 0 && !thumbnail ? 'pe-12' : undefined}
+        picture={thumbnail && <img src={thumbnail} alt="" className="size-full object-contain" />}
+        note={onHand !== null && <span className={cn('text-xs', gone ? 'text-danger' : 'text-muted')}>{gone ? 'Out of stock' : `${formatQuantity(onHand)} ${unit} in stock`}</span>}
+      />
+      {count > 0 && <span className="absolute end-2 top-2 min-w-7 rounded-md bg-primary px-1.5 py-0.5 text-center text-sm font-semibold text-on-primary tabular-nums"><span className="sr-only">, on the bill: </span>{formatQuantity(count)}</span>}
     </button>
   );
 }

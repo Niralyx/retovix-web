@@ -38,7 +38,7 @@ export function ImportHistoryPage({ module }: { module: ImportModule }) {
           <>
             <div className="flex justify-end px-4 py-3 md:px-6">{start}</div>
             <table className="w-full text-sm">
-              <thead className="border-y border-line bg-page text-xs text-muted uppercase">
+              <thead className="border-y border-line text-xs text-muted">
                 <tr>
                   <th scope="col" className={cell}>File</th><th scope="col" className={`${cell} hidden lg:table-cell`}>Imported by</th><th scope="col" className={cell}>Result</th>
                   {['Added', 'Updated', 'Skipped', 'Failed'].map((title) => <th key={title} scope="col" className={number}>{title}</th>)}
@@ -48,7 +48,7 @@ export function ImportHistoryPage({ module }: { module: ImportModule }) {
                 {imports.map((job) => (
                   <tr key={job.id} className="border-b border-line hover:bg-page">
                     <td className={`${cell} break-all`}>
-                      <Link to={generatePath(paths.result, { importId: job.id })} className="rounded-md text-primary hover:underline focus-visible:outline-2 focus-visible:outline-focus">{job.fileName}</Link>
+                      <Link to={generatePath(paths.result, { importId: job.id })} className="rounded-md font-medium hover:underline focus-visible:outline-2 focus-visible:outline-focus">{job.fileName}</Link>
                       <p className="mt-0.5 text-xs break-normal text-muted">{formatMoment(job.createdAt)}</p>
                     </td>
                     <td className={`${cell} hidden lg:table-cell`}>{job.createdBy}</td>

@@ -3,9 +3,11 @@ import { RouterProvider } from 'react-router-dom';
 import { AppProviders } from '@/app/providers/AppProviders';
 import { router } from '@/app/router/router';
 import { AuthProvider } from '@/features/auth';
+import { useApplyTheme } from '@/hooks/useTheme';
 import { queryClient } from '@/lib/query-client';
 
 export function App() {
+  useApplyTheme();
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

@@ -62,13 +62,13 @@ function AcceptForm({ token, invitation: { businessName, email, roleName, invite
           signedInAs(accessToken, user);
           toast.success(`Welcome to ${businessName}.`);
           // The invitation is used up now, so a failure here must not lead back to this form.
-          await open({ tenantId, dashboardUrl: null, onboardingCompleted: true }).catch(() => navigate(ROUTES.organizations, { replace: true }));
+          await open({ tenantId, dashboardUrl: null }).catch(() => navigate(ROUTES.organizations, { replace: true }));
         }}
       >
         {!hasAccount && (
           <FormField
             control={form.control} name="name" rules={{ validate: (value) => Boolean(value.trim()) || 'Enter your name' }}
-            render={(field) => <Input {...field} autoComplete="name" label="Full name" maxLength={100} required />}
+            render={(field) => <Input {...field} autoComplete="name" label="Full name" placeholder="Enter your full name" maxLength={100} required />}
           />
         )}
         <FormField

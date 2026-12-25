@@ -37,9 +37,9 @@ export function CustomerDialog({ customer, start, onSaved, onClose }: CustomerDi
         <FormField control={form.control} name="phone" rules={{ validate: phoneRule() }} render={(field) => <PhoneInput {...field} label="Phone" optionalText="optional" {...(india && { defaultCountry: 'IN' })} />} />
         <FormField
           control={form.control} name="taxNumber" {...(india && { rules: { validate: gstinRule } })}
-          render={(field) => <Input {...field} label={india ? 'GSTIN' : 'Tax number'} optionalText="optional" helperText="For a business that wants its number on the bill." maxLength={india ? 15 : 30} />}
+          render={(field) => <Input {...field} label={india ? 'GSTIN' : 'Tax number'} placeholder={india ? '15 characters, e.g. 33ABCDE1234F1Z5' : 'Enter the tax number'} optionalText="optional" helperText="For a business that wants its number on the bill." maxLength={india ? 15 : 30} />}
         />
-        <FormField control={form.control} name="address" render={(field) => <Input {...field} label="Address" optionalText="optional" helperText="Printed on the bill." maxLength={200} />} />
+        <FormField control={form.control} name="address" render={(field) => <Input {...field} label="Address" placeholder="Door no, street, town" optionalText="optional" helperText="Printed on the bill." maxLength={200} />} />
         <FormActions submitLabel="Save" onCancel={onClose} />
       </Form>
     </Modal>

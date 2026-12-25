@@ -1,6 +1,7 @@
 import { Mail, MoreVertical, Trash2, UserRoundCog, UserRoundPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PageBar } from '@/components/layout/page';
 import { useConfirm } from '@/components/shared/confirm';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +13,7 @@ import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
+import { initialsOf } from '@/features/organization/utils/format';
 import { AccessDialog } from '../components/AccessDialog';
 import { asksForStores, storesText } from '../components/access-fields';
 import { useChangeStaff, useStaff } from '../hooks/useStaff';
@@ -27,10 +29,7 @@ export function UsersPage() {
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`Users · ${appConfig.name}`}</title>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="text-lg font-medium">Users</h1>
-        <Button leftIcon={UserRoundPlus} onClick={() => void navigate(ROUTES.inviteUsers)}>Invite Users</Button>
-      </header>
+      <PageBar title="Users"><Button leftIcon={UserRoundPlus} onClick={() => void navigate(ROUTES.inviteUsers)}>Invite Users</Button></PageBar>
       <AsyncView data={staff.data} isLoading={staff.isLoading} error={staff.error && getErrorMessage(staff.error)} onRetry={() => void staff.refetch()}>
         {(data) => (
           <>
@@ -42,6 +41,8 @@ export function UsersPage() {
     </div>
   );
 }
+
+const Initials = ({ name }: { name: string }) => <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-subtle text-xs font-semibold text-primary">{initialsOf(name)}</span>;
 
 function UserTable({ data, onEdit }: { data: Staff; onEdit: (member: Member) => void }) {
   const confirm = useConfirm();
@@ -95,17 +96,20 @@ function UserTable({ data, onEdit }: { data: Staff; onEdit: (member: Member) => 
   );
   return (
     <table className="w-full text-sm">
-      <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+      <thead className="border-b border-line text-xs text-muted">
         <tr>
-          <th scope="col" className={`${cell} md:ps-6`}>User</th><th scope="col" className={cell}>Role</th>{stores && <th scope="col" className={`${cell} hidden md:table-cell`}>Stores</th>}
+          <th scope="col" className={`${cell} ps-4 md:ps-6`}>User</th><th scope="col" className={cell}>Role</th>{stores && <th scope="col" className={`${cell} hidden md:table-cell`}>Stores</th>}
           <th scope="col" className={`${cell} hidden sm:table-cell`}>Status</th><th scope="col" className="w-14"><span className="sr-only">{uiText.actions}</span></th>
         </tr>
       </thead>
       <tbody>
         {data.members.map((member) => (
           <tr key={member.id} className="border-b border-line hover:bg-page">
-            <td className={`${cell} break-words md:ps-6`}>
-              <span className="font-medium">{member.name}</span>{member.self && ' (you)'}<span className="block text-xs break-all text-muted">{member.email}</span>
+            <td className={`${cell} ps-4 break-words md:ps-6`}>
+              <span className="flex items-center gap-3">
+                <Initials name={member.name} />
+                <span className="min-w-0"><span className="font-medium">{member.name}</span>{member.self && ' (you)'}<span className="block text-xs break-all text-muted">{member.email}</span></span>
+              </span>
             </td>
             {access(member)}
             <td className={`${cell} hidden sm:table-cell`}><Badge variant="success">Active</Badge></td>
@@ -116,7 +120,12 @@ function UserTable({ data, onEdit }: { data: Staff; onEdit: (member: Member) => 
           const status = <Badge variant={invitation.expired ? 'warning' : 'info'}>{invitation.expired ? 'Invitation expired' : 'Invited'}</Badge>;
           return (
             <tr key={invitation.id} className="border-b border-line hover:bg-page">
-              <td className={`${cell} md:ps-6`}><span className="font-medium break-all">{invitation.email}</span><span className="mt-1 block sm:hidden">{status}</span></td>
+              <td className={`${cell} ps-4 md:ps-6`}>
+                <span className="flex items-center gap-3">
+                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md border border-dashed border-control-line text-muted"><Mail className="size-4" /></span>
+                  <span className="min-w-0"><span className="font-medium break-all">{invitation.email}</span><span className="mt-1 block sm:hidden">{status}</span></span>
+                </span>
+              </td>
               {access(invitation)}
               <td className={`${cell} hidden sm:table-cell`}>{status}{!invitation.expired && <p className="mt-1 text-xs text-muted">Until {formatMoment(invitation.expiresAt)}</p>}</td>
               <td className="py-2">{invitation.changeable && actions(invitation.email, ofInvitation(invitation))}</td>

@@ -83,3 +83,22 @@ export function PageHeader({ title, description, breadcrumb, backTo, badge, acti
     </div>
   );
 }
+
+interface PageBarProps {
+  title: string;
+  /** Small text after the title. */
+  note?: ReactNode;
+  backTo?: { to: string; label: string };
+  /** Buttons at the end. */
+  children?: ReactNode;
+}
+
+/** The slim title bar of lists and full-page forms. Holds the only h1. */
+export const PageBar = ({ title, note, backTo, children }: PageBarProps) => (
+  <header className="sticky top-0 z-(--z-sticky) flex min-h-header shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-2 md:px-6">
+    {backTo && <Link to={backTo.to} aria-label={backTo.label} className="-ms-2 grid size-8 place-items-center rounded-md hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"><ArrowLeft aria-hidden className="size-4" /></Link>}
+    <h1 className="text-lg font-semibold">{title}</h1>
+    {note && <p className="text-sm text-muted">{note}</p>}
+    {children && <div className="ms-auto flex max-w-full min-w-0 items-center gap-2">{children}</div>}
+  </header>
+);

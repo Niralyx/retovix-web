@@ -3,28 +3,32 @@ import { cn } from '@/lib/cn';
 
 export interface FormSectionProps {
   title?: string;
+  /** Instead of a title: a checkbox or switch that turns the section on. */
+  toggle?: ReactNode;
   description?: string;
-  columns?: 1 | 2 | 3;
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }
 
-const grid = { 1: '', 2: 'md:grid-cols-2', 3: 'md:grid-cols-3' };
+/** A field over the whole width of a section. */
+export const fullRow = '@xl:col-span-2';
 
-/** One column on phones. `items-start` keeps a row straight when one field has an error. */
-export function FormSection({ title, description, columns = 1, children, className }: FormSectionProps) {
+/** Two columns where there is room. `items-start` keeps a row straight when one field has an error. */
+export const FormGrid = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn('grid items-start gap-x-5 gap-y-4 @xl:grid-cols-2', className)}>{children}</div>;
+
+/** One subject of a form. Lines divide the sections inside `FormBody`. */
+export function FormSection({ title, toggle, description, children, className }: FormSectionProps) {
   const id = useId();
   return (
-    <section aria-labelledby={title ? id : undefined} className={cn('flex flex-col gap-4', className)}>
+    <section aria-labelledby={title ? id : undefined} className={cn('flex flex-col gap-4 py-6', className)}>
       {title && (
         <div>
-          <h2 id={id} className="text-lg font-semibold">
-            {title}
-          </h2>
-          {description && <p className="text-sm text-muted">{description}</p>}
+          <h2 id={id} className="text-base font-semibold">{title}</h2>
+          {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
         </div>
       )}
-      <div className={cn('grid items-start gap-4', grid[columns])}>{children}</div>
+      {toggle}
+      {children}
     </section>
   );
 }

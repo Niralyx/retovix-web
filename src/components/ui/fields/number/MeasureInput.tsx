@@ -76,7 +76,7 @@ function NumberBox({ value, onChange, onBlur, precision, label, center, aria, ..
   return (
     <input
       {...aria} {...box}
-      type="text" inputMode="decimal" autoComplete="off" aria-label={label}
+      type="text" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={label}
       value={draft ?? value?.toLocaleString(appConfig.locale, { maximumFractionDigits: precision }) ?? ''}
       onChange={(event) => {
         const text = event.target.value.replace(/[^\d.,]/g, '');

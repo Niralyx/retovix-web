@@ -40,7 +40,7 @@ export function OtpInput(props: OtpInputProps) {
                 active && 'outline-2 outline-offset-2 outline-focus',
               )}
             >
-              {code[i] && mask ? '•' : code[i]}
+              {code[i] ? (mask ? '•' : code[i]) : <span className="font-normal text-placeholder">0</span>}
             </span>
           );
         })}

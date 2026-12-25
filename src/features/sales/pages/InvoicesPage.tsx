@@ -1,5 +1,6 @@
 import { ReceiptText } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -8,21 +9,24 @@ import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { getErrorMessage } from '@/services/api-error';
 import { BillTable } from '../components/BillTable';
+import { InvoiceDetails } from '../components/InvoiceDetails';
 import { useSales } from '../hooks/useSales';
 
-/** Every bill, newest first. */
+/** Every bill, newest first, and the open one beside them. */
 export function InvoicesPage() {
   const navigate = useNavigate();
+  const { saleId } = useParams();
+  const address = useLocation().search;
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
   const sales = useSales({ search, page });
   const show = (text: string, next: number) => setParams({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) }, { replace: true });
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <title>{`Invoices · ${appConfig.name}`}</title>
+    <SplitView details={saleId && <InvoiceDetails key={saleId} saleId={saleId} onClose={() => void navigate({ pathname: ROUTES.invoices, search: address })} />}>
+      {!saleId && <title>{`Invoices · ${appConfig.name}`}</title>}
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="text-lg font-medium">Invoices</h1>
+        <h1 className="text-lg font-semibold">Invoices</h1>
         <SearchInput label="Search invoices" hideLabel placeholder="Bill number or customer" maxLength={30} className="w-full md:ms-auto md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
       </header>
       <AsyncView
@@ -31,11 +35,11 @@ export function InvoicesPage() {
       >
         {({ items, total, pageSize }) => (
           <>
-            <BillTable bills={items} stale={sales.isPlaceholderData} />
+            <BillTable bills={items} stale={sales.isPlaceholderData} openId={saleId} search={address} />
             <PageNav page={page} pageSize={pageSize} total={total} count={items.length} onPage={(next) => show(search, next)} />
           </>
         )}
       </AsyncView>
-    </div>
+    </SplitView>
   );
 }

@@ -10,7 +10,6 @@ import { ApiError } from '@/services/api-error';
 import { openShop } from '@/test/open-shop';
 import { openingStockImport } from './data/opening-stock-import';
 import { AdjustmentFormPage } from './pages/AdjustmentFormPage';
-import { AdjustmentPage } from './pages/AdjustmentPage';
 import { AdjustmentsPage } from './pages/AdjustmentsPage';
 import { stockService, type Adjustment, type StockRow } from './services/stock.service';
 
@@ -32,6 +31,7 @@ beforeEach(() => {
   service.search.mockResolvedValue([rice, soap]);
   service.adjust.mockResolvedValue(saved);
   service.adjustment.mockResolvedValue(saved);
+  service.adjustments.mockResolvedValue({ items: [saved], total: 1, page: 1, pageSize: 25 });
 });
 
 function show(path: string) {
@@ -39,7 +39,7 @@ function show(path: string) {
   render(
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path={ROUTES.adjustments} element={<AdjustmentsPage />} /><Route path={ROUTES.newAdjustment} element={<AdjustmentFormPage />} /><Route path={ROUTES.adjustment} element={<AdjustmentPage />} />
+        <Route path={ROUTES.adjustments} element={<AdjustmentsPage />} /><Route path={ROUTES.newAdjustment} element={<AdjustmentFormPage />} /><Route path={ROUTES.adjustment} element={<AdjustmentsPage />} />
       </Routes>
     </MemoryRouter></ConfirmProvider></QueryClientProvider>,
   );

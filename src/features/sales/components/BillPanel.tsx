@@ -27,6 +27,8 @@ interface BillPanelProps {
   tax: PosStart['tax'];
   /** The totals belong to what is shown, and everything is in stock. */
   ready: boolean;
+  /** While the customer pays, nothing on it changes. */
+  locked: boolean;
   onPay: () => void;
   onCustomer: () => void;
   /** Undefined: the bill is not ready for it. */
@@ -38,7 +40,7 @@ interface BillPanelProps {
   className?: string;
 }
 
-export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, setCustomer, remove, clear }, quote, tax, ready, onPay, onCustomer, onHold, held, onBack, className }: BillPanelProps) {
+export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, setCustomer, remove, clear }, quote, tax, ready, locked, onPay, onCustomer, onHold, held, onBack, className }: BillPanelProps) {
   const { format } = useMoney();
   const { can } = usePermission();
   const canSetTax = can('business.manage');
@@ -53,51 +55,52 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
   /** One of the lines: it is shown there. */
   const onLines = Object.keys(problems).some((field) => field.startsWith('lines.'));
   return (
-    <section aria-label="Bill" className={cn('min-h-0 w-full flex-col bg-surface lg:w-104 lg:shrink-0 lg:border-s lg:border-line', className)}>
-      <header className="flex min-h-14 items-center gap-2 border-b border-line px-3 md:px-4">
-        <IconButton icon={ChevronLeft} label="Back to items" className="lg:hidden" onClick={onBack} />
-        <h2 className="text-base font-medium">Current Bill</h2>
-        <div className="ms-auto flex">
-          {!lines.length && held}
-          {lines.length > 0 && <Button variant="ghost" size="sm" leftIcon={Pause} disabled={!onHold} onClick={onHold}>Hold<span className="hidden font-normal lg:inline">(F8)</span></Button>}
-          {lines.length > 0 && (
-            <Button
-              variant="ghost" size="sm" leftIcon={Trash2}
-              onClick={() => void confirm({ title: 'Clear this bill?', message: 'All its items are removed. Nothing was saved yet.', confirmLabel: 'Clear', variant: 'danger', onConfirm: clear })}
-            >
-              Clear
-            </Button>
-          )}
-        </div>
-      </header>
-      {customer ? (
-        <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-sm md:px-4">
-          <UserRound aria-hidden className="size-4 shrink-0 text-muted" />
-          <button type="button" aria-label={`Customer: ${customer.name}`} onClick={onCustomer} className={cn(link, 'min-h-8 min-w-0 truncate text-start font-medium')}>{customer.name}</button>
-          {customer.phone && <span className="shrink-0 text-xs text-muted">{customer.phone}</span>}
-          <IconButton icon={X} size="sm" label={`Remove ${customer.name} from the bill`} className="ms-auto" onClick={() => setCustomer(null)} />
-        </div>
-      ) : canSeeCustomers && (
-        <div className="border-b border-line px-1.5 py-1.5 md:px-2.5"><Button variant="ghost" size="sm" leftIcon={UserRoundPlus} onClick={onCustomer}>Add Customer<span className="hidden font-normal lg:inline">(F7)</span></Button></div>
-      )}
-      <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto">
-        {lines.length ? (
-          <ul>
-            {lines.map((one, i) => {
-              const { variantId } = one.item;
-              const problem = Object.entries(problems).find(([field]) => field.startsWith(`lines.${i}.`))?.[1];
-              return (
-                <Line
-                  key={variantId} line={one} priced={data?.lines.find((priced) => priced.variantId === variantId)} stale={quote.isPlaceholderData} {...(problem && { problem })}
-                  onQuantity={(quantity) => setQuantity(variantId, quantity)} onDiscount={() => setEditing(variantId)} onRemove={() => remove(variantId)}
-                />
-              );
-            })}
-          </ul>
-        ) : <div className="p-4"><EmptyState icon={ReceiptText} title="The bill is empty" description="Scan a barcode, or tap an item." /></div>}
+    <section aria-label="Bill" inert={locked} className={cn('min-h-0 w-full flex-col bg-counter md:p-4 lg:w-110 lg:shrink-0', className)}>
+      <div className={cn('flex min-h-0 flex-col bg-surface', lines.length ? 'receipt-edge' : 'flex-1')}>
+        <header className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line px-3 md:px-4">
+          <IconButton icon={ChevronLeft} label="Back to items" className="lg:hidden" onClick={onBack} />
+          <h2 className="text-base font-semibold">Current Bill</h2>
+          <div className={cn('ms-auto flex', locked && 'invisible')}>
+            {!lines.length && held}
+            {lines.length > 0 && <Button variant="ghost" size="sm" leftIcon={Pause} disabled={!onHold} onClick={onHold}>Hold<span className="hidden font-normal lg:inline">(F8)</span></Button>}
+            {lines.length > 0 && (
+              <Button
+                variant="ghost" size="sm" leftIcon={Trash2}
+                onClick={() => void confirm({ title: 'Clear this bill?', message: 'All its items are removed. Nothing was saved yet.', confirmLabel: 'Clear', variant: 'danger', onConfirm: clear })}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        </header>
+        {customer ? (
+          <div className="flex items-center gap-2 border-b border-line px-3 py-1.5 text-sm md:px-4">
+            <UserRound aria-hidden className="size-4 shrink-0 text-muted" />
+            <button type="button" aria-label={`Customer: ${customer.name}`} onClick={onCustomer} className={cn(link, 'min-h-8 min-w-0 truncate text-start font-medium')}>{customer.name}</button>
+            {customer.phone && <span className="shrink-0 text-xs text-muted">{customer.phone}</span>}
+            <IconButton icon={X} size="sm" label={`Remove ${customer.name} from the bill`} className="ms-auto" onClick={() => setCustomer(null)} />
+          </div>
+        ) : canSeeCustomers && (
+          <div className="border-b border-line px-1.5 py-1.5 md:px-2.5"><Button variant="ghost" size="sm" leftIcon={UserRoundPlus} onClick={onCustomer}>Add Customer<span className="hidden font-normal lg:inline">(F7)</span></Button></div>
+        )}
+        <div className="relative min-h-24 scrollbar-slim overflow-y-auto">
+          {lines.length ? (
+            <ul>
+              {lines.map((one, i) => {
+                const { variantId } = one.item;
+                const problem = Object.entries(problems).find(([field]) => field.startsWith(`lines.${i}.`))?.[1];
+                return (
+                  <Line
+                    key={variantId} line={one} priced={data?.lines.find((priced) => priced.variantId === variantId)} stale={quote.isPlaceholderData} {...(problem && { problem })}
+                    onQuantity={(quantity) => setQuantity(variantId, quantity)} onDiscount={() => setEditing(variantId)} onRemove={() => remove(variantId)}
+                  />
+                );
+              })}
+            </ul>
+          ) : <div className="p-4"><EmptyState icon={ReceiptText} title="The bill is empty" description="Scan a barcode, or tap an item." /></div>}
       </div>
       {lines.length > 0 && (
-        <footer className="flex flex-col gap-3 border-t border-line p-3 md:p-4">
+        <footer className="flex shrink-0 flex-col gap-3 border-t border-dashed border-control-line p-3 md:p-4">
           {quote.error && !onLines && <Alert variant="error" action={<Button variant="outline" size="sm" onClick={() => void quote.refetch()}>Try again</Button>}>{problems.discount ?? getErrorMessage(quote.error)}</Alert>}
           <div aria-busy={quote.isPlaceholderData} className={cn('flex flex-col gap-1.5 text-sm tabular-nums', quote.isPlaceholderData && 'opacity-60')}>
             {data && <p className={row}><span className="text-muted">Subtotal</span><span>{format(data.subtotal)}</span></p>}
@@ -109,10 +112,15 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
             {data && data.rounding !== 0 && <p className={cn(row, 'text-muted')}><span>Round off</span><span>{signed(data.rounding, format)}</span></p>}
             {tax === 'no_gstin' && <p className="text-xs text-muted">No GST is charged, because this business has no GSTIN. {canSetTax && <Link to={ROUTES.gstSettings} className={link}>GST settings</Link>}</p>}
           </div>
-          <Button size="lg" fullWidth disabled={!ready} onClick={onPay} className="text-base tabular-nums">
-            Pay {data && format(data.total)}<span className="hidden font-normal lg:inline"> (F9)</span>
-          </Button>
         </footer>
+      )}
+      </div>
+      {lines.length > 0 && !locked && (
+        <div className="shrink-0 p-3 md:px-0 md:pb-0">
+          <Button size="lg" fullWidth disabled={!ready} onClick={onPay} className="h-14 text-xl font-semibold tabular-nums">
+            Pay {data && format(data.total)}<span className="hidden text-sm font-normal lg:inline"> (F9)</span>
+          </Button>
+        </div>
       )}
       {editing === 'bill' && <DiscountDialog target="the bill" value={discount} amount={data?.lines.reduce((sum, { net }) => sum + net, 0) ?? 0} onSave={setDiscount} onClose={() => setEditing(null)} />}
       {line && <DiscountDialog target={line.item.name} value={line.discount} amount={amountOf(line.item.variantId)} onSave={(value) => setLineDiscount(line.item.variantId, value)} onClose={() => setEditing(null)} />}
@@ -137,7 +145,7 @@ function Line({ line: { item, quantity, discount }, priced, stale, problem, onQu
   const short = priced && priced.onHand !== null && (quantity ?? 0) > priced.onHand ? (priced.onHand > 0 ? `Only ${formatQuantity(priced.onHand)} in stock` : 'Out of stock') : undefined;
   const error = quantity ? (problem ?? short) : 'Enter the quantity';
   return (
-    <li className="flex flex-col gap-2 border-b border-line px-3 py-3 text-sm md:px-4">
+    <li className="flex flex-col gap-2 border-b border-dashed border-line px-3 py-3 text-sm last:border-b-0 md:px-4">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1"><p className="font-medium break-words">{name}</p><p className="text-xs text-muted">{format(price)}{unit && ` / ${unit}`}</p></div>
         <p className={cn('font-semibold tabular-nums', stale && 'opacity-60')}>{priced ? format(priced.net) : ''}</p>

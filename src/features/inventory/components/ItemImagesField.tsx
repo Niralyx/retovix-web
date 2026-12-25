@@ -30,7 +30,7 @@ export function ItemImagesField({ value, onChange, error }: { value: ItemImages;
   };
 
   return (
-    <div role="group" aria-label="Images" className="grid w-full max-w-md grid-cols-2 gap-4 self-start rounded-md border border-line bg-surface p-4 text-sm">
+    <div role="group" aria-label="Images" className="grid w-full max-w-lg grid-cols-2 gap-4 self-start text-sm">
       <div className="flex flex-col gap-4">
         {(['front', 'rear'] as const).map((side) => {
           const file = value[side];

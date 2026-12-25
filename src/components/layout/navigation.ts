@@ -19,14 +19,8 @@ export interface NavItem {
   external?: string;
   /** Other paths that belong to this item. */
   alsoActive?: string[];
-  /** The "+" beside the chosen item. The pages below the item draw their own header. */
+  /** What can be added there. "Find or do" offers it. */
   add?: undefined | { to: string; label: string; permission?: Permission };
-  /** The page draws its own header, so the bar above it is only for the menu button of small screens. */
-  ownHeader?: boolean;
-  /** Heading above this item. */
-  section?: string;
-  /** The parent that is open until another one is chosen. */
-  startsOpen?: boolean;
 }
 
 export interface NavGroup {

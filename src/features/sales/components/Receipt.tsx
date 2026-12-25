@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { SlipHead } from '@/components/shared/receipt';
 import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { formatMoment } from '@/utils/date';
@@ -29,11 +30,7 @@ function Paper({ document: { seller, customer, title, number, register, cashier,
   return (
     <article aria-label={label} className={cn('w-[72mm] max-w-full bg-surface text-xs text-foreground', className)}>
       <header className="text-center">
-        <p className="text-base font-semibold break-words">{seller.name}</p>
-        {seller.legalName && seller.legalName !== seller.name && <p className="break-words">{seller.legalName}</p>}
-        {seller.address.map((text) => <p key={text} className="break-words">{text}</p>)}
-        {seller.phone && <p>Phone: {seller.phone}</p>}
-        {seller.taxNumber && <p>{`GSTIN: ${seller.taxNumber}`}</p>}
+        <SlipHead seller={seller} />
         <p className="mt-2 border-y border-dashed border-foreground py-1 font-semibold uppercase">{title}</p>
         {cancelled && <p className="mt-2 border-2 border-foreground py-1 text-base font-semibold uppercase">Cancelled</p>}
       </header>

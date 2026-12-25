@@ -1,5 +1,6 @@
 import { Plus, UserRound } from 'lucide-react';
-import { generatePath, Link, useSearchParams } from 'react-router-dom';
+import { generatePath, Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { rowLink, SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -11,27 +12,33 @@ import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
+import { CustomerDetails } from '../components/CustomerDetails';
 import { CustomerDialog } from '../components/CustomerDialog';
 import { useCustomers } from '../hooks/useCustomers';
 
 const cell = 'px-3 py-3 text-start align-top';
 const amount = 'px-3 py-3 text-end align-top tabular-nums';
 
-/** Everyone who buys here, by name. `?new=1` starts with the form. */
+/** Everyone who buys here, by name, and the open one beside them. `?new=1` starts with the form. */
 export function CustomersPage() {
+  const navigate = useNavigate();
+  const { customerId } = useParams();
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
   const canAdd = usePermission().can('customer.add');
   const customers = useCustomers({ search, page });
   const { currency, format } = useMoney();
-  const show = (text: string, next: number, adding = false) => setParams({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }), ...(adding && { new: '1' }) }, { replace: true });
+  const listOf = (text: string, next: number) => ({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) });
+  const show = (text: string, next: number, adding = false) => setParams({ ...listOf(text, next), ...(adding && { new: '1' }) }, { replace: true });
+  /** The list as it is, without the form. */
+  const address = new URLSearchParams(listOf(search, page)).toString();
   const add = <Button leftIcon={Plus} onClick={() => show(search, page, true)}>New Customer</Button>;
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <title>{`Customers · ${appConfig.name}`}</title>
+    <SplitView details={customerId && <CustomerDetails key={customerId} customerId={customerId} onClose={() => void navigate({ pathname: ROUTES.customers, search: address })} />}>
+      {!customerId && <title>{`Customers · ${appConfig.name}`}</title>}
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="me-auto text-lg font-medium">Customers</h1>
+        <h1 className="me-auto text-lg font-semibold">Customers</h1>
         <SearchInput label="Search customers" hideLabel placeholder="Name, phone or GSTIN" maxLength={100} className="w-full max-md:order-last md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
         {canAdd && add}
       </header>
@@ -42,21 +49,21 @@ export function CustomersPage() {
         {({ items, total, pageSize }) => (
           <>
             <table aria-busy={customers.isPlaceholderData} className={cn('w-full text-sm', customers.isPlaceholderData && 'opacity-60')}>
-              <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+              <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th scope="col" className={`${cell} md:ps-6`}>Name</th><th scope="col" className={`${cell} hidden md:table-cell`}>Phone</th><th scope="col" className={`${cell} hidden lg:table-cell`}>{currency === 'INR' ? 'GSTIN' : 'Tax number'}</th>
-                  <th scope="col" className={`${cell} hidden lg:table-cell`}>Last bill</th><th scope="col" className={`${amount} hidden md:table-cell`}>Bills</th><th scope="col" className={`${amount} md:pe-6`}>Spent</th>
+                  <th scope="col" className={`${cell} ps-4 md:ps-6`}>Name</th><th scope="col" className={`${cell} hidden @2xl:table-cell`}>Phone</th><th scope="col" className={`${cell} hidden @4xl:table-cell`}>{currency === 'INR' ? 'GSTIN' : 'Tax number'}</th>
+                  <th scope="col" className={`${cell} hidden @4xl:table-cell`}>Last bill</th><th scope="col" className={`${amount} hidden @2xl:table-cell`}>Bills</th><th scope="col" className={`${amount} pe-4 md:pe-6`}>Spent</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map(({ id, name, phone, taxNumber, bills, spent, lastBillAt }) => (
-                  <tr key={id} className="border-b border-line hover:bg-page">
-                    <td className={`${cell} md:ps-6`}>
-                      <Link to={generatePath(ROUTES.customer, { customerId: id })} className="rounded-md font-medium break-words text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">{name}</Link>
-                      {phone && <p className="mt-0.5 text-xs text-muted md:hidden">{phone}</p>}
+                  <tr key={id} className={cn('relative border-b border-line', id === customerId ? 'bg-primary-subtle' : 'hover:bg-page')}>
+                    <td className={`${cell} ps-4 md:ps-6`}>
+                      <Link to={{ pathname: generatePath(ROUTES.customer, { customerId: id }), search: address }} aria-current={id === customerId ? 'true' : undefined} className={`break-words ${rowLink}`}>{name}</Link>
+                      {phone && <p className="mt-0.5 text-xs text-muted @2xl:hidden">{phone}</p>}
                     </td>
-                    <td className={`${cell} hidden md:table-cell`}>{phone}</td><td className={`${cell} hidden lg:table-cell`}>{taxNumber}</td>
-                    <td className={`${cell} hidden lg:table-cell`}>{lastBillAt && formatMoment(lastBillAt)}</td><td className={`${amount} hidden md:table-cell`}>{bills}</td><td className={`${amount} font-medium md:pe-6`}>{format(spent)}</td>
+                    <td className={`${cell} hidden @2xl:table-cell`}>{phone}</td><td className={`${cell} hidden @4xl:table-cell`}>{taxNumber}</td>
+                    <td className={`${cell} hidden @4xl:table-cell`}>{lastBillAt && formatMoment(lastBillAt)}</td><td className={`${amount} hidden @2xl:table-cell`}>{bills}</td><td className={`${amount} font-medium pe-4 md:pe-6`}>{format(spent)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -66,6 +73,6 @@ export function CustomersPage() {
         )}
       </AsyncView>
       {canAdd && params.has('new') && <CustomerDialog customer={null} onClose={() => show(search, page)} />}
-    </div>
+    </SplitView>
   );
 }

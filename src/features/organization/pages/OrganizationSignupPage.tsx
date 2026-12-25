@@ -52,11 +52,11 @@ export function OrganizationSignupPage() {
 
   return (
     <OrganizationAuthLayout planCode={plan} billing={billing}>
-      <div className="text-center">
-        <h2 className="text-lg font-bold text-foreground">
-          {plan === 'free' ? 'Get started with the Free plan.' : 'Get started with your 15-day free trial.'}
+      <div>
+        <h2 className="text-xl font-semibold">
+          {plan === 'free' ? 'Start with the Free plan' : 'Start your 15-day free trial'}
         </h2>
-        <p className="mt-0.5 text-xs text-muted">No credit card needed.</p>
+        <p className="mt-0.5 text-sm text-muted">No credit card needed.</p>
       </div>
 
       <Form form={form} onSubmit={submit} className="mt-4 gap-3">
@@ -155,12 +155,12 @@ export function OrganizationSignupPage() {
           )}
         />
 
-        <Button type="submit" fullWidth isLoading={form.formState.isSubmitting} className="mt-1 font-semibold tracking-wide uppercase">
+        <Button type="submit" fullWidth isLoading={form.formState.isSubmitting} className="mt-1">
           Sign up for free
         </Button>
       </Form>
 
-      <p className="mt-3 text-center text-xs text-muted">
+      <p className="mt-3 text-sm text-muted">
         Already have an account?{' '}
         <Link to={ROUTES.login} className="font-medium text-primary hover:underline">
           Sign in

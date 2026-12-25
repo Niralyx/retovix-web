@@ -1,5 +1,6 @@
 import { ClipboardList, Download, History, MoreVertical, Plus } from 'lucide-react';
-import { generatePath, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { generatePath, Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { rowLink, SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +15,7 @@ import { useCurrentOrganization } from '@/features/organization/hooks/useCurrent
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatIso } from '@/utils/date';
+import { AdjustmentDetails } from '../components/AdjustmentDetails';
 import { reasonOf } from '../data/reasons';
 import { useAdjustments } from '../hooks/useStock';
 
@@ -24,6 +26,8 @@ const amount = 'px-3 py-3 text-end align-top tabular-nums';
 /** Every correction of the stock, newest first. Search and page are in the address. */
 export function AdjustmentsPage() {
   const navigate = useNavigate();
+  const { adjustmentId } = useParams();
+  const address = useLocation().search;
   const canManage = usePermission().can('stock.manage');
   // The file can name any store.
   const canImport = useCurrentOrganization()?.allBranches;
@@ -36,10 +40,10 @@ export function AdjustmentsPage() {
   const add = <Button leftIcon={Plus} onClick={() => void navigate(ROUTES.newAdjustment)}>New Adjustment</Button>;
 
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <title>{`Stock Adjustments · ${appConfig.name}`}</title>
+    <SplitView details={adjustmentId && <AdjustmentDetails key={adjustmentId} adjustmentId={adjustmentId} onClose={() => void navigate({ pathname: ROUTES.adjustments, search: address })} />}>
+      {!adjustmentId && <title>{`Stock Adjustments · ${appConfig.name}`}</title>}
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="text-lg font-medium">Stock Adjustments</h1>
+        <h1 className="text-lg font-semibold">Stock Adjustments</h1>
         <div className="ms-auto max-md:order-3 max-md:w-full">
           <SearchInput label="Search adjustments" hideLabel placeholder="Number, item or reference" maxLength={100} className="w-full md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
         </div>
@@ -68,23 +72,23 @@ export function AdjustmentsPage() {
         {({ items, total, pageSize }) => (
           <>
             <table aria-busy={adjustments.isPlaceholderData} className={cn('w-full text-sm', adjustments.isPlaceholderData && 'opacity-60')}>
-              <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+              <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th scope="col" className={`${cell} md:ps-6`}>Number</th><th scope="col" className={cell}>Reason</th><th scope="col" className={`${cell} hidden lg:table-cell`}>Description</th>
-                  <th scope="col" className={`${cell} hidden lg:table-cell`}>Reference</th><th scope="col" className={`${amount} hidden md:table-cell`}>Items</th><th scope="col" className={amount}>Stock value</th>
-                  <th scope="col" className={`${cell} hidden md:table-cell md:pe-6`}>Created by</th>
+                  <th scope="col" className={`${cell} ps-4 md:ps-6`}>Number</th><th scope="col" className={cell}>Reason</th><th scope="col" className={`${cell} hidden @4xl:table-cell`}>Description</th>
+                  <th scope="col" className={`${cell} hidden @4xl:table-cell`}>Reference</th><th scope="col" className={`${amount} hidden @2xl:table-cell`}>Items</th><th scope="col" className={amount}>Stock value</th>
+                  <th scope="col" className={`${cell} hidden @2xl:table-cell md:pe-6`}>Created by</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map(({ id, number, date, reason, note, reference, itemsCount, value, createdBy, reversed }) => (
-                  <tr key={id} className="border-b border-line hover:bg-page">
-                    <td className={`${cell} md:ps-6`}>
-                      <Link to={generatePath(ROUTES.adjustment, { adjustmentId: id })} className={`font-medium text-primary hover:underline ${focus}`}>{number}</Link>
+                  <tr key={id} className={cn('relative border-b border-line', id === adjustmentId ? 'bg-primary-subtle' : 'hover:bg-page')}>
+                    <td className={`${cell} ps-4 md:ps-6`}>
+                      <Link to={{ pathname: generatePath(ROUTES.adjustment, { adjustmentId: id }), search: address }} aria-current={id === adjustmentId ? 'true' : undefined} className={rowLink}>{number}</Link>
                       <p className="mt-0.5 text-xs text-muted">{formatIso(date, 'en-GB', { dateStyle: 'medium' })}</p>
                     </td>
                     <td className={cell}><span className="flex flex-wrap items-center gap-2">{reasonOf(reason)?.label}{reversed && <Badge>Undone</Badge>}</span></td>
-                    <td className={`${cell} hidden max-w-xs truncate lg:table-cell`}>{note}</td><td className={`${cell} hidden break-all lg:table-cell`}>{reference}</td>
-                    <td className={`${amount} hidden md:table-cell`}>{itemsCount}</td><td className={amount}>{money.format(value)}</td><td className={`${cell} hidden md:table-cell md:pe-6`}>{createdBy}</td>
+                    <td className={`${cell} hidden max-w-xs truncate @4xl:table-cell`}>{note}</td><td className={`${cell} hidden break-all @4xl:table-cell`}>{reference}</td>
+                    <td className={`${amount} hidden @2xl:table-cell`}>{itemsCount}</td><td className={amount}>{money.format(value)}</td><td className={`${cell} hidden @2xl:table-cell md:pe-6`}>{createdBy}</td>
                   </tr>
                 ))}
               </tbody>
@@ -93,6 +97,6 @@ export function AdjustmentsPage() {
           </>
         )}
       </AsyncView>
-    </div>
+    </SplitView>
   );
 }

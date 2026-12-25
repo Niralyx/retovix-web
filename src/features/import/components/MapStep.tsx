@@ -30,7 +30,7 @@ export function MapStep({ config, fileName, table: { headings, rows }, mapping, 
   const options = headings.map((heading, i) => ({ value: i, label: heading }));
   return (
     <div className="flex flex-col gap-6 text-sm">
-      <p className="break-words">Your Selected File : <span className="font-medium">{fileName}</span></p>
+      <p className="break-words">Your file: <span className="font-medium">{fileName}</span></p>
       <Alert>The best match for each field is already chosen. Check them, and choose the rest.</Alert>
       <section className="rounded-md bg-page p-5">
         <div className="flex items-center justify-between gap-2">
@@ -47,8 +47,8 @@ export function MapStep({ config, fileName, table: { headings, rows }, mapping, 
       </section>
       {config.sections.map(({ title, fields }) => (
         <section key={title}>
-          <h2 className="mb-2 text-base font-medium">{title}</h2>
-          <div aria-hidden className="hidden grid-cols-[14rem_minmax(0,28rem)_1fr] gap-x-6 border-y border-line bg-page px-4 py-2 text-xs font-semibold text-muted uppercase md:grid">
+          <h2 className="mb-2 text-base font-semibold">{title}</h2>
+          <div aria-hidden className="hidden grid-cols-[14rem_minmax(0,28rem)_1fr] gap-x-6 border-b border-line px-4 py-2 text-xs text-muted md:grid">
             <span>Retovix field</span><span>Imported file headers</span><span>First value in the file</span>
           </div>
           <ul className="divide-y divide-line md:divide-y-0 md:pt-2">

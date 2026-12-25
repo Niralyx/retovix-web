@@ -16,7 +16,7 @@ export function VersionHistoryPage() {
       {({ items, latestId }) => {
         const released = items.filter(({ status }) => status === 'released');
         const latest = released.find(({ id }) => id === latestId);
-        if (!latest) return <EmptyState icon={History} title="No version is published yet" description={<>The first release notes appear here. See <Link to={ROUTES.roadmap} className={link}>what is planned</Link>.</>} />;
+        if (!latest) return <EmptyState icon={History} title="No version is published yet" description={<>The first release notes appear here. See <Link to={ROUTES.roadmap} className={`${link} underline`}>what is planned</Link>.</>} />;
         return (
           <>
             <dl className="grid gap-4 rounded-md border border-line bg-page p-4 text-sm sm:grid-cols-3">

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { generatePath, useNavigate, useSearchParams } from 'react-router-dom';
-import { Form, FormField, FormFooter } from '@/components/form';
+import { Form, FormField, FormFooter, FormGrid, FormSection, fullRow } from '@/components/form';
+import { PageBar } from '@/components/layout/page';
 import { AsyncView } from '@/components/shared/states';
 import { Button, IconButton } from '@/components/ui/button';
 import { DatePicker, Dropdown, Input, Textarea } from '@/components/ui/fields';
@@ -15,8 +16,6 @@ import { REASONS, reasonOf } from '../data/reasons';
 import { useChangeStock, useStockOptions } from '../hooks/useStock';
 import { stockService, type StockOptions } from '../services/stock.service';
 
-const row = { layout: 'horizontal', className: 'max-w-2xl' } as const;
-
 export function AdjustmentFormPage() {
   const navigate = useNavigate();
   const settingUp = useSettingUp();
@@ -26,10 +25,7 @@ export function AdjustmentFormPage() {
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`New Adjustment · ${appConfig.name}`}</title>
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="text-lg font-medium">New Adjustment</h1>
-        <IconButton icon={X} label="Close" className="text-danger" onClick={close} />
-      </header>
+      <PageBar title="New Adjustment"><IconButton icon={X} label="Close" onClick={close} /></PageBar>
       <AsyncView data={options.data} isLoading={options.isLoading} error={options.error} onRetry={() => void options.refetch()}>
         {(ready) => <AdjustmentForm options={ready} currency={currency} onClose={close} />}
       </AsyncView>
@@ -61,13 +57,15 @@ function AdjustmentForm({ options: { branches, today }, currency, onClose }: { o
 
   return (
     <Form form={form} onSubmit={save} className="flex-1 gap-0">
-      <div className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-6">
+      <div className="@container divide-y divide-line px-4 pb-6 md:px-6">
+        <FormSection>
+          <FormGrid className="@4xl:grid-cols-3">
         {branches.length > 1 && (
           <FormField
             control={control} name="branchId" rules={{ validate: (value) => Boolean(value) || 'Select a store' }}
             render={({ onChange, ...field }) => (
               <Dropdown
-                {...field} {...row} label="Store" required options={branches.map(({ id, name }) => ({ value: id, label: name }))}
+                {...field} label="Store" required options={branches.map(({ id, name }) => ({ value: id, label: name }))}
                 onChange={(value) => {
                   onChange(value);
                   // Every store has its own stock.
@@ -77,16 +75,18 @@ function AdjustmentForm({ options: { branches, today }, currency, onClose }: { o
             )}
           />
         )}
-        <FormField control={control} name="date" rules={{ validate: (value) => Boolean(value) || 'Select a date' }} render={(field) => <DatePicker {...field} {...row} label="Date" required max={today} />} />
+        <FormField control={control} name="date" rules={{ validate: (value) => Boolean(value) || 'Select a date' }} render={(field) => <DatePicker {...field} label="Date" required max={today} />} />
         <FormField
           control={control} name="reason" rules={{ validate: (value) => Boolean(value) || 'Select a reason' }}
-          render={(field) => <Dropdown {...field} {...row} label="Reason" required placeholder="Select a reason" options={REASONS.map(({ value, label }) => ({ value, label }))} />}
+          render={(field) => <Dropdown {...field} label="Reason" required placeholder="Select a reason" options={REASONS.map(({ value, label }) => ({ value, label }))} />}
         />
-        <FormField control={control} name="reference" render={(field) => <Input {...field} {...row} label="Reference Number" maxLength={50} />} />
+        <FormField control={control} name="reference" render={(field) => <Input {...field} label="Reference Number" placeholder="e.g. Supplier bill number" maxLength={50} />} />
         <FormField
           control={control} name="note" rules={{ validate: (value) => reason !== 'other' || Boolean(value.trim()) || 'Write down the reason' }}
-          render={(field) => <Textarea {...field} {...row} label="Description" required={reason === 'other'} maxLength={500} />}
+          render={(field) => <Textarea {...field} className={`${fullRow} @4xl:col-span-3`} rows={2} label="Description" placeholder="What happened to the stock" required={reason === 'other'} maxLength={500} />}
         />
+          </FormGrid>
+        </FormSection>
         <AdjustmentLines control={control} setValue={setValue} currency={currency} />
       </div>
       <FormFooter>

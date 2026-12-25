@@ -1,44 +1,47 @@
 @theme {
-  --font-sans: 'Inter Variable', 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Anek Latin Variable', 'Anek Latin Fallback', ui-sans-serif, system-ui, sans-serif;
 
-  --color-page: #fafafa;
+  --radius-md: 0.25rem;
+
+  /* White paper on a light shade of the brand colour. */
+  --color-page: #f8f5f7;
   --color-surface: #ffffff;
-  --color-subtle: #f4f4f5;
-  --color-foreground: #09090b;
-  --color-muted: #52525b;
-  --color-placeholder: #71717a;
-  --color-line: #e4e4e7;
-  --color-control-line: #d4d4d8;
+  --color-subtle: #f2ecf0;
+  --color-counter: #e9e0e6;
+  --color-foreground: #24131d;
+  --color-muted: #66535f;
+  --color-placeholder: #766370;
+  --color-line: #e6dce2;
+  --color-control-line: #95838e;
 
-  --color-primary: #0075ef;
-  --color-primary-hover: #005ec4;
-  --color-primary-subtle: #eff6ff;
+  /* Jamun, the fruit: for what you press and where you are. */
+  --color-primary: #8a1c5c;
+  --color-primary-hover: #6d1347;
+  --color-primary-subtle: #fbe8f2;
   --color-on-primary: #ffffff;
-  --color-secondary: #e4e4e7;
-  --color-secondary-hover: #d4d4d8;
-  --color-on-secondary: #09090b;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
-  --color-danger-hover: #991b1b;
+  --color-secondary: #e8dde4;
+  --color-secondary-hover: #dacbd4;
+  --color-on-secondary: #24131d;
+  --color-success: #17713b;
+  --color-warning: #9a4a00;
+  --color-danger: #b3261e;
+  --color-danger-hover: #8f1c16;
   --color-on-danger: #ffffff;
-  --color-info: #0075ef;
-  --color-focus: #0075ef;
-  --color-backdrop: rgb(9 9 11 / 0.6);
+  --color-info: #1f5d6b;
+  --color-focus: #8a1c5c;
+  --color-backdrop: rgb(36 19 29 / 0.55);
+  --color-banner: #fbe8f2;
 
-  /* The dark side of the shop: icon rail, menu and plan card. */
-  --color-rail: #030508;
-  --color-menu: #0d1117;
-  --color-menu-active: #2a3040;
-  --color-on-menu: #f4f4f5;
-  --color-on-menu-muted: #a9b1c2;
-  --color-plan-from: #4c1d95;
-  --color-plan-to: #1e4a8f;
-  --color-banner: #f1f6ff;
+  /* Panels that stay dark in both modes. */
+  --color-ink: #2b1222;
+  --color-on-ink: #fbf6f9;
+  /* The brand colour for words and signs on them. */
+  --color-accent: #ff9fce;
+  /* The tile of the logo, the same everywhere. */
+  --color-brand: #8a1c5c;
 
-  /* Visible on the light pages and on the dark menu. */
-  --color-scrollbar: #868b98;
-  --color-scrollbar-hover: #6b7080;
+  --color-scrollbar: #95838e;
+  --color-scrollbar-hover: #766370;
 
   --spacing-control-sm: 2rem;
   --spacing-control: 2.5rem;
@@ -46,8 +49,6 @@
   --spacing-header: 3.5rem;
   --spacing-sidebar: 16rem;
   --spacing-sidebar-collapsed: 4rem;
-  --spacing-rail: 4.5rem;
-  --spacing-menu: 15rem;
 
   --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
 

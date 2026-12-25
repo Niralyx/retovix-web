@@ -1,10 +1,11 @@
 import { useMoney } from '@/features/onboarding';
 import { formatQuantity } from '@/features/sales';
 import { ReportFrame } from '../components/ReportFrame';
-import { ReportSums, ReportTable, type ReportColumn } from '../components/ReportTable';
+import { ReportAnswer, ReportTable, type ReportColumn } from '../components/ReportTable';
 import { useReportFilter } from '../hooks/useReportFilter';
 import { useTaxReport } from '../hooks/useReports';
 import type { TaxReport, TaxSum } from '../services/reports.service';
+import { daysText } from '../utils/presets';
 
 const rateOf = ({ name, ratePercent }: { name?: string; ratePercent: number }) => (ratePercent ? [name, `${ratePercent}%`].filter(Boolean).join(' · ') : 'No tax');
 
@@ -23,9 +24,12 @@ export function TaxReportPage() {
   ];
   return (
     <ReportFrame title="Tax Report" fileName="tax" filter={filter} report={report} isEmpty={({ rates }) => rates.length === 0} rows={rowsOf}>
-      {({ totals, rounding, rates, hsn }) => (
+      {({ totals, rounding, rates, hsn }, query) => (
         <>
-          <ReportSums sums={[{ label: 'Taxable amount', value: format(totals.taxable) }, { label: 'Tax', value: format(totals.tax) }, { label: 'Round off', value: format(rounding) }, { label: 'Sales after returns', value: format(totals.taxable + totals.tax + rounding) }]} />
+          <ReportAnswer
+            value={format(totals.tax)} text={`Tax ${daysText(query)}`}
+            facts={[{ label: 'Taxable amount', value: format(totals.taxable) }, { label: 'Round off', value: format(rounding) }, { label: 'Sales after returns', value: format(totals.taxable + totals.tax + rounding) }]}
+          />
           <ReportTable title="By rate" hint="After discounts and returns, without cancelled bills." rows={rates} keyOf={rateOf} columns={[{ title: 'Rate', cell: rateOf }, ...sums<TaxReport['rates'][number]>()]} total={['Total', ...cells(totals).map(format)]} />
           {india && (
             <ReportTable

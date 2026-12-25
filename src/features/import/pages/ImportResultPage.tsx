@@ -40,7 +40,7 @@ function Working({ job: { fileName, processed, total }, module }: { job: ImportJ
   return (
     <>
       <div className="flex w-full flex-col gap-4 px-4 pt-10 pb-32 text-sm md:px-6">
-        <p className="break-words">File : <span className="font-medium">{fileName}</span></p>
+        <p className="break-words">File: <span className="font-medium">{fileName}</span></p>
         <Progress label={`Importing ${module.name.toLowerCase()}`} value={total ? (processed / total) * 100 : undefined} />
         <p className="tabular-nums">{formatCount(processed)} of {formatCount(total)} rows</p>
         <Alert>You can leave this page. The import goes on, and its result is in the Import History.</Alert>
@@ -86,10 +86,10 @@ function Result({ job, module }: { job: ImportJob; module: ImportModule }) {
             : failed || !(added + updated) ? <Alert variant="warning" title={added + updated ? 'Some rows could not be imported' : 'Nothing was imported'}>See the reasons below.</Alert>
               : <Alert variant="success" title="The import is complete">{records(added + updated)} imported.</Alert>}
         <p className="break-words text-muted">{fileName}, {formatMoment(createdAt)}, {createdBy}</p>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 divide-line rounded-md bg-page max-lg:gap-y-2 lg:grid-cols-4 lg:divide-x">
           {[['Added', added], ['Updated', updated], ['Skipped', skipped], ['Failed', failed]].map(([label, count]) => (
-            <div key={label} className="flex flex-col-reverse rounded-md border border-line p-4">
-              <dt className="text-muted">{label}</dt><dd className="text-2xl font-semibold tabular-nums">{formatCount(Number(count))}</dd>
+            <div key={label} className="flex flex-col-reverse p-4">
+              <dt className="text-muted">{label}</dt><dd className="text-3xl font-semibold tabular-nums">{formatCount(Number(count))}</dd>
             </div>
           ))}
         </dl>
@@ -97,7 +97,7 @@ function Result({ job, module }: { job: ImportJob; module: ImportModule }) {
         {problems.length > 0 && (
           <section>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-medium">Rows that were not imported</h2>
+              <h2 className="text-base font-semibold">Rows that were not imported</h2>
               <Button variant="outline" size="sm" leftIcon={Download} onClick={() => downloadCsv(`not-imported-${plural.replaceAll(' ', '-')}.csv`, problemsCsv(job))}>Download these rows</Button>
             </div>
             <p className="mb-3 text-muted">Correct them in the downloaded file and import it again.</p>

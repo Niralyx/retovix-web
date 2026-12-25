@@ -1,11 +1,11 @@
 @layer base {
   html {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   @media (min-width: 768px) {
     html {
-      font-size: 14px;
+      font-size: 15px;
     }
   }
 
@@ -64,6 +64,21 @@
 
   .print-area {
     display: block;
+  }
+}
+
+/* The torn lower edge of a bill. */
+@utility receipt-edge {
+  padding-bottom: 6px;
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 12px 100%;
+}
+
+/* For rows that are swiped, and too low for a bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

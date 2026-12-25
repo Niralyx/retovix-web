@@ -74,15 +74,15 @@ function VerifyEmail({ signup }: { signup: PendingSignup }) {
       planCode={plan}
       billing={billing}
       belowCard={
-        <p className="text-xs text-surface/80">
+        <p className="text-xs text-on-ink/80">
           Have a Retovix POS Account?{' '}
-          <Link to={ROUTES.login} className="font-semibold text-primary uppercase hover:underline">Sign in</Link>
+          <Link to={ROUTES.login} className="font-semibold text-accent hover:underline">Sign in</Link>
         </p>
       }
     >
       <div className="py-1">
-        <h2 className="text-lg font-bold text-foreground">Verify your sign-up</h2>
-        <p className="mt-1 text-xs text-muted">Enter the one-time password sent to your email address.</p>
+        <h2 className="text-xl font-semibold">Verify your sign-up</h2>
+        <p className="mt-1 text-sm text-muted">Enter the one-time password sent to your email address.</p>
 
         <div className="mt-4 flex items-center justify-between gap-3 text-sm">
           <span className="truncate font-medium text-foreground">{email}</span>
@@ -124,7 +124,7 @@ function VerifyEmail({ signup }: { signup: PendingSignup }) {
             </Button>
           </div>
 
-          <Button type="submit" fullWidth isLoading={form.formState.isSubmitting} className="font-semibold tracking-wide uppercase">
+          <Button type="submit" fullWidth isLoading={form.formState.isSubmitting}>
             Verify
           </Button>
         </Form>

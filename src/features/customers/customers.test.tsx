@@ -7,7 +7,6 @@ import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
 import { salesService } from '@/features/sales/services/sales.service';
 import { CASHIER, openShop } from '@/test/open-shop';
-import { CustomerPage } from './pages/CustomerPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { customersService, type Customer } from './services/customers.service';
 
@@ -32,7 +31,7 @@ function show(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
-      <Routes><Route path={ROUTES.customers} element={<CustomersPage />} /><Route path={ROUTES.customer} element={<CustomerPage />} /></Routes>
+      <Routes><Route path={ROUTES.customers} element={<CustomersPage />} /><Route path={ROUTES.customer} element={<CustomersPage />} /></Routes>
     </MemoryRouter></ConfirmProvider></QueryClientProvider>,
   );
   return userEvent.setup();
@@ -65,7 +64,10 @@ it('shows what a customer bought, and changes and deletes them', async () => {
   const user = show('/customers/k1');
   expect(await screen.findByRole('link', { name: 'C1/26-27/00001' })).toHaveAttribute('href', '/sales/invoices/s1');
   expect(sales.list).toHaveBeenCalledWith({ customerId: 'k1', search: '', page: 1 }, expect.anything());
-  for (const text of ['33AABCM1429B1ZS', '12 Bazaar Street', '₹136.50']) expect(screen.getByText(text)).toBeVisible();
+  const details = within(screen.getByRole('region', { name: 'Details of the customer' }));
+  for (const text of ['33AABCM1429B1ZS', '12 Bazaar Street', '₹136.50']) expect(details.getByText(text)).toBeVisible();
+  // The list stays beside it.
+  expect(await screen.findByRole('link', { name: 'Meena Stores' })).toHaveAttribute('aria-current', 'true');
   await user.click(screen.getByRole('button', { name: 'Edit' }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Edit Customer' }));
   const name = dialog.getByRole('textbox', { name: /^Name/ });

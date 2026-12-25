@@ -10,7 +10,7 @@ export function RowsTable<T extends { row: number }>({ headings, rows, cells }: 
     <div className="mb-4">
       <div className="scrollbar-slim overflow-x-auto rounded-md border border-line">
         <table className="w-full">
-          <thead className="bg-page text-xs text-muted uppercase">
+          <thead className="text-xs text-muted">
             <tr>{['Row', ...headings].map((heading) => <th key={heading} scope="col" className={cell}>{heading}</th>)}</tr>
           </thead>
           <tbody>

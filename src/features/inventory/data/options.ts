@@ -31,6 +31,6 @@ export const newItem = (taxRateId: string | null): ItemFormValues => ({
   description: '',
   forSale: true, sellingPrice: null, mrp: null, salesAccount: 'Sales', salesDescription: '', taxRateId: taxRateId ?? NO_TAX, hsnCode: '',
   forPurchase: true, costPrice: null, purchaseAccount: 'Cost of Goods Sold', purchaseDescription: '',
-  tracked: true, inventoryAccount: null, reorderPoint: null,
+  tracked: true, inventoryAccount: 'Inventory Asset', reorderPoint: null,
   returnable: 'yes', dimensions: { values: [null, null, null], unit: 'cm' }, weight: { values: [null], unit: 'kg' },
 });

@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { FormFooter } from '@/components/form';
+import { FormBody, FormFooter, FormSection, Preview } from '@/components/form';
+import { PageBar } from '@/components/layout/page';
+import { Slip, SlipPart, SlipRow } from '@/components/shared/receipt';
 import { AsyncView } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
@@ -16,7 +18,7 @@ export function BillingPreferencesPage() {
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`Billing Preferences · ${appConfig.name}`}</title>
-      <header className="flex min-h-header shrink-0 items-center border-b border-line px-4 md:px-6"><h1 className="text-lg font-medium">Billing Preferences</h1></header>
+      <PageBar title="Billing Preferences" />
       <AsyncView data={settings.data} isLoading={settings.isLoading} error={settings.error && getErrorMessage(settings.error)} onRetry={() => void settings.refetch()}>
         {(saved) => <Preferences saved={saved} />}
       </AsyncView>
@@ -31,15 +33,27 @@ function Preferences({ saved }: { saved: BillingSettings }) {
   const submit = () => save.mutate({ roundTotal }, { onSuccess: () => void toast.success('Billing preferences saved.'), onError: (error) => void toast.error(getErrorMessage(error)) });
   return (
     <>
-      <div className="max-w-4xl px-4 pt-6 pb-32 md:px-6">
-        <div className="flex items-center justify-between gap-4 rounded-md border border-line p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium">Round the total</p>
-            <p className="mt-1 text-sm text-muted">A bill of {format(45.5)} becomes {format(46)}. The difference is shown on the bill as “Round off”, and the taxes stay exact. Bills that are saved already do not change.</p>
+      <FormBody
+        preview={(
+          <Preview title="An example">
+            <Slip>
+              <SlipRow name="Subtotal" value={format(45.5)} />
+              {roundTotal && <SlipRow name="Round off" value={`+${format(0.5)}`} />}
+              <SlipPart><SlipRow name="Total" value={format(roundTotal ? 46 : 45.5)} strong /></SlipPart>
+            </Slip>
+          </Preview>
+        )}
+      >
+        <FormSection>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-base font-semibold">Round the total</p>
+              <p className="mt-1 text-sm text-muted">A bill of {format(45.5)} becomes {format(46)}. The difference is shown on the bill as “Round off”, and the taxes stay exact. Bills that are saved already do not change.</p>
+            </div>
+            <div className="shrink-0"><Switch label="Round the total" hideLabel value={roundTotal} onChange={setRoundTotal} /></div>
           </div>
-          <div className="shrink-0"><Switch label="Round the total" hideLabel value={roundTotal} onChange={setRoundTotal} /></div>
-        </div>
-      </div>
+        </FormSection>
+      </FormBody>
       <FormFooter><Button isLoading={save.isPending} onClick={submit}>Save</Button><SetupLink /></FormFooter>
     </>
   );

@@ -92,6 +92,9 @@ it('changes currency and time zone in a dialog, and leaves the form alone', asyn
   const saveProfile = vi.spyOn(organizationService, 'saveProfile').mockResolvedValue(profile);
   const user = await start();
   await user.type(screen.getByLabelText('City'), 'Madurai');
+  // The top of the bill follows what is typed.
+  expect(within(screen.getByRole('complementary', { name: 'Preview' })).getByText('Madurai, Tamil Nadu')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /^Money, dates and language/ }));
   await user.click(screen.getByRole('button', { name: 'Change currency and time zone' }));
   const dialog = within(await screen.findByRole('dialog'));
   await user.click(dialog.getByRole('button', { name: 'Save' }));

@@ -74,6 +74,7 @@ const rules = [
   { level: 'High', name: 'click on a non-interactive element', fix: 'button or link', tag: /^(div|span|li|p|td|tr)$/, has: /\bonClick=/, lacks: /\brole=|\{\.\.\.|aria-hidden/ },
   { level: 'High', name: 'new tab without rel', fix: 'rel="noopener noreferrer"', tag: /^a$/, has: /target=["'{]+_blank/, lacks: /\brel=/ },
   { level: 'High', name: 'visible focus removed', fix: 'focus-visible outline', tag: /^(button|a)$/, has: /outline-none/, lacks: /focus-visible|focus:|role=["']combobox/ },
+  { level: 'High', name: 'field without placeholder', fix: 'a short example or hint; the other fields bring their own', tag: /^(Input|Textarea|SearchInput)$/, lacks: /\bplaceholder=/, skip: inUi },
   { level: 'Medium', name: 'raw form control', fix: 'shared field component', tag: /^(input|textarea)$/, lacks: /type=["'](hidden|submit)/, skip: inUi },
   { level: 'Medium', name: 'raw button', fix: 'Button or IconButton', tag: /^button$/, skip: (f) => inUi(f) || /components\/(layout|shared)\//.test(f) },
   { level: 'Medium', name: 'hardcoded color class', fix: 'token class such as bg-surface', line: /\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|placeholder)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/ },

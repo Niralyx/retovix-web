@@ -1,5 +1,6 @@
 import { Undo2 } from 'lucide-react';
-import { generatePath, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { generatePath, Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { rowLink, SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -10,16 +11,19 @@ import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
+import { ReturnDetails } from '../components/ReturnDetails';
 import { useSaleReturns } from '../hooks/useSales';
 import { METHOD_LABELS } from '../utils/sales-text';
 
-const link = 'rounded-md text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const link = 'relative rounded-md text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 const cell = 'px-3 py-3 text-start align-top';
 const amount = 'px-3 py-3 text-end align-top tabular-nums';
 
-/** Every credit note, newest first. A return starts from its bill. */
+/** Every credit note, newest first, and the open one beside them. A return starts from its bill. */
 export function ReturnsPage() {
   const navigate = useNavigate();
+  const { returnId } = useParams();
+  const address = useLocation().search;
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
@@ -28,10 +32,10 @@ export function ReturnsPage() {
   const show = (text: string, next: number) => setParams({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) }, { replace: true });
   const start = <Button onClick={() => void navigate(ROUTES.invoices)}>Find the bill</Button>;
   return (
-    <div className="flex min-h-full flex-col bg-surface">
-      <title>{`Returns · ${appConfig.name}`}</title>
+    <SplitView details={returnId && <ReturnDetails key={returnId} returnId={returnId} onClose={() => void navigate({ pathname: ROUTES.returns, search: address })} />}>
+      {!returnId && <title>{`Returns · ${appConfig.name}`}</title>}
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
-        <h1 className="text-lg font-medium">Returns</h1>
+        <h1 className="text-lg font-semibold">Returns</h1>
         <SearchInput label="Search returns" hideLabel placeholder="Return or bill number" maxLength={30} className="w-full max-md:order-3 md:ms-auto md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
         <Button className="max-md:ms-auto" onClick={() => void navigate(ROUTES.invoices)}>New Return</Button>
       </header>
@@ -42,19 +46,19 @@ export function ReturnsPage() {
         {({ items, total, pageSize }) => (
           <>
             <table aria-busy={returns.isPlaceholderData} className={cn('w-full text-sm', returns.isPlaceholderData && 'opacity-60')}>
-              <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+              <thead className="border-b border-line text-xs text-muted">
                 <tr>
-                  <th scope="col" className={`${cell} md:ps-6`}>Return number</th><th scope="col" className={`${cell} hidden md:table-cell`}>Date</th><th scope="col" className={`${cell} hidden md:table-cell`}>Bill</th>
-                  <th scope="col" className={`${cell} hidden lg:table-cell`}>Reason</th><th scope="col" className={`${cell} hidden lg:table-cell`}>Paid back by</th><th scope="col" className={`${amount} md:pe-6`}>Refund</th>
+                  <th scope="col" className={`${cell} ps-4 md:ps-6`}>Return number</th><th scope="col" className={`${cell} hidden @2xl:table-cell`}>Date</th><th scope="col" className={`${cell} hidden @2xl:table-cell`}>Bill</th>
+                  <th scope="col" className={`${cell} hidden @4xl:table-cell`}>Reason</th><th scope="col" className={`${cell} hidden @4xl:table-cell`}>Paid back by</th><th scope="col" className={`${amount} pe-4 md:pe-6`}>Refund</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map(({ id, number, saleId, saleNumber, returnedAt, reason, cashier, method, total: sum }) => (
-                  <tr key={id} className="border-b border-line hover:bg-page">
-                    <td className={`${cell} md:ps-6`}><Link to={generatePath(ROUTES.return, { returnId: id })} className={`font-medium ${link}`}>{number}</Link><p className="mt-0.5 text-xs text-muted md:hidden">{formatMoment(returnedAt)}</p></td>
-                    <td className={`${cell} hidden md:table-cell`}>{formatMoment(returnedAt)}<p className="text-xs text-muted">{cashier}</p></td>
-                    <td className={`${cell} hidden md:table-cell`}><Link to={generatePath(ROUTES.invoice, { saleId })} className={link}>{saleNumber}</Link></td>
-                    <td className={`${cell} hidden break-words lg:table-cell`}>{reason}</td><td className={`${cell} hidden lg:table-cell`}>{method && METHOD_LABELS[method]}</td><td className={`${amount} font-medium md:pe-6`}>{format(sum)}</td>
+                  <tr key={id} className={cn('relative border-b border-line', id === returnId ? 'bg-primary-subtle' : 'hover:bg-page')}>
+                    <td className={`${cell} ps-4 md:ps-6`}><Link to={{ pathname: generatePath(ROUTES.return, { returnId: id }), search: address }} aria-current={id === returnId ? 'true' : undefined} className={rowLink}>{number}</Link><p className="mt-0.5 text-xs text-muted @2xl:hidden">{formatMoment(returnedAt)}</p></td>
+                    <td className={`${cell} hidden @2xl:table-cell`}>{formatMoment(returnedAt)}<p className="text-xs text-muted">{cashier}</p></td>
+                    <td className={`${cell} hidden @2xl:table-cell`}><Link to={generatePath(ROUTES.invoice, { saleId })} className={link}>{saleNumber}</Link></td>
+                    <td className={`${cell} hidden break-words @4xl:table-cell`}>{reason}</td><td className={`${cell} hidden @4xl:table-cell`}>{method && METHOD_LABELS[method]}</td><td className={`${amount} font-medium pe-4 md:pe-6`}>{format(sum)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -63,6 +67,6 @@ export function ReturnsPage() {
           </>
         )}
       </AsyncView>
-    </div>
+    </SplitView>
   );
 }

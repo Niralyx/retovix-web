@@ -10,15 +10,17 @@ export function CurrencyInput(props: CurrencyInputProps) {
   const { currency = appConfig.currency, locale = appConfig.locale, ...rest } = props;
   const format = new Intl.NumberFormat(locale, { style: 'currency', currency });
   const symbol = format.formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency;
+  const precision = format.resolvedOptions().maximumFractionDigits ?? 2;
   return (
     <NumberInput
       hideStepper
       align="end"
       min={0}
+      placeholder={(0).toLocaleString(locale, { minimumFractionDigits: precision })}
       {...rest}
       locale={locale}
       prefix={symbol}
-      precision={format.resolvedOptions().maximumFractionDigits ?? 2}
+      precision={precision}
     />
   );
 }

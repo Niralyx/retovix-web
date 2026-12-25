@@ -1,4 +1,5 @@
 import { Check, Minus } from 'lucide-react';
+import { PageBar } from '@/components/layout/page';
 import { AsyncView } from '@/components/shared/states';
 import { appConfig } from '@/config/app.config';
 import { getErrorMessage } from '@/services/api-error';
@@ -10,25 +11,26 @@ export function RolesPage() {
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`Roles · ${appConfig.name}`}</title>
-      <header className="border-b border-line px-4 py-3 md:px-6"><h1 className="text-lg font-medium">Roles</h1></header>
+      <PageBar title="Roles" />
       <AsyncView data={roles.data} isLoading={roles.isLoading} error={roles.error && getErrorMessage(roles.error)} onRetry={() => void roles.refetch()}>
         {(data) => (
           <div className="flex flex-col gap-6 px-4 pt-5 pb-32 md:px-6">
-            <dl className="grid gap-x-8 gap-y-3 text-sm md:grid-cols-2">
-              {data.roles.map(({ code, name, description }) => <div key={code}><dt className="font-medium">{name}</dt><dd className="text-muted">{description}</dd></div>)}
+            <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+              {data.roles.map(({ code, name, description }) => <div key={code} className="rounded-md bg-page p-4"><dt className="text-base font-semibold">{name}</dt><dd className="mt-0.5 text-muted">{description}</dd></div>)}
             </dl>
-            <div role="region" aria-label="What each role may do" className="relative scrollbar-slim overflow-x-auto rounded-md border border-line focus-visible:outline-2 focus-visible:outline-focus">
+            {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the only way to scroll this page with the keyboard */}
+            <div role="region" tabIndex={0} aria-label="What each role may do" className="relative scrollbar-slim overflow-x-auto rounded-md border border-line focus-visible:outline-2 focus-visible:outline-focus">
               <table className="w-full text-sm">
-                <thead className="border-b border-line bg-page text-xs text-muted uppercase">
+                <thead className="border-b border-line text-xs text-muted">
                   <tr>
-                    <th scope="col" className="min-w-40 px-3 py-3 text-start">Permission</th>
-                    {data.roles.map(({ code, name }) => <th key={code} scope="col" className="px-3 py-3 text-center">{name}</th>)}
+                    <th scope="col" className="min-w-40 px-4 py-3 text-start font-medium">Permission</th>
+                    {data.roles.map(({ code, name }) => <th key={code} scope="col" className="px-3 py-3 text-center font-medium">{name}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {data.permissions.map((permission) => (
                     <tr key={permission.code} className="border-b border-line last:border-b-0">
-                      <th scope="row" className="px-3 py-2.5 text-start font-normal">{permission.name}</th>
+                      <th scope="row" className="px-4 py-2.5 text-start font-normal">{permission.name}</th>
                       {data.roles.map(({ code, permissions }) => {
                         const allowed = permissions.includes(permission.code);
                         const Mark = allowed ? Check : Minus;

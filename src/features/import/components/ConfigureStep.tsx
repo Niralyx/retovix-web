@@ -1,4 +1,4 @@
-import { Download, FileText, History, Lightbulb, X } from 'lucide-react';
+import { FileSpreadsheet, FileText, History, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconButton } from '@/components/ui/button';
@@ -23,7 +23,6 @@ interface ConfigureStepProps {
 }
 
 const link = 'flex min-h-8 items-center gap-1.5 rounded-md text-sm text-primary hover:underline focus-visible:outline-2 focus-visible:outline-focus';
-const row = { layout: 'horizontal' } as const;
 
 export function ConfigureStep({ config, file, onFile, error, duplicates, onDuplicates, encoding, onEncoding }: ConfigureStepProps) {
   const [over, setOver] = useState(false);
@@ -48,10 +47,10 @@ export function ConfigureStep({ config, file, onFile, error, duplicates, onDupli
             const [dropped] = event.dataTransfer.files;
             if (dropped) onFile(dropped);
           }}
-          className={cn('flex min-h-56 flex-col items-center justify-center gap-3 rounded-md border border-dashed px-4 py-8 text-center text-sm', error ? 'border-danger' : 'border-control-line', over ? 'bg-primary-subtle' : 'bg-page')}
+          className={cn('flex min-h-56 flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed px-4 py-8 text-center text-sm', error ? 'border-danger' : 'border-control-line', over ? 'bg-primary-subtle' : 'bg-page')}
         >
-          <span className="grid size-12 place-items-center rounded-full border border-line bg-surface text-muted">
-            {file ? <FileText aria-hidden className="size-5" /> : <Download aria-hidden className="size-5" />}
+          <span className="grid size-14 place-items-center rounded-md bg-primary-subtle text-primary">
+            {file ? <FileText aria-hidden className="size-5" /> : <FileSpreadsheet aria-hidden className="size-6" />}
           </span>
           {file ? (
             <p className="flex max-w-full items-center gap-2">
@@ -59,7 +58,7 @@ export function ConfigureStep({ config, file, onFile, error, duplicates, onDupli
               <span className="shrink-0 text-muted">{formatFileSize(file.size)}</span>
               <IconButton icon={X} size="sm" label={`Remove ${file.name}`} onClick={() => onFile(null)} />
             </p>
-          ) : <p className="font-medium">Drag and drop file to import</p>}
+          ) : <p className="text-base font-semibold">Drag and drop file to import</p>}
           <label className="relative inline-flex h-control cursor-pointer items-center rounded-md bg-primary px-4 font-medium text-on-primary hover:bg-primary-hover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
             {file ? 'Replace File' : 'Choose File'}
             <input
@@ -88,7 +87,7 @@ export function ConfigureStep({ config, file, onFile, error, duplicates, onDupli
       <div className="grid items-start gap-x-14 gap-y-6 xl:grid-cols-2">
         <div className="flex flex-col gap-5">
           <RadioGroup<DuplicateHandling>
-            {...row} label="Duplicate Handling" required value={duplicates} onChange={(value) => onDuplicates(value ?? 'skip')}
+            label="Duplicate Handling" required value={duplicates} onChange={(value) => onDuplicates(value ?? 'skip')}
             info={`What to do when ${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun} with the same ${matchedBy} is already in Retovix.`}
             options={[
               { value: 'skip', label: 'Skip Duplicates', description: `Keeps the ${plural} in Retovix as they are and leaves out their rows.` },
@@ -96,13 +95,13 @@ export function ConfigureStep({ config, file, onFile, error, duplicates, onDupli
             ]}
           />
           <Dropdown
-            {...row} label="Character Encoding" info="How the letters are stored in the file. Change it only when letters look wrong." searchable options={ENCODINGS}
+            label="Character Encoding" info="How the letters are stored in the file. Change it only when letters look wrong." searchable options={ENCODINGS}
             value={encoding} onChange={(value) => onEncoding(value ?? 'utf-8')}
             {...(file && isExcel(file) && { disabled: true, helperText: 'Not needed for Excel files.' })}
           />
         </div>
         <section className="rounded-md bg-page p-5 text-sm">
-          <h2 className="flex items-center gap-2 font-medium"><Lightbulb aria-hidden className="size-4 text-warning" />Page Tips</h2>
+          <h2 className="text-base font-semibold">Good to know</h2>
           <ul className="mt-3 flex list-disc flex-col gap-2 ps-5 marker:text-muted">
             {[...tips, 'The first row of the file must hold the headings.', 'From an Excel file, only the first sheet is read. Save other formats as CSV or XLSX first.', 'In the next step you can save which columns you chose, for files with the same headings.'].map((tip) => <li key={tip}>{tip}</li>)}
           </ul>

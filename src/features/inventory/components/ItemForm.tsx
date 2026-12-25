@@ -1,7 +1,8 @@
 import { CirclePlus, Settings, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
-import { Form, FormField, FormFooter, RepeatableFields } from '@/components/form';
+import { Form, FormBody, FormField, FormFooter, FormGrid, FormSection, fullRow, MoreFields, RepeatableFields } from '@/components/form';
+import { PageBar } from '@/components/layout/page';
 import { useConfirm } from '@/components/shared/confirm';
 import { Button, IconButton } from '@/components/ui/button';
 import { DropdownMenu } from '@/components/ui/dropdown-menu';
@@ -14,6 +15,7 @@ import type { ItemList, ItemOptions } from '../services/items.service';
 import type { IdentifierType, ItemFormValues } from '../types/item.types';
 import { MAX_VARIANTS, repeatedSku, variantNames } from '../utils/variants';
 import { ItemImagesField } from './ItemImagesField';
+import { ItemPreview } from './ItemPreview';
 import { ManageNamesDialog } from './ManageNamesDialog';
 import { VariantsTable } from './VariantsTable';
 
@@ -39,7 +41,6 @@ const LISTS = {
 } as const;
 type ListName = keyof typeof LISTS;
 
-const row = { layout: 'horizontal' } as const;
 const named = (name: string): Option => ({ value: name, label: name });
 
 export function ItemForm({ title, initial, currency, options, taxes, onSave, onAddName, onRemoveName, onClose }: ItemFormProps) {
@@ -66,7 +67,7 @@ export function ItemForm({ title, initial, currency, options, taxes, onSave, onA
         control={control} name={list}
         render={(field) => (
           <Dropdown
-            {...field} {...row} className="lg:max-w-xl" label={label} placeholder={placeholder} options={namesOf(list).map(named)} clearable
+            {...field} label={label} placeholder={placeholder} options={namesOf(list).map(named)} clearable
             {...(list !== 'category' && { onCreate: (name: string) => { setTyped((old) => ({ ...old, [list]: [...old[list], name] })); return named(name); } })}
             listAction={{ label: title, icon: Settings, onSelect: () => setManaged(list) }}
           />
@@ -77,82 +78,93 @@ export function ItemForm({ title, initial, currency, options, taxes, onSave, onA
 
   return (
     <>
-      <header className="sticky top-0 z-(--z-sticky) flex min-h-header shrink-0 items-center justify-between gap-2 border-b border-line bg-surface px-4 md:px-6">
-        <h1 className="text-lg font-medium">{title}</h1>
-        <IconButton icon={X} label="Close" onClick={close} />
-      </header>
+      <PageBar title={title}><IconButton icon={X} label="Close" onClick={close} /></PageBar>
       <Form form={form} onSubmit={onSave} className="flex-1 gap-0">
-        <div className="flex flex-col gap-6 border-b border-line bg-page px-4 py-5 md:px-6 xl:flex-row xl:gap-14">
-          <div className="flex min-w-0 flex-col gap-3 xl:w-[46rem]">
-            <FormField control={control} name="name" rules={{ validate: (name) => Boolean(name.trim()) || 'Enter the item name' }} render={(field) => <Input {...field} {...row} label="Name" maxLength={150} required />} />
-            <FormField
-              control={control} name="kind"
-              render={(field) => (
-                <RadioGroup {...field} {...row} label="Type" info="Goods are things you keep in stock. A service, such as a repair, has no stock." direction="horizontal" options={[{ value: 'goods', label: 'Goods' }, { value: 'service', label: 'Service' }]} />
-              )}
-            />
-            {listField('category')}
-            {goods && <>{listField('brand')}{listField('manufacturer')}</>}
-          </div>
-          <FormField control={control} name="images" render={({ value, onChange, error }) => <ItemImagesField value={value} onChange={onChange} error={error} />} />
-        </div>
+        <FormBody preview={<ItemPreview control={control} currency={currency} taxes={taxes} />}>
+          <FormSection>
+            <FormGrid>
+              <FormField control={control} name="name" rules={{ validate: (name) => Boolean(name.trim()) || 'Enter the item name' }} render={(field) => <Input {...field} className={fullRow} label="Name" placeholder="e.g. Basmati Rice 1 kg" maxLength={150} required />} />
+              <FormField
+                control={control} name="kind"
+                render={(field) => (
+                  <RadioGroup {...field} label="Type" info="Goods are things you keep in stock. A service, such as a repair, has no stock." direction="horizontal" variant="segmented" options={[{ value: 'goods', label: 'Goods' }, { value: 'service', label: 'Service' }]} />
+                )}
+              />
+              {listField('category')}
+            </FormGrid>
+          </FormSection>
 
-        <div className="flex flex-col divide-y divide-line px-4 pb-32 md:px-6">
-          <Details form={form} currency={currency} units={options.units} goods={goods} forSale={forSale} forPurchase={forPurchase} />
-          <Section title="Item Description">
-            <Pair><FormField control={control} name="description" render={(field) => <Textarea {...field} {...row} label="Description" rows={3} maxLength={2000} />} /></Pair>
-          </Section>
-          <Section
+          <FormSection
             toggle={(
               <FormField
-                control={control} name="forSale" rules={{ validate: (on, values) => on || values.forPurchase || 'Choose sales or purchase information, or both' }}
-                render={(field) => <Checkbox {...field} label={<SectionTitle>Sales Information</SectionTitle>} />}
+                control={control} name="forSale" rules={{ validate: (on, values) => on || values.forPurchase || 'Choose selling or buying, or both' }}
+                render={(field) => <Checkbox {...field} label={<SectionTitle>You sell this item</SectionTitle>} />}
               />
             )}
           >
             {forSale && <SalesFields form={form} currency={currency} taxes={taxes} />}
-          </Section>
-          <Section toggle={<FormField control={control} name="forPurchase" render={(field) => <Checkbox {...field} label={<SectionTitle>Purchase Information</SectionTitle>} />} />}>
-            {forPurchase && (
-              <Pair>
-                <FormField control={control} name="costPrice" rules={{ validate: (price) => price !== null || 'Enter the cost price' }} render={(field) => <CurrencyInput {...field} {...row} label="Cost Price" currency={currency} required />} />
-                <FormField control={control} name="purchaseAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} {...row} label="Account" options={PURCHASE_ACCOUNTS} searchable required />} />
-                <FormField control={control} name="purchaseDescription" render={(field) => <Textarea {...field} {...row} label="Description" rows={2} maxLength={2000} />} />
-              </Pair>
-            )}
-          </Section>
+          </FormSection>
+          <FormSection toggle={<FormField control={control} name="forPurchase" render={(field) => <Checkbox {...field} label={<SectionTitle>You buy this item</SectionTitle>} />} />}>
+            {forPurchase && <FormGrid><FormField control={control} name="costPrice" rules={{ validate: (price) => price !== null || 'Enter the cost price' }} render={(field) => <CurrencyInput {...field} label="Cost Price" currency={currency} required />} /></FormGrid>}
+          </FormSection>
+
+          <Details form={form} currency={currency} units={options.units} goods={goods} forSale={forSale} forPurchase={forPurchase} />
+
           {goods && (
-            <>
-              <Section
-                toggle={(
-                  <FormField
-                    control={control} name="tracked"
-                    render={(field) => <Checkbox {...field} label={<SectionTitle>Track Inventory for this item</SectionTitle>} description="You cannot change this after the first sale or purchase of the item." />}
-                  />
-                )}
-              >
-                {tracked && (
-                  <Pair>
-                    <FormField control={control} name="inventoryAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} {...row} label="Inventory Account" placeholder="Select an account" options={INVENTORY_ACCOUNTS} searchable required />} />
-                    <FormField control={control} name="reorderPoint" render={(field) => <NumberInput {...field} {...row} label="Reorder Point" info="When the stock falls to this number, it is time to buy more." min={0} precision={3} hideStepper />} />
-                  </Pair>
-                )}
-              </Section>
-              <Section title="Cancellation and Returns">
+            <FormSection
+              toggle={(
+                <FormField
+                  control={control} name="tracked"
+                  render={(field) => <Checkbox {...field} label={<SectionTitle>Count the stock of this item</SectionTitle>} description="You cannot change this after the first sale or purchase of the item." />}
+                />
+              )}
+            >
+              {tracked && <FormGrid><FormField control={control} name="reorderPoint" render={(field) => <NumberInput {...field} label="Reorder Point" info="When the stock falls to this number, it is time to buy more." min={0} precision={3} hideStepper />} /></FormGrid>}
+            </FormSection>
+          )}
+
+          <FormSection title="Pictures" description={`The front picture is on the tile that the cashier taps. ${kind === 'service' ? '' : 'The others help you to tell similar items apart.'}`.trim()}>
+            <FormField control={control} name="images" render={({ value, onChange, error }) => <ItemImagesField value={value} onChange={onChange} error={error} />} />
+          </FormSection>
+
+          <MoreFields title={goods ? 'Brand and description' : 'Description'} description={goods ? 'Brand, manufacturer and a longer text' : 'A longer text about the service'} names={['brand', 'manufacturer', 'description']}>
+            <FormGrid>
+              {goods && <>{listField('brand')}{listField('manufacturer')}</>}
+              <FormField control={control} name="description" render={(field) => <Textarea {...field} className={fullRow} label="Description" placeholder="Size, brand or other details" rows={3} maxLength={2000} />} />
+            </FormGrid>
+          </MoreFields>
+          {goods && (
+            <MoreFields title="Returns, size and weight" description="Whether it can come back, and how big it is" names={['returnable', 'dimensions', 'weight']}>
+              <FormGrid>
                 <FormField
                   control={control} name="returnable"
-                  render={(field) => <RadioGroup {...field} {...row} label="Returnable Item" info="Whether customers may bring this item back." direction="horizontal" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} />}
+                  render={(field) => <RadioGroup {...field} className={fullRow} controlClassName="max-w-xs" label="Returnable Item" info="Whether customers may bring this item back." direction="horizontal" variant="segmented" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} />}
                 />
-              </Section>
-              <Section title="Fulfilment Details">
-                <Pair>
-                  <FormField control={control} name="dimensions" render={(field) => <MeasureInput {...field} {...row} label="Dimensions" parts={['Length', 'Width', 'Height']} units={LENGTH_UNITS} helperText="(Length X Width X Height)" />} />
-                  <FormField control={control} name="weight" render={(field) => <MeasureInput {...field} {...row} label="Weight" units={WEIGHT_UNITS} />} />
-                </Pair>
-              </Section>
-            </>
+                <FormField control={control} name="dimensions" render={(field) => <MeasureInput {...field} label="Dimensions" parts={['Length', 'Width', 'Height']} units={LENGTH_UNITS} helperText="Length, width and height" />} />
+                <FormField control={control} name="weight" render={(field) => <MeasureInput {...field} label="Weight" units={WEIGHT_UNITS} />} />
+              </FormGrid>
+            </MoreFields>
           )}
-        </div>
+          {(forSale || forPurchase || (goods && tracked)) && (
+            <MoreFields title="Accounts and notes" description="For your accountant. The usual accounts are chosen already" names={['salesAccount', 'salesDescription', 'purchaseAccount', 'purchaseDescription', 'inventoryAccount']}>
+              <FormGrid>
+                {forSale && (
+                  <>
+                    <FormField control={control} name="salesAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} label="Sales Account" options={SALES_ACCOUNTS} searchable required />} />
+                    <FormField control={control} name="salesDescription" render={(field) => <Textarea {...field} label="Sales Notes" placeholder="Notes for selling this item" rows={2} maxLength={2000} />} />
+                  </>
+                )}
+                {forPurchase && (
+                  <>
+                    <FormField control={control} name="purchaseAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} label="Purchase Account" options={PURCHASE_ACCOUNTS} searchable required />} />
+                    <FormField control={control} name="purchaseDescription" render={(field) => <Textarea {...field} label="Purchase Notes" placeholder="Notes for buying this item" rows={2} maxLength={2000} />} />
+                  </>
+                )}
+                {goods && tracked && <FormField control={control} name="inventoryAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} label="Inventory Account" placeholder="Select an account" options={INVENTORY_ACCOUNTS} searchable required />} />}
+              </FormGrid>
+            </MoreFields>
+          )}
+        </FormBody>
         <FormFooter>
           <Button type="submit" isLoading={isSubmitting}>Save</Button>
           <Button variant="outline" onClick={close}>Cancel</Button>
@@ -176,17 +188,7 @@ export function ItemForm({ title, initial, currency, options, taxes, onSave, onA
   );
 }
 
-const SectionTitle = ({ children }: { children: ReactNode }) => <span className="text-base font-medium">{children}</span>;
-
-const Section = ({ title, toggle, children }: { title?: string; toggle?: ReactNode; children: ReactNode }) => (
-  <section className="flex flex-col gap-4 py-6">
-    {title ? <h2 className="text-base font-medium">{title}</h2> : toggle}
-    {children}
-  </section>
-);
-
-/** Two columns of fields on a wide screen. */
-const Pair = ({ children }: { children: ReactNode }) => <div className="grid max-w-6xl items-start gap-x-14 gap-y-4 xl:grid-cols-2">{children}</div>;
+const SectionTitle = ({ children }: { children: string }) => <span className="text-base font-semibold">{children}</span>;
 
 interface PartProps {
   form: UseFormReturn<ItemFormValues>;
@@ -201,23 +203,23 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
   const names = withVariants ? variantNames(attributes) : [];
   const left = IDENTIFIERS.filter(({ type }) => !identifiers.includes(type));
   return (
-    <Section title="Item Details">
+    <FormSection title="Unit and codes">
       {goods && (
         <FormField
           control={control} name="structure"
           render={(field) => (
-            <RadioGroup {...field} {...row} label="Item Type" direction="horizontal" variant="card" controlClassName="max-w-md" options={[{ value: 'single', label: 'Single Item' }, { value: 'variants', label: 'Contains Variants' }]} />
+            <RadioGroup {...field} label="Item Type" direction="horizontal" variant="segmented" controlClassName="max-w-md" options={[{ value: 'single', label: 'Single Item' }, { value: 'variants', label: 'Contains Variants' }]} />
           )}
         />
       )}
-      <Pair>
+      <FormGrid>
         <FormField
           control={control} name="unit" rules={{ validate: (unit) => !goods || Boolean(unit) || 'Select a unit' }}
-          render={(field) => <Dropdown {...field} {...row} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={units.map(({ code, name }) => UNITS.find(({ value }) => value === code) ?? { value: code, label: name })} onCreate={named} required={goods} />}
+          render={(field) => <Dropdown {...field} label="Unit" info="How the item is counted or weighed when you sell it." placeholder="Select or type to add" options={units.map(({ code, name }) => UNITS.find(({ value }) => value === code) ?? { value: code, label: name })} onCreate={named} required={goods} />}
         />
         {!withVariants && (
           <>
-            <FormField control={control} name="sku" render={(field) => <Input {...field} {...row} label="SKU" info="Your own short code for the item. Every item needs a different one." maxLength={60} />} />
+            <FormField control={control} name="sku" render={(field) => <Input {...field} label="SKU" placeholder="e.g. RICE-1KG" info="Your own short code for the item. Every item needs a different one." maxLength={60} />} />
             {identifiers.map((type) => {
               const identifier = IDENTIFIERS.find((other) => other.type === type);
               if (!identifier) return null;
@@ -226,10 +228,10 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
                 <div key={type} className="flex items-start gap-1">
                   <FormField
                     control={control} name={`identifiers.${type}`} rules={{ validate: (code) => !code || !pattern || pattern.test(code.trim()) || problem }}
-                    render={(field) => <Input {...field} {...row} className="flex-1" label={label} info={info} maxLength={70} />}
+                    render={(field) => <Input {...field} className="flex-1" label={label} placeholder={`Enter the ${label}`} info={info} maxLength={70} />}
                   />
                   <IconButton
-                    icon={X} label={`Remove ${label}`} className="max-md:mt-6.5"
+                    icon={X} label={`Remove ${label}`} className="mt-6.5"
                     onClick={() => {
                       form.setValue(`identifiers.${type}`, '');
                       setIdentifiers(identifiers.filter((other) => other !== type));
@@ -240,7 +242,7 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
             })}
           </>
         )}
-      </Pair>
+      </FormGrid>
       {!withVariants && left.length > 0 && (
         <DropdownMenu
           items={left.map(({ type, label }) => ({ label, onSelect: () => setIdentifiers([...identifiers, type]) }))}
@@ -252,7 +254,7 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
         />
       )}
       {withVariants && (
-        <div className="flex max-w-6xl flex-col gap-5">
+        <div className="flex flex-col gap-5">
           <RepeatableFields
             control={control} name="attributes" label="Attributes" itemLabel="Attribute" newItem={{ name: '', options: [] }} min={1} max={3}
             render={(index) => (
@@ -279,7 +281,7 @@ function Details({ form, currency, units, goods, forSale, forPurchase }: PartPro
           )}
         </div>
       )}
-    </Section>
+    </FormSection>
   );
 }
 
@@ -288,24 +290,22 @@ function SalesFields({ form, currency, taxes }: PartProps & { taxes: TaxRates | 
   // An inactive tax stays on the items that already have it.
   const options = [{ value: NO_TAX, label: 'No tax' }, ...(taxes?.rates.filter((rate) => rate.active || rate.id === defaultValues?.taxRateId).map(({ id, name, ratePercent }) => ({ value: id, label: `${name} [${ratePercent}%]` })) ?? [])];
   return (
-    <Pair>
+    <FormGrid>
       <FormField
         control={control} name="sellingPrice"
         rules={{ validate: (price, { mrp }) => (price === null ? 'Enter the selling price' : mrp === null || price <= mrp || 'The selling price cannot be higher than the MRP') }}
-        render={(field) => <CurrencyInput {...field} {...row} label="Selling Price" currency={currency} required {...(taxes && { helperText: taxes.pricesIncludeTax ? 'Tax is included in this price.' : 'Tax is added to this price.' })} />}
+        render={(field) => <CurrencyInput {...field} label="Selling Price" currency={currency} required {...(taxes && { helperText: taxes.pricesIncludeTax ? 'Tax is included in this price.' : 'Tax is added to this price.' })} />}
       />
-      <FormField control={control} name="mrp" render={(field) => <CurrencyInput {...field} {...row} label="MRP" info="The maximum retail price printed on the pack." currency={currency} />} />
+      <FormField control={control} name="mrp" render={(field) => <CurrencyInput {...field} label="MRP" info="The maximum retail price printed on the pack." currency={currency} />} />
       {taxes && (
         <>
-          <FormField control={control} name="taxRateId" rules={{ required: 'Select a tax' }} render={(field) => <Dropdown {...field} {...row} label="Tax" options={options} required />} />
+          <FormField control={control} name="taxRateId" rules={{ required: 'Select a tax' }} render={(field) => <Dropdown {...field} label="Tax" options={options} required />} />
           <FormField
             control={control} name="hsnCode" rules={{ validate: (code) => !code || /^(\d{4}|\d{6}|\d{8})$/.test(code.trim()) || 'Enter 4, 6 or 8 digits' }}
-            render={(field) => <Input {...field} {...row} label="HSN / SAC Code" info="The GST code of the goods or service. It is printed on GST invoices." inputMode="numeric" maxLength={8} />}
+            render={(field) => <Input {...field} label="HSN / SAC Code" placeholder="e.g. 1006" info="The GST code of the goods or service. It is printed on GST invoices." inputMode="numeric" maxLength={8} />}
           />
         </>
       )}
-      <FormField control={control} name="salesAccount" rules={{ required: 'Select an account' }} render={(field) => <Dropdown {...field} {...row} label="Account" options={SALES_ACCOUNTS} searchable required />} />
-      <FormField control={control} name="salesDescription" render={(field) => <Textarea {...field} {...row} label="Description" rows={2} maxLength={2000} />} />
-    </Pair>
+    </FormGrid>
   );
 }

@@ -8,19 +8,23 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 - `@/app/layouts/AppLayout` AppLayout
 - `@/app/layouts/AppShell` AppShell
 - `@/app/layouts/AuthLayout` AuthLayout
-- `@/app/layouts/shop/PageSearch` PageSearch
-- `@/app/layouts/shop/ShopMenu` ShopMenu
-- `@/app/layouts/shop/ShopRail` ShopRail
-- `@/app/layouts/shop/ShopTopbar` ShopTopbar
+- `@/app/layouts/shop/AccountMenu` AccountMenu
+- `@/app/layouts/shop/FindOrDo` FindOrDo
+- `@/app/layouts/shop/PhoneBar` PhoneBar
+- `@/app/layouts/shop/TopBar` TopBar
 - `@/app/providers/AppProviders` AppProviders
-- `@/components/form` FormSubmitError, Form, FormActions, FormField, FormFooter, FormSection, RepeatableFields
+- `@/components/form` FormSubmitError, Form, FormActions, FormBody, Preview, FormField, FormFooter, FormGrid, FormSection, MoreFields, RepeatableFields
+- `@/components/layout/backdrop` PrintedCard, ShopBackdrop
 - `@/components/layout/logo` AppLogo
 - `@/components/layout/navbar` Navbar, SidebarToggle, NavTrail, UserMenu
-- `@/components/layout/page` PageContainer, Breadcrumb, PageHeader
+- `@/components/layout/page` PageContainer, Breadcrumb, PageHeader, PageBar
 - `@/components/layout/sidebar` Sidebar, MobileSidebar, SidebarNav, SidebarProvider
+- `@/components/layout/split` SplitView, DetailsPane, Facts
+- `@/components/layout/tabs` SectionTabs
 - `@/components/shared/confirm` ConfirmProvider
 - `@/components/shared/error-boundary` ErrorBoundary
 - `@/components/shared/pagination` PageNav
+- `@/components/shared/receipt` Slip, SlipPart, SlipRow, SlipHead
 - `@/components/shared/states` EmptyState, NoResults, ErrorState, AsyncView, OfflineBanner, StatusIllustration
 - `@/components/ui/alert` Alert
 - `@/components/ui/avatar` Avatar
@@ -36,7 +40,7 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 
 ## Hooks
 
-- `@/hooks` useSidebar, useConfirm, useField, usePopup, useTimeOptions, useControllableState, useDebouncedCallback, useDelayedLoading, useDisclosure, useKeyboardShortcut, useLocalStorage, useMergedRefs, useOnlineStatus
+- `@/hooks` useSidebar, useConfirm, useField, usePopup, useTimeOptions, useControllableState, useDebouncedCallback, useDelayedLoading, useDisclosure, useKeyboardShortcut, useLocalStorage, useMergedRefs, useOnlineStatus, useTheme, useApplyTheme
 
 ## Utils and lib
 

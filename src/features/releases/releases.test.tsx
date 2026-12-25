@@ -27,7 +27,7 @@ afterEach(() => sessionStorage.clear());
 
 function start(path: string) {
   const router = createMemoryRouter([
-    { path: '/', element: <><WhatsNewLink current={false} /><WhatsNewDialog /></> },
+    { path: '/', element: <><WhatsNewLink /><WhatsNewDialog /></> },
     { path: '/whats-new', element: <VersionHistoryPage /> }, { path: '/whats-new/:number', element: <VersionPage /> }, { path: '/roadmap', element: <RoadmapPage /> },
   ], { initialEntries: [path] });
   const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><RouterProvider router={router} /></QueryClientProvider>);
@@ -43,7 +43,7 @@ it('announces a new version once, until it is marked as read', async () => {
   await user.click(within(dialog).getByRole('button', { name: 'Mark as Read' }));
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(markRead).toHaveBeenCalledWith('r1');
-  expect(screen.getByRole('link', { name: "What's New" })).toBeVisible();
+  expect(screen.queryByRole('link', { name: "What's New, a new version" })).toBeNull();
 });
 
 it('stays open when marking fails, and closing puts it off without marking', async () => {

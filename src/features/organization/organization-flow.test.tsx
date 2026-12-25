@@ -65,7 +65,7 @@ const sent = (key: string) => calls.filter((call) => call.key === key);
 
 function start(path: string) {
   const router = createMemoryRouter([
-    { element: <ProtectedRoute />, children: [{ element: <BusinessRoute />, children: [{ path: '/', element: <p>Dashboard</p> }, { path: '/getting-started', element: <p>Dashboard</p> }] }] },
+    { element: <ProtectedRoute />, children: [{ element: <BusinessRoute />, children: [{ path: '/', element: <p>Dashboard</p> }] }] },
     ...organizationRoutes,
   ], { initialEntries: [path] });
   render(
@@ -122,7 +122,7 @@ it('goes from a chosen plan through sign-up, code and business setup into the ne
   await user.type(await screen.findByLabelText(/Business Name/), 'Siva Mart');
   await user.click(screen.getByRole('button', { name: 'Get Started' }));
   expect(await screen.findByText('Dashboard', undefined, { timeout: 5000 })).toBeVisible();
-  expect(at()).toBe('/getting-started?tenant=siva-mart');
+  expect(at()).toBe('/?tenant=siva-mart');
   expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't1' }]);
 
   const [created] = sent('POST /organizations');
@@ -165,7 +165,7 @@ it('asks to sign in, then returns to the page that was wanted', async () => {
 
 it.each([
   ['none', [], '/organization/setup'],
-  ['one', [organization], '/getting-started?tenant=siva-mart'],
+  ['one', [organization], '/?tenant=siva-mart'],
   ['one with a finished setup', [{ ...organization, onboardingCompleted: true }], '/?tenant=siva-mart'],
   ['one that is suspended', [{ ...organization, status: 'suspended', dashboardUrl: null }], '/organizations'],
   ['several', [organization, { ...organization, id: 'm2', tenantId: 't2', name: 'Siva Cafe' }], '/organizations'],
@@ -189,18 +189,18 @@ it('opens a business from the list, and stays there when it cannot', async () =>
   });
   const { user, at } = start('/organizations');
   expect((await screen.findAllByText('Professional trial: 15 days left'))[0]).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Go to Siva Mart' }));
+  await user.click(screen.getByRole('button', { name: 'Open shop Siva Mart' }));
   await waitFor(() => expect(sent('POST /organization/auth/select-tenant')).toHaveLength(1));
   expect(at()).toBe('/organizations');
-  await user.click(await screen.findByRole('button', { name: 'Go to Siva Mart' }));
-  await waitFor(() => expect(at()).toBe('/getting-started?tenant=siva-mart'));
+  await user.click(await screen.findByRole('button', { name: 'Open shop Siva Mart' }));
+  await waitFor(() => expect(at()).toBe('/?tenant=siva-mart'));
 });
 
 it('leads signed-in people from a plan straight to a new business', async () => {
   Object.assign(answers, signedIn);
   const { at } = start('/organization/signup?plan=standard&billing=monthly');
   await waitFor(() => expect(at()).toBe('/organization/setup?plan=standard&billing=monthly'));
-  expect(await screen.findByText('STANDARD TRIAL')).toBeVisible();
+  expect(await screen.findByText('Standard trial')).toBeVisible();
 });
 
 it('changes the plan and shows why it cannot', async () => {
@@ -252,7 +252,7 @@ it('a dashboard link opens its own business, also while another one is open', as
   session.setBusiness({ id: 't1', slug: 'siva-mart' });
   const { at } = start('/?tenant=siva-cafe');
   expect(await screen.findByText('Dashboard')).toBeVisible();
-  expect(at()).toBe('/getting-started?tenant=siva-cafe');
+  expect(at()).toBe('/?tenant=siva-cafe');
   expect(sent('POST /organization/auth/select-tenant').map((call) => call.body)).toEqual([{ tenantId: 't2' }]);
   expect(session.getToken()).toBe('token-t2');
 });

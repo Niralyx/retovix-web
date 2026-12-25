@@ -1,6 +1,7 @@
 import { RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { ShopBackdrop } from '@/components/layout/backdrop';
 import { StatusIllustration } from '@/components/shared/states/StatusIllustration';
 import { Button } from '@/components/ui/button';
 import type { Permission } from '@/config/permissions';
@@ -20,20 +21,9 @@ interface GuardProps {
 const defaultError = (retry: () => void, loginPath: string) => (
   <div
     role="alert"
-    className="relative grid min-h-dvh w-full place-items-center overflow-hidden bg-page p-4 sm:p-6"
+    className="relative isolate grid min-h-dvh w-full place-items-center overflow-hidden bg-ink p-4 sm:p-6"
   >
-    <img
-      src="/images/auth-top-bg.svg"
-      alt=""
-      aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-1/2 z-0 max-h-[26vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-top opacity-80 md:left-0 md:translate-x-0"
-    />
-    <img
-      src="/images/auth-street-bg.svg"
-      alt=""
-      aria-hidden="true"
-      className="pointer-events-none fixed bottom-0 left-1/2 z-0 max-h-[28vh] w-full min-w-[960px] -translate-x-1/2 select-none object-cover object-bottom opacity-80 md:left-0 md:translate-x-0"
-    />
+    <ShopBackdrop />
     <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center rounded-md border border-line bg-surface p-6 text-center">
       <StatusIllustration kind="serverDown" className="h-28 w-auto sm:h-32" />
       <p className="mt-4 rounded-md border border-danger/25 bg-primary-subtle px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider text-primary">

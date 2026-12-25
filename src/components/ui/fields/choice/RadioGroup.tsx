@@ -61,7 +61,7 @@ export function RadioGroup<T extends string | number>(props: RadioGroupProps<T>)
                 ],
                 segmented && [
                   'min-w-0 flex-1 justify-center rounded-md px-3 has-focus-visible:outline-2 has-focus-visible:outline-focus',
-                  checked ? 'bg-primary text-on-primary' : !off && 'hover:bg-subtle',
+                  checked ? 'bg-foreground text-surface' : !off && 'hover:bg-subtle',
                 ],
               )}
             >

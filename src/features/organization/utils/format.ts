@@ -8,3 +8,7 @@ export const formatDay = (iso: string) =>
 
 export const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'U';
+
+/** The address as it is printed: street, second line, then city, state and postal code. */
+export const addressLines = ({ street, line2, city, state, postalCode }: Record<'street' | 'line2' | 'city' | 'state' | 'postalCode', string>) =>
+  [street, line2, [city, [state, postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ')].map((line) => line.trim()).filter(Boolean);

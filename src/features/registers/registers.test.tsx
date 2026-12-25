@@ -8,7 +8,6 @@ import { ROUTES } from '@/config/routes';
 import { ApiError } from '@/services/api-error';
 import { openShop } from '@/test/open-shop';
 import { RegistersPage } from './pages/RegistersPage';
-import { SessionPage } from './pages/SessionPage';
 import { SessionsPage } from './pages/SessionsPage';
 import { registersService, type Register, type Session } from './services/registers.service';
 
@@ -28,13 +27,14 @@ beforeEach(() => {
   openShop();
   service.list.mockResolvedValue({ registers: [register()], branches });
   service.session.mockResolvedValue(open);
+  service.sessions.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
 });
 
 function show(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
-      <Routes><Route path={ROUTES.registers} element={<RegistersPage />} /><Route path={ROUTES.sessions} element={<SessionsPage />} /><Route path={ROUTES.session} element={<SessionPage />} /><Route path={ROUTES.posSession} element={<Link to="/channels/sessions/s1">Billing screen</Link>} /></Routes>
+      <Routes><Route path={ROUTES.registers} element={<RegistersPage />} /><Route path={ROUTES.sessions} element={<SessionsPage />} /><Route path={ROUTES.session} element={<SessionsPage />} /><Route path={ROUTES.posSession} element={<Link to="/channels/sessions/s1">Billing screen</Link>} /></Routes>
     </MemoryRouter></ConfirmProvider></QueryClientProvider>,
   );
   return userEvent.setup();

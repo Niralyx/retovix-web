@@ -53,7 +53,7 @@ export function CashMoveDialog({ sessionId, type, onClose }: { sessionId: string
         }}
       >
         <FormField control={form.control} name="amount" rules={{ validate: (value) => Boolean(value) || 'Enter the amount' }} render={(field) => <CurrencyInput {...field} label="Amount" currency={currency} min={0} hideStepper required />} />
-        <FormField control={form.control} name="reason" rules={{ validate: (value) => Boolean(value.trim()) || 'Write down the reason' }} render={(field) => <Input {...field} label="Reason" maxLength={200} required />} />
+        <FormField control={form.control} name="reason" rules={{ validate: (value) => Boolean(value.trim()) || 'Write down the reason' }} render={(field) => <Input {...field} label="Reason" placeholder="e.g. Tea for the staff" maxLength={200} required />} />
         <FormActions submitLabel="Save" onCancel={onClose} />
       </Form>
     </Modal>
@@ -79,7 +79,7 @@ export function CloseRegisterDialog({ session: { id, register }, onClose }: { se
           control={form.control} name="countedCash" rules={{ validate: (value) => value !== null || 'Enter the counted cash, or 0' }}
           render={(field) => <CurrencyInput {...field} label="Counted Cash" currency={currency} min={0} hideStepper required />}
         />
-        <FormField control={form.control} name="note" render={(field) => <Textarea {...field} label="Note" maxLength={500} />} />
+        <FormField control={form.control} name="note" render={(field) => <Textarea {...field} label="Note" placeholder="e.g. Why the cash is short or over" maxLength={500} />} />
         <FormActions submitLabel="Close Register" onCancel={onClose} />
       </Form>
     </Modal>
