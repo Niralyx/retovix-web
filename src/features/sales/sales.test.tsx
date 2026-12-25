@@ -216,9 +216,11 @@ it('takes one of two back as damaged, and prints the credit note', async () => {
   await user.click(screen.getByRole('button', { name: 'Save Return' }));
   expect(await screen.findByText('Write down the reason')).toBeVisible();
   await user.type(screen.getByRole('textbox', { name: /Reason/ }), 'Broken');
+  const quotes = service.quoteReturn.mock.calls.length;
   await user.click(screen.getByRole('button', { name: 'Save Return' }));
   expect(await screen.findByText('All of it was returned already')).toBeVisible();
-  await waitFor(() => expect(service.quoteReturn.mock.calls.length).toBeGreaterThan(1));
+  // The refund is calculated again after a refusal.
+  await waitFor(() => expect(service.quoteReturn.mock.calls.length).toBeGreaterThan(quotes));
   await user.click(screen.getByRole('button', { name: 'Save Return' }));
   const paper = within(await screen.findByRole('article', { name: 'Return C1/26-27/R0001' }));
   for (const text of ['Credit Note', sale.number, 'Tax 18% · Damaged', 'Paid back by Cash']) expect(paper.getByText(text)).toBeVisible();

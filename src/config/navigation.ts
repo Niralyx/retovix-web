@@ -68,9 +68,10 @@ const SHOP_AREAS: NavArea[] = [
   {
     id: 'reports', label: 'Reports', icon: BarChart3,
     items: [
-      { id: 'sales-reports', label: 'Sales reports', to: '/reports/sales', planned: 'Sales by day, product, cashier and store.' },
+      { id: 'sales-report', permission: 'report.view', label: 'Sales Report', to: ROUTES.salesReport },
+      { id: 'item-report', permission: 'report.view', label: 'Best-Selling Items', to: ROUTES.itemReport },
+      { id: 'tax-report', permission: 'report.view', label: 'Tax Report', to: ROUTES.taxReport },
       { id: 'stock-reports', label: 'Stock reports', to: '/reports/stock', planned: 'Stock value, low stock and slow products.' },
-      { id: 'tax-reports', label: 'Tax reports', to: '/reports/tax', planned: 'GST totals for your returns.' },
     ],
   },
 ];
