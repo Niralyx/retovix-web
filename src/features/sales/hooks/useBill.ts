@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Discount, PosItem } from '../services/sales.service';
+import type { Discount, HeldBill, PosItem } from '../services/sales.service';
 
 export interface BillLine {
   item: Omit<PosItem, 'thumbnail' | 'onHand'>;
@@ -57,6 +57,8 @@ export function useBill(sessionId: string) {
         return lines.length ? { ...old, lines } : { ...old, lines, discount: null };
       }),
       clear: () => setBill(emptyBill()),
+      /** A held bill goes on, as a new one. */
+      load: ({ lines, discount }: HeldBill) => setBill({ ...emptyBill(), discount, lines: lines.map(({ quantity, discount: own, ...item }) => ({ item, quantity, discount: own })) }),
     };
   }, []);
   return { bill, ...actions };

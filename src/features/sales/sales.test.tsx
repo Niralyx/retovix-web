@@ -4,18 +4,19 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
-import { Toaster } from '@/components/ui/toast';
+import { toast, Toaster } from '@/components/ui/toast';
 import { ROUTES } from '@/config/routes';
 import { registersService, type Registers } from '@/features/registers/services/registers.service';
 import { ApiError } from '@/services/api-error';
-import { openShop } from '@/test/open-shop';
+import { CASHIER, openShop } from '@/test/open-shop';
+import { BillingPreferencesPage } from './pages/BillingPreferencesPage';
 import { InvoicePage } from './pages/InvoicePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { PosEntryPage, PosPage } from './pages/PosPage';
 import { ReturnFormPage } from './pages/ReturnFormPage';
 import { ReturnPage } from './pages/ReturnPage';
 import { ReturnsPage } from './pages/ReturnsPage';
-import { salesService, type PosItem, type QuoteRequest, type Sale, type SaleReturn } from './services/sales.service';
+import { salesService, type HeldRow, type PosItem, type QuoteRequest, type Sale, type SaleReturn } from './services/sales.service';
 import { cashSuggestions } from './utils/sales-text';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -26,24 +27,26 @@ const soap: PosItem = { variantId: 'v1', name: 'Soap', sku: 'SOAP', unit: 'Piece
 const rice: PosItem = { variantId: 'v2', name: 'Rice', sku: 'RICE', unit: 'Kilogram', decimals: 3, price: 90, onHand: 0, thumbnail: null };
 const sale: Sale = {
   id: 's1', number: 'C1/26-27/00001', title: 'Tax Invoice', soldAt: '2026-12-25T06:00:00Z', branch: 'Main', register: 'Counter 1', cashier: 'Asha', seller: { name: 'Siva Mart', legalName: 'Siva Foods', address: ['1 Main Road'], phone: '', taxNumber: '33AABCS1429B1ZS' },
-  subtotal: 91, discount: 0, taxInclusive: true, taxes: [{ name: 'CGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }, { name: 'SGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }], tax: 13.88, total: 91,
-  lines: [{ name: 'Soap', sku: 'SOAP', unit: 'Piece', hsnCode: '3401', variantId: 'v1', decimals: 0, returned: 0, returnable: true, counted: true, quantity: 2, price: 45.5, amount: 91, discount: 0, taxRatePercent: 18 }], payments: [{ method: 'cash', amount: 91, reference: '' }], received: 100, change: 9, returns: [],
+  subtotal: 91, discount: 0, taxInclusive: true, taxes: [{ name: 'CGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }, { name: 'SGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }], tax: 13.88, rounding: 0, total: 91,
+  lines: [{ name: 'Soap', sku: 'SOAP', unit: 'Piece', hsnCode: '3401', variantId: 'v1', decimals: 0, returned: 0, returnable: true, counted: true, quantity: 2, price: 45.5, amount: 91, discount: 0, taxRatePercent: 18 }], payments: [{ method: 'cash', amount: 91, reference: '' }], received: 100, change: 9, returns: [], cancelled: null, cancellable: true,
 };
 /** Stands in for the server, only for soap and a percent on the bill. */
 const quote = ({ lines, discount }: QuoteRequest) => {
   const quantity = lines[0]?.quantity ?? 0;
   const subtotal = quantity * 45.5;
   const off = discount ? (subtotal * discount.value) / 100 : 0;
-  return Promise.resolve({ subtotal, discount: off, taxInclusive: true, taxes: [], tax: 0, total: subtotal - off, lines: [{ variantId: 'v1', price: 45.5, amount: subtotal, discount: off, net: subtotal, onHand: 3 }] });
+  return Promise.resolve({ subtotal, discount: off, taxInclusive: true, taxes: [], tax: 0, rounding: 0, total: subtotal - off, lines: [{ variantId: 'v1', price: 45.5, amount: subtotal, discount: off, net: subtotal, onHand: 3 }] });
 };
 
 beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
+  toast.dismiss();
   openShop();
   service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food' }], tax: 'charged' });
   service.items.mockResolvedValue({ items: [soap, rice], total: 2, page: 1, pageSize: 24 });
   service.quote.mockImplementation(quote);
+  service.held.mockResolvedValue({ items: [] });
   service.checkout.mockResolvedValue(sale);
 });
 
@@ -54,7 +57,7 @@ function show(path = '/pos/x1') {
       <Routes>
         <Route path={ROUTES.pos} element={<PosEntryPage />} /><Route path={ROUTES.posSession} element={<PosPage />} /><Route path={ROUTES.registers} element={<p>Registers page</p>} />
         <Route path={ROUTES.invoices} element={<InvoicesPage />} /><Route path={ROUTES.invoice} element={<InvoicePage />} />
-        <Route path={ROUTES.newReturn} element={<ReturnFormPage />} /><Route path={ROUTES.returns} element={<ReturnsPage />} /><Route path={ROUTES.return} element={<ReturnPage />} />
+        <Route path={ROUTES.billingPreferences} element={<BillingPreferencesPage />} /><Route path={ROUTES.newReturn} element={<ReturnFormPage />} /><Route path={ROUTES.returns} element={<ReturnsPage />} /><Route path={ROUTES.return} element={<ReturnPage />} />
       </Routes>
     </MemoryRouter><Toaster /></ConfirmProvider></QueryClientProvider>,
   );
@@ -176,11 +179,12 @@ it('finds the open register, or sends to the registers', async () => {
 });
 
 it('lists invoices and shows one as a receipt', async () => {
-  service.list.mockResolvedValue({ items: [{ id: 's1', number: sale.number, soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', itemsCount: 1, methods: ['cash', 'upi'], total: 91, refunded: 45.5 }], total: 1, page: 1, pageSize: 25 });
+  service.list.mockResolvedValue({ items: [{ id: 's1', number: sale.number, soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', itemsCount: 1, methods: ['cash', 'upi'], total: 91, refunded: 45.5, cancelled: false }, { id: 's2', number: 'C1/26-27/00002', soldAt: sale.soldAt, branch: 'Main', register: 'Counter 1', cashier: 'Asha', itemsCount: 1, methods: ['card'], total: 20, refunded: 0, cancelled: true }], total: 1, page: 1, pageSize: 25 });
   service.get.mockResolvedValue(sale);
   const user = show('/sales/invoices');
   expect(await screen.findByText('Cash, UPI')).toBeVisible();
   expect(screen.getByText('₹45.50 returned')).toBeVisible();
+  expect(within(screen.getByRole('row', { name: /00002/ })).getByText('Cancelled')).toBeVisible();
   await user.click(screen.getByRole('link', { name: sale.number }));
   const receipt = within(await screen.findByRole('article', { name: `Bill ${sale.number}` }));
   for (const text of ['Tax Invoice', 'GSTIN: 33AABCS1429B1ZS', 'HSN 3401 · Tax 18%', 'CGST 9% on ₹77.12', 'Tax included in the total']) expect(receipt.getByText(text)).toBeVisible();
@@ -193,7 +197,7 @@ it('takes one of two back as damaged, and prints the credit note', async () => {
   };
   vi.spyOn(registersService, 'list').mockResolvedValue({ registers: [{ name: 'Counter 1', session: { id: 'x1' } }], branches: [] } as unknown as Registers);
   service.get.mockResolvedValue({ ...sale, lines: [...sale.lines, { ...(sale.lines[0] as Sale['lines'][number]), variantId: 'v3', name: 'Gift Card', returnable: false }] });
-  service.quoteReturn.mockResolvedValue({ subtotal: 45.5, discount: 0, taxInclusive: true, taxes: [], tax: 6.94, total: 45.5 });
+  service.quoteReturn.mockResolvedValue({ subtotal: 45.5, discount: 0, taxInclusive: true, taxes: [], tax: 6.94, rounding: 0, total: 45.5 });
   service.saveReturn.mockRejectedValueOnce(new ApiError('Check the marked fields.', { kind: 'http', status: 400, fieldErrors: { 'lines.0.quantity': 'All of it was returned already' } })).mockResolvedValue(note);
   service.getReturn.mockResolvedValue(note);
   const user = show('/sales/invoices/s1');
@@ -224,6 +228,106 @@ it('lists returns with their bills', async () => {
   expect(await screen.findByRole('link', { name: 'C1/26-27/R0001' })).toHaveAttribute('href', '/sales/returns/n1');
   expect(screen.getByRole('link', { name: sale.number })).toHaveAttribute('href', '/sales/invoices/s1');
   expect(screen.getByText('UPI')).toBeVisible();
+});
+
+const row: HeldRow = { id: 'h1', name: 'Blue shirt', heldAt: sale.soldAt, register: 'Counter 2', cashier: 'Ravi', itemsCount: 1, total: 81.9 };
+
+it('puts a bill on hold for the next customer', async () => {
+  service.hold.mockRejectedValueOnce(new ApiError('Could not reach the server.', { kind: 'network' })).mockResolvedValue(row);
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  await user.click(await tile(/^Soap/));
+  await waitFor(() => expect(screen.getByRole('button', { name: /^Hold/ })).toBeEnabled());
+  await user.keyboard('{F8}');
+  const dialog = within(await screen.findByRole('dialog', { name: 'Hold this bill' }));
+  await waitFor(() => expect(dialog.getByRole('textbox', { name: /Name or note/ })).toHaveFocus());
+  await user.keyboard(' Blue shirt{Enter}');
+  expect(await dialog.findByText('Could not reach the server.')).toBeVisible();
+  // Behind the dialog, nothing is lost.
+  expect(screen.getByRole('spinbutton', { name: 'Quantity of Soap', hidden: true })).toHaveValue('1');
+  service.held.mockResolvedValue({ items: [row] });
+  await user.click(dialog.getByRole('button', { name: 'Hold Bill' }));
+  expect(await screen.findByText('The bill is empty')).toBeVisible();
+  const [first, second] = service.hold.mock.calls;
+  expect(first).toEqual([{ sessionId: 'x1', discount: null, lines: [{ variantId: 'v1', quantity: 1, discount: null }], name: 'Blue shirt' }, expect.any(String)]);
+  expect(second?.[1]).toBe(first?.[1]);
+  expect((await screen.findAllByRole('button', { name: 'Held Bills (1)' })).length).toBeGreaterThan(0);
+});
+
+it('takes a held bill back with its discounts, and deletes one', async () => {
+  service.held.mockResolvedValue({ items: [row, { ...row, id: 'h2', name: '' }] });
+  service.resume.mockRejectedValueOnce(new ApiError('Another cashier has taken this bill already.', { kind: 'http', status: 409, code: 'HELD_BILL_TAKEN' }))
+    .mockResolvedValue({ discount: { type: 'percent', value: 10 }, lines: [{ variantId: 'v1', name: 'Soap', sku: 'SOAP', unit: 'Piece', decimals: 0, price: 45.5, quantity: 2, discount: null }] });
+  const user = show();
+  await user.click((await screen.findAllByRole('button', { name: 'Held Bills (2)' }))[0] as HTMLElement);
+  const dialog = within(await screen.findByRole('dialog', { name: 'Held bills' }));
+  await user.click(await dialog.findByRole('button', { name: /^Delete Bill of/ }));
+  await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(service.deleteHeld).toHaveBeenCalledWith('h2'));
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  await user.click(dialog.getByRole('button', { name: 'Take back Blue shirt' }));
+  expect((await screen.findAllByText('Another cashier has taken this bill already.')).length).toBeGreaterThan(0);
+  await user.click(dialog.getByRole('button', { name: 'Take back Blue shirt' }));
+  expect(await quantity()).toHaveValue('2');
+  expect(await screen.findByRole('button', { name: 'Bill discount (10%)' })).toBeVisible();
+  expect(service.resume.mock.calls[0]).toEqual(service.resume.mock.calls[1]);
+  // One bill at a time: it has to wait or be paid first.
+  expect(screen.queryByRole('button', { name: /^Held Bills/ })).toBeNull();
+});
+
+it('shows what rounding adds, on the bill and on paper', async () => {
+  service.quote.mockImplementation(async (request) => ({ ...(await quote(request)), rounding: 0.5, total: 46 }));
+  service.checkout.mockResolvedValue({ ...sale, rounding: -0.4, total: 45 });
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  await user.click(await tile(/^Soap/));
+  expect((await screen.findByText('Round off')).nextSibling).toHaveTextContent('+₹0.50');
+  await waitFor(async () => expect(await pay()).toBeEnabled());
+  await user.click(await pay());
+  await user.click(within(await screen.findByRole('dialog', { name: 'Payment' })).getByRole('button', { name: 'Complete Sale' }));
+  await screen.findByRole('dialog', { name: /is saved/ });
+  expect(service.checkout.mock.calls[0]?.[0]).toMatchObject({ expectedTotal: 46, payments: [{ method: 'cash', amount: 46 }] });
+  expect(screen.getByText('Round off').nextSibling).toHaveTextContent('-₹0.40');
+});
+
+it('cancels a bill with a reason, only for who may do it', async () => {
+  service.get.mockResolvedValue({ ...sale, payments: [{ method: 'cash', amount: 41, reference: '' }, { method: 'upi', amount: 50, reference: '' }] });
+  const user = show('/sales/invoices/s1');
+  await user.click(await screen.findByRole('button', { name: 'Cancel Bill' }));
+  const dialog = within(await screen.findByRole('dialog', { name: `Cancel bill ${sale.number}?` }));
+  expect(dialog.getByText(/₹41.00 by Cash, ₹50.00 by UPI/)).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Cancel Bill' }));
+  expect(await dialog.findByText('Write down the reason')).toBeVisible();
+  expect(service.cancel).not.toHaveBeenCalled();
+  service.cancel.mockRejectedValueOnce(new ApiError('There is not enough cash in the register to give the money back.', { kind: 'http', status: 409, code: 'REGISTER_CASH_SHORT' }));
+  await user.type(dialog.getByRole('textbox', { name: /Reason/ }), 'Billed twice');
+  await user.click(dialog.getByRole('button', { name: 'Cancel Bill' }));
+  expect(await dialog.findByText(/not enough cash/)).toBeVisible();
+  const cancelled = { ...sale, cancellable: false, cancelled: { at: sale.soldAt, by: 'Asha', reason: 'Billed twice' } };
+  service.cancel.mockResolvedValue(cancelled);
+  service.get.mockResolvedValue(cancelled);
+  await user.click(dialog.getByRole('button', { name: 'Cancel Bill' }));
+  expect(await screen.findByText('This bill is cancelled')).toBeVisible();
+  expect(service.cancel).toHaveBeenLastCalledWith('s1', 'Billed twice');
+  expect(within(screen.getByRole('article', { name: `Bill ${sale.number}` })).getByText('Cancelled')).toBeVisible();
+  for (const name of ['Return', 'Cancel Bill']) expect(screen.queryByRole('button', { name })).toBeNull();
+
+  cleanup();
+  openShop(CASHIER);
+  service.get.mockResolvedValue(sale);
+  show('/sales/invoices/s1');
+  expect(await screen.findByRole('button', { name: 'Print' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Cancel Bill' })).toBeNull();
+});
+
+it('switches the rounding off', async () => {
+  service.settings.mockResolvedValue({ roundTotal: true });
+  service.saveSettings.mockResolvedValue({ roundTotal: false });
+  const user = show('/settings/billing-preferences');
+  await user.click(await screen.findByRole('switch', { name: 'Round the total' }));
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: false }));
+  expect((await screen.findAllByText('Billing preferences saved.')).length).toBeGreaterThan(0);
 });
 
 it('suggests the notes that customers give', () => {

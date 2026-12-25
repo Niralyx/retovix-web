@@ -1,8 +1,8 @@
-import { ChevronLeft, Wallet } from 'lucide-react';
+import { ChevronLeft, ListRestart, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView, EmptyState, OfflineBanner } from '@/components/shared/states';
-import { Button } from '@/components/ui/button';
+import { Button, type ButtonProps } from '@/components/ui/button';
 import { PageLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
@@ -11,12 +11,14 @@ import { useMoney } from '@/features/onboarding';
 import { useRegisters } from '@/features/registers';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { BillPanel } from '../components/BillPanel';
+import { HeldBillsDialog } from '../components/HeldBillsDialog';
+import { HoldDialog } from '../components/HoldDialog';
 import { ItemPicker } from '../components/ItemPicker';
 import { PaymentDialog } from '../components/PaymentDialog';
 import { SaleDoneDialog } from '../components/SaleDoneDialog';
 import { useBill } from '../hooks/useBill';
 import { useFunctionKey } from '../hooks/useFunctionKey';
-import { useCheckout, usePosStart, useQuote } from '../hooks/useSales';
+import { useCheckout, useHeldBills, useHoldBill, usePosStart, useQuote } from '../hooks/useSales';
 import type { PaymentRequest, PosStart, Sale } from '../services/sales.service';
 
 /** "Billing" in the menu: straight to the open register, or to the registers to open or choose one. */
@@ -64,6 +66,10 @@ function Billing({ start }: { start: PosStart }) {
   const bill = useBill(sessionId);
   const [side, setSide] = useState<'items' | 'bill'>('items');
   const [paying, setPaying] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const waiting = useHeldBills(sessionId).data?.items.length ?? 0;
+  const holdBill = useHoldBill();
   const [done, setDone] = useState<Sale | null>(null);
   const checkout = useCheckout();
 
@@ -76,6 +82,10 @@ function Billing({ start }: { start: PosStart }) {
   const ready = Boolean(request && data && inStock && !quote.isFetching && !quote.isPlaceholderData && !quote.error);
   const pay = () => { if (ready) setPaying(true); };
   useFunctionKey('F9', pay);
+  /** Also what is out of stock can wait. */
+  const canHold = Boolean(request && data && !quote.isPlaceholderData && !quote.error);
+  const hold = () => { if (canHold) setHolding(true); };
+  useFunctionKey('F8', hold);
 
   const save = async (payments: PaymentRequest[]) => {
     if (!request || !data) return;
@@ -94,7 +104,17 @@ function Billing({ start }: { start: PosStart }) {
     }
   };
 
+  const saveHeld = async (name: string) => {
+    if (!request) return;
+    await holdBill.mutateAsync({ request: { ...request, name }, billId: id });
+    toast.success('The bill is on hold.');
+    setHolding(false);
+    setSide('items');
+    bill.clear();
+  };
+
   const count = lines.length;
+  const heldButton = (props: ButtonProps) => waiting > 0 && <Button variant="outline" leftIcon={ListRestart} onClick={() => setChoosing(true)} {...props}>Held Bills ({waiting})</Button>;
   return (
     <>
       <div className="flex min-h-0 flex-1">
@@ -105,10 +125,22 @@ function Billing({ start }: { start: PosStart }) {
               <Button size="lg" fullWidth className="tabular-nums" onClick={() => setSide('bill')}>View Bill ({count}){data && ` · ${format(data.total)}`}</Button>
             </div>
           )}
+          {count === 0 && waiting > 0 && <div className="border-t border-line bg-surface p-3 lg:hidden">{heldButton({ size: 'lg', fullWidth: true })}</div>}
         </div>
-        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} onPay={pay} onBack={() => setSide('items')} className={side === 'bill' ? 'flex' : 'hidden lg:flex'} />
+        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} onPay={pay} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' ? 'flex' : 'hidden lg:flex'} />
       </div>
       {paying && data && <PaymentDialog total={data.total} busy={checkout.isPending} onPay={save} onClose={() => setPaying(false)} />}
+      {holding && <HoldDialog onHold={saveHeld} onClose={() => setHolding(false)} />}
+      {choosing && (
+        <HeldBillsDialog
+          sessionId={sessionId} onClose={() => setChoosing(false)}
+          onResume={(held) => {
+            bill.load(held);
+            setChoosing(false);
+            setSide('bill');
+          }}
+        />
+      )}
       {done && <SaleDoneDialog sale={done} onClose={() => setDone(null)} />}
     </>
   );

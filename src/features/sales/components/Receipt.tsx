@@ -4,7 +4,7 @@ import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { formatMoment } from '@/utils/date';
 import type { Sale, SaleReturn, SoldLine, Totals } from '../services/sales.service';
-import { formatQuantity, METHOD_LABELS } from '../utils/sales-text';
+import { formatQuantity, METHOD_LABELS, signed } from '../utils/sales-text';
 
 const row = 'flex justify-between gap-3';
 const part = 'border-t border-dashed border-foreground py-2 tabular-nums';
@@ -15,13 +15,14 @@ interface PaperProps {
   /** Below the number: date, and the bill of a return. */
   facts: [string, string][];
   totalLabel: string;
+  cancelled?: boolean;
   /** How the money moved. */
   children: ReactNode;
   className?: string | undefined;
 }
 
 /** What a bill and a credit note share, for paper that is 80 mm wide. */
-function Paper({ document: { seller, title, number, register, cashier, lines, subtotal, discount, taxInclusive, taxes, total }, label, facts, totalLabel, children, className }: PaperProps) {
+function Paper({ document: { seller, title, number, register, cashier, lines, subtotal, discount, taxInclusive, taxes, rounding, total }, label, facts, totalLabel, cancelled, children, className }: PaperProps) {
   const { format } = useMoney();
   const taxRows = taxes.map(({ name, ratePercent, taxable, amount }) => <p key={`${name}-${ratePercent}`} className={row}><span>{name} {ratePercent}% on {format(taxable)}</span><span>{format(amount)}</span></p>);
   return (
@@ -33,6 +34,7 @@ function Paper({ document: { seller, title, number, register, cashier, lines, su
         {seller.phone && <p>Phone: {seller.phone}</p>}
         {seller.taxNumber && <p>{`GSTIN: ${seller.taxNumber}`}</p>}
         <p className="mt-2 border-y border-dashed border-foreground py-1 font-semibold uppercase">{title}</p>
+        {cancelled && <p className="mt-2 border-2 border-foreground py-1 text-base font-semibold uppercase">Cancelled</p>}
       </header>
       <div className="py-2">
         <p className={row}><span>No.</span><span className="font-medium">{number}</span></p>
@@ -52,6 +54,7 @@ function Paper({ document: { seller, title, number, register, cashier, lines, su
         <p className={row}><span>Subtotal</span><span>{format(subtotal)}</span></p>
         {discount > 0 && <p className={row}><span>Discount</span><span>-{format(discount)}</span></p>}
         {!taxInclusive && taxRows}
+        {rounding !== 0 && <p className={row}><span>Round off</span><span>{signed(rounding, format)}</span></p>}
         <p className={cn(row, 'mt-1 border-t border-foreground pt-1 text-base font-semibold')}><span>{totalLabel}</span><span>{format(total)}</span></p>
       </div>
       {taxInclusive && taxes.length > 0 && <div className={part}><p className="font-medium">Tax included in the total</p>{taxRows}</div>}
@@ -62,14 +65,14 @@ function Paper({ document: { seller, title, number, register, cashier, lines, su
 
 export function Receipt({ sale, className }: { sale: Sale; className?: string }) {
   const { format } = useMoney();
-  const { number, soldAt, payments, received, change } = sale;
+  const { number, soldAt, payments, received, change, cancelled } = sale;
   return (
-    <Paper document={sale} label={`Bill ${number}`} facts={[['Date', formatMoment(soldAt)]]} totalLabel="Total" className={className}>
+    <Paper document={sale} label={`Bill ${number}`} facts={[['Date', formatMoment(soldAt)]]} totalLabel="Total" cancelled={Boolean(cancelled)} className={className}>
       <div className={part}>
         {payments.map(({ method, amount, reference }) => <p key={method} className={row}><span className="break-all">{METHOD_LABELS[method]}{reference && ` (${reference})`}</span><span>{format(amount)}</span></p>)}
         {change > 0 && <><p className={row}><span>Received</span><span>{format(received)}</span></p><p className={row}><span>Change</span><span>{format(change)}</span></p></>}
       </div>
-      <p className="border-t border-dashed border-foreground pt-2 text-center">Thank you. Please visit again.</p>
+      {!cancelled && <p className="border-t border-dashed border-foreground pt-2 text-center">Thank you. Please visit again.</p>}
     </Paper>
   );
 }

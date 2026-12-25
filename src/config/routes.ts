@@ -44,6 +44,7 @@ export const ROUTES = {
   businessProfile: '/settings/business/profile',
   subscription: '/settings/business/subscription',
   storePreferences: '/settings/store-preferences',
+  billingPreferences: '/settings/billing-preferences',
   users: '/settings/users',
   inviteUsers: '/settings/users/invite',
   roles: '/settings/roles',

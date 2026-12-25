@@ -47,7 +47,7 @@ export function InvoicesPage() {
                 </tr>
               </thead>
               <tbody>
-                {items.map(({ id, number, soldAt, branch, register, cashier, itemsCount, methods, total: sum, refunded }) => {
+                {items.map(({ id, number, soldAt, branch, register, cashier, itemsCount, methods, total: sum, refunded, cancelled }) => {
                   const paid = methods.map((method) => METHOD_LABELS[method]).join(', ');
                   return (
                     <tr key={id} className="border-b border-line hover:bg-page">
@@ -57,7 +57,7 @@ export function InvoicesPage() {
                       </td>
                       <td className={`${cell} hidden md:table-cell`}>{formatMoment(soldAt)}<p className="text-xs text-muted">{cashier}</p></td>
                       <td className={`${cell} hidden lg:table-cell`}>{register}<p className="text-xs text-muted">{branch}</p></td>
-                      <td className={`${amount} hidden lg:table-cell`}>{itemsCount}</td><td className={`${cell} hidden md:table-cell`}>{paid}</td><td className={`${amount} font-medium md:pe-6`}>{format(sum)}{refunded > 0 && <p className="text-xs font-normal text-muted">{refunded < sum ? `${format(refunded)} returned` : 'Returned'}</p>}</td>
+                      <td className={`${amount} hidden lg:table-cell`}>{itemsCount}</td><td className={`${cell} hidden md:table-cell`}>{paid}</td><td className={`${amount} font-medium md:pe-6`}><span className={cancelled ? 'text-muted line-through' : undefined}>{format(sum)}</span>{cancelled && <p className="text-xs font-normal text-danger">Cancelled</p>}{refunded > 0 && <p className="text-xs font-normal text-muted">{refunded < sum ? `${format(refunded)} returned` : 'Returned'}</p>}</td>
                     </tr>
                   );
                 })}

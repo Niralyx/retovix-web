@@ -47,7 +47,7 @@ function Preferences({ state: { modules, businessType } }: { state: OnboardingSt
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium">{name}{suggested && <Badge variant="info">Suggested</Badge>}</p>
                 <p className="mt-1 text-sm text-muted">{description}</p>
               </div>
-              <Switch label={name} hideLabel value={enabled.includes(code)} onChange={(on) => setEnabled(on ? [...enabled, code] : enabled.filter((other) => other !== code))} />
+              <div className="shrink-0"><Switch label={name} hideLabel value={enabled.includes(code)} onChange={(on) => setEnabled(on ? [...enabled, code] : enabled.filter((other) => other !== code))} /></div>
             </li>
           ))}
         </ul>

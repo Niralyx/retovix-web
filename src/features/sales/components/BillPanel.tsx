@@ -1,5 +1,5 @@
-import { ChevronLeft, ReceiptText, Tag, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronLeft, Pause, ReceiptText, Tag, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useConfirm } from '@/components/shared/confirm';
 import { EmptyState } from '@/components/shared/states';
@@ -14,7 +14,7 @@ import { ApiError, getErrorMessage } from '@/services/api-error';
 import type { BillLine, useBill } from '../hooks/useBill';
 import type { useQuote } from '../hooks/useSales';
 import type { Discount, PosStart, Quote } from '../services/sales.service';
-import { formatQuantity } from '../utils/sales-text';
+import { formatQuantity, signed } from '../utils/sales-text';
 import { DiscountDialog } from './DiscountDialog';
 
 const row = 'flex items-baseline justify-between gap-3';
@@ -28,12 +28,16 @@ interface BillPanelProps {
   /** The totals belong to what is shown, and everything is in stock. */
   ready: boolean;
   onPay: () => void;
+  /** Undefined: the bill is not ready for it. */
+  onHold: (() => void) | undefined;
+  /** The way to the bills on hold, while this one is empty. */
+  held: ReactNode;
   /** Phones show the items or the bill. */
   onBack: () => void;
   className?: string;
 }
 
-export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, remove, clear }, quote, tax, ready, onPay, onBack, className }: BillPanelProps) {
+export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, remove, clear }, quote, tax, ready, onPay, onHold, held, onBack, className }: BillPanelProps) {
   const { format } = useMoney();
   const canSetTax = usePermission().can('business.manage');
   const confirm = useConfirm();
@@ -50,14 +54,18 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
       <header className="flex min-h-14 items-center gap-2 border-b border-line px-3 md:px-4">
         <IconButton icon={ChevronLeft} label="Back to items" className="lg:hidden" onClick={onBack} />
         <h2 className="text-base font-medium">Current Bill</h2>
-        {lines.length > 0 && (
-          <Button
-            variant="ghost" size="sm" leftIcon={Trash2} className="ms-auto"
-            onClick={() => void confirm({ title: 'Clear this bill?', message: 'All its items are removed. Nothing was saved yet.', confirmLabel: 'Clear', variant: 'danger', onConfirm: clear })}
-          >
-            Clear
-          </Button>
-        )}
+        <div className="ms-auto flex">
+          {!lines.length && held}
+          {lines.length > 0 && <Button variant="ghost" size="sm" leftIcon={Pause} disabled={!onHold} onClick={onHold}>Hold<span className="hidden font-normal lg:inline">(F8)</span></Button>}
+          {lines.length > 0 && (
+            <Button
+              variant="ghost" size="sm" leftIcon={Trash2}
+              onClick={() => void confirm({ title: 'Clear this bill?', message: 'All its items are removed. Nothing was saved yet.', confirmLabel: 'Clear', variant: 'danger', onConfirm: clear })}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
       </header>
       <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto">
         {lines.length ? (
@@ -85,6 +93,7 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
               {data && data.discount > 0 && <span><span className="sr-only">All discounts: </span>-{format(data.discount)}</span>}
             </p>
             {data?.taxes.map(({ name, ratePercent, amount }) => <p key={`${name}-${ratePercent}`} className={cn(row, 'text-muted')}><span>{name} {ratePercent}%{data.taxInclusive && ' (included)'}</span><span>{format(amount)}</span></p>)}
+            {data && data.rounding !== 0 && <p className={cn(row, 'text-muted')}><span>Round off</span><span>{signed(data.rounding, format)}</span></p>}
             {tax === 'no_gstin' && <p className="text-xs text-muted">No GST is charged, because this business has no GSTIN. {canSetTax && <Link to={ROUTES.gstSettings} className={link}>GST settings</Link>}</p>}
           </div>
           <Button size="lg" fullWidth disabled={!ready} onClick={onPay} className="text-base tabular-nums">

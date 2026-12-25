@@ -1,5 +1,5 @@
 import { keepPreviousData, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { salesService, type CheckoutRequest, type PosItemsQuery, type QuoteRequest, type ReturnLine, type ReturnRequest, type SalesQuery } from '../services/sales.service';
+import { salesService, type BillingSettings, type CheckoutRequest, type PosItemsQuery, type QuoteRequest, type ReturnLine, type ReturnRequest, type SalesQuery } from '../services/sales.service';
 
 const QUOTE_DELAY_MS = 150;
 
@@ -39,9 +39,39 @@ export function useCheckout() {
   });
 }
 
+/** The bills on hold of the store of this register. */
+export const useHeldBills = (sessionId: string) => useQuery({ queryKey: ['pos', 'held', sessionId], queryFn: ({ signal }) => salesService.held(sessionId, signal) });
+
+function useChangeHeld<V, T>(mutationFn: (values: V) => Promise<T>) {
+  const client = useQueryClient();
+  // After an error too: another cashier may have been faster.
+  return useMutation({ mutationFn, onSettled: () => client.invalidateQueries({ queryKey: ['pos', 'held'] }) });
+}
+export const useHoldBill = () => useChangeHeld(({ request, billId }: { request: QuoteRequest & { name: string }; billId: string }) => salesService.hold(request, billId));
+export const useResumeBill = () => useChangeHeld(({ id, requestId }: { id: string; requestId: string }) => salesService.resume(id, requestId));
+export const useDeleteHeldBill = () => useChangeHeld((id: string) => salesService.deleteHeld(id));
+
+export const useBillingSettings = () => useQuery({ queryKey: ['billing-settings'], queryFn: ({ signal }) => salesService.settings(signal) });
+
+export function useSaveBillingSettings() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: (settings: BillingSettings) => salesService.saveSettings(settings), onSuccess: (saved) => client.setQueryData(['billing-settings'], saved) });
+}
+
 export const useSales = (query: SalesQuery) => useQuery({ queryKey: ['sales', 'list', query], queryFn: ({ signal }) => salesService.list(query, signal), placeholderData: keepPreviousData });
 
 export const useSale = (id: string) => useQuery({ queryKey: ['sales', 'one', id], queryFn: ({ signal }) => salesService.get(id, signal) });
+
+export function useCancelSale(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) => salesService.cancel(id, reason),
+    // After an error too: something came back, or the register was closed.
+    onSettled: () => {
+      for (const queryKey of [['sales'], ['pos', 'items'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
+    },
+  });
+}
 
 export function useSaveReturn(saleId: string) {
   const client = useQueryClient();

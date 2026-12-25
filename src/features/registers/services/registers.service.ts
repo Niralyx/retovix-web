@@ -39,8 +39,9 @@ export interface SessionRow {
 export interface Session extends SessionRow {
   moves: { type: 'in' | 'out'; amount: number; reason: string; at: string; by: string }[];
   note: string;
-  /** Bills of this session. */
+  /** Bills of this session, without the cancelled ones. */
   salesCount: number;
+  cancelledCount: number;
   /** Null while the register is open. */
   cashSales: number | null;
   returnsCount: number;

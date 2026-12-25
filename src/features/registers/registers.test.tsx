@@ -19,7 +19,7 @@ const service = vi.mocked(registersService);
 const branches = [{ id: 'b1', name: 'Main' }];
 const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', active: true, used: false, session: null, ...changes });
 const open: Session = {
-  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cashSales: null, returnsCount: 0, cashRefunds: null,
+  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cancelledCount: 0, cashSales: null, returnsCount: 0, cashRefunds: null,
 };
 const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, cashSales: 0, cashRefunds: 0, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
 

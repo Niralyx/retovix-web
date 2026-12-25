@@ -52,11 +52,31 @@ export interface Totals {
   taxInclusive: boolean;
   taxes: { name: string; ratePercent: number; taxable: number; amount: number }[];
   tax: number;
+  /** Added to reach a round total, or less than 0. */
+  rounding: number;
   total: number;
 }
 export interface Quote extends Totals {
   /** `net` is the line after its own discount. */
   lines: { variantId: string; price: number; amount: number; discount: number; net: number; onHand: number | null }[];
+}
+/** A bill that waits for its store. */
+export interface HeldRow {
+  id: string;
+  name: string;
+  heldAt: string;
+  register: string;
+  cashier: string;
+  itemsCount: number;
+  /** At the prices of that moment. */
+  total: number;
+}
+export interface HeldBill {
+  lines: (Omit<PosItem, 'thumbnail' | 'onHand' | 'price'> & { price: number; quantity: number; discount: Discount | null })[];
+  discount: Discount | null;
+}
+export interface BillingSettings {
+  roundTotal: boolean;
 }
 export interface PaymentRequest {
   method: PaymentMethod;
@@ -104,6 +124,9 @@ export interface Sale extends Totals {
   received: number;
   change: number;
   returns: { id: string; number: string; returnedAt: string; total: number }[];
+  cancelled: { at: string; by: string; reason: string } | null;
+  /** Of today, its register is still open, and nothing came back. */
+  cancellable: boolean;
 }
 
 export interface ReturnLine {
@@ -160,6 +183,7 @@ export interface SaleRow {
   total: number;
   /** Paid back for returns. */
   refunded: number;
+  cancelled: boolean;
 }
 export interface SalePage {
   items: SaleRow[];
@@ -183,8 +207,17 @@ export const salesService = {
   quote: (request: QuoteRequest, signal?: AbortSignal) => data(api.post<ApiAnswer<Quote>>('/tenant/pos/quote', request, { signal })),
   /** The same `billId` never bills twice. */
   checkout: (request: CheckoutRequest, billId: string) => data(api.post<ApiAnswer<Sale>>('/tenant/pos/checkout', request, { headers: { 'Idempotency-Key': billId } })),
+  held: (sessionId: string, signal?: AbortSignal) => data(api.get<ApiAnswer<{ items: HeldRow[] }>>('/tenant/pos/held', { query: { sessionId }, signal })),
+  /** Holding the same `billId` again replaces it. */
+  hold: (request: QuoteRequest & { name: string }, billId: string) => data(api.post<ApiAnswer<HeldRow>>('/tenant/pos/held', request, { headers: { 'Idempotency-Key': billId } })),
+  /** Only one cashier gets it; the same `requestId` gets it again. */
+  resume: (id: string, requestId: string) => data(api.post<ApiAnswer<HeldBill>>(`/tenant/pos/held/${encodeURIComponent(id)}/resume`, undefined, { headers: { 'Idempotency-Key': requestId } })),
+  deleteHeld: (id: string) => api.delete(`/tenant/pos/held/${encodeURIComponent(id)}`),
+  settings: (signal?: AbortSignal) => data(api.get<ApiAnswer<BillingSettings>>('/tenant/billing-settings', { signal })),
+  saveSettings: (settings: BillingSettings) => data(api.put<ApiAnswer<BillingSettings>>('/tenant/billing-settings', settings)),
   list: (query: SalesQuery, signal?: AbortSignal) => data(api.get<ApiAnswer<SalePage>>('/tenant/sales', { query: { ...query }, signal })),
   get: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<Sale>>(`/tenant/sales/${encodeURIComponent(id)}`, { signal })),
+  cancel: (id: string, reason: string) => data(api.post<ApiAnswer<Sale>>(`/tenant/sales/${encodeURIComponent(id)}/cancel`, { reason })),
   quoteReturn: (saleId: string, lines: ReturnLine[], signal?: AbortSignal) => data(api.post<ApiAnswer<Totals>>(`/tenant/sales/${encodeURIComponent(saleId)}/returns/quote`, { lines }, { signal })),
   /** The same `requestId` never pays back twice. */
   saveReturn: (saleId: string, request: ReturnRequest, requestId: string) => data(api.post<ApiAnswer<SaleReturn>>(`/tenant/sales/${encodeURIComponent(saleId)}/returns`, request, { headers: { 'Idempotency-Key': requestId } })),

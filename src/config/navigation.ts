@@ -130,7 +130,7 @@ const SETTINGS: NavArea = {
       id: 'settings-general', label: 'General', icon: FileText, section: 'Module settings',
       children: [
         { id: 'store-preferences', permission: 'business.manage', label: 'Store preferences', to: ROUTES.storePreferences, ownHeader: true },
-        { id: 'billing-preferences', label: 'Billing preferences', to: '/settings/billing-preferences', planned: 'Discounts, rounding and what cashiers may do.' },
+        { id: 'billing-preferences', permission: 'business.manage', label: 'Billing preferences', to: ROUTES.billingPreferences, ownHeader: true },
       ],
     },
     {

@@ -15,7 +15,7 @@ import { useRegisters } from '@/features/registers';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { useReturnQuote, useSale, useSaveReturn } from '../hooks/useSales';
 import type { PaymentMethod, Sale } from '../services/sales.service';
-import { formatQuantity, METHOD_LABELS } from '../utils/sales-text';
+import { formatQuantity, METHOD_LABELS, signed } from '../utils/sales-text';
 
 interface Values {
   /** In the order of the bill. */
@@ -52,6 +52,7 @@ function ReturnContent({ sale, open }: { sale: Sale; open: { value: string; labe
   if (!open.length) {
     return <div className="p-4 md:p-6"><EmptyState title="No register is open" description="The money is paid back from a register. Open one first." action={<Button onClick={() => void navigate(ROUTES.registers)}>Go to POS Registers</Button>} /></div>;
   }
+  if (sale.cancelled) return <div className="p-4 md:p-6"><EmptyState icon={Undo2} title="This bill is cancelled" description="Its goods and its money went back already." /></div>;
   if (!sale.lines.some(({ quantity, returned, returnable }) => returnable && quantity > returned)) {
     return <div className="p-4 md:p-6"><EmptyState icon={Undo2} title="Nothing is left to return" description="All items of this bill came back already, or cannot be returned." /></div>;
   }
@@ -139,7 +140,7 @@ function ReturnForm({ sale, open }: { sale: Sale; open: { value: string; label: 
       {method !== 'cash' && <Alert variant="info">Send the money yourself with your {method === 'upi' ? 'UPI app' : 'card machine'}. Retovix only writes it down.</Alert>}
       {quote.error && <Alert variant="error" action={<Button variant="outline" size="sm" onClick={() => void quote.refetch()}>Try again</Button>}>{(quote.error instanceof ApiError && Object.values(quote.error.fieldErrors)[0]) || getErrorMessage(quote.error)}</Alert>}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <p role="status" className="text-sm text-muted">Refund <span className="ms-1 text-xl font-semibold text-foreground tabular-nums">{format(total ?? 0)}</span>{Boolean(total && quote.data?.tax) && <span className="block text-xs">with {format(quote.data?.tax ?? 0)} tax</span>}</p>
+        <p role="status" className="text-sm text-muted">Refund <span className="ms-1 text-xl font-semibold text-foreground tabular-nums">{format(total ?? 0)}</span>{Boolean(total && quote.data?.tax) && <span className="block text-xs">with {format(quote.data?.tax ?? 0)} tax</span>}{Boolean(total !== undefined && quote.data?.rounding) && <span className="block text-xs">Round off {signed(quote.data?.rounding ?? 0, format)}</span>}</p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void navigate(generatePath(ROUTES.invoice, { saleId: sale.id }))}>Cancel</Button>
           <Button type="submit" isLoading={save.isPending}>Save Return</Button>

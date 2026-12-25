@@ -80,6 +80,7 @@ export const appRoutes: RouteObject[] = [
             { path: ROUTES.gstSettings, lazy: async () => ({ Component: (await import('@/features/taxes/pages/GstSettingsPage')).GstSettingsPage }) },
           ],
         },
+        { path: ROUTES.billingPreferences, lazy: async () => ({ Component: (await import('@/features/sales/pages/BillingPreferencesPage')).BillingPreferencesPage }) },
         { path: ROUTES.subscription, element: <SubscriptionRedirect /> },
         ...onboardingRoutes,
         ...PLANNED_PAGES.map(({ to }) => ({ path: to ?? '', lazy: async () => ({ Component: (await import('@/app/pages/PlannedPage')).PlannedPage }) })),

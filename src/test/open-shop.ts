@@ -4,7 +4,7 @@ import { organizationService } from '@/features/organization/services/organizati
 import type { Organization } from '@/features/organization/types/organization.types';
 import { session } from '@/services/session';
 
-export const OWNER: Permission[] = ['business.manage', 'staff.manage', 'item.view', 'item.manage', 'cost.view', 'stock.view', 'stock.manage', 'register.manage', 'pos.use', 'sale.view', 'sale.return'];
+export const OWNER: Permission[] = ['business.manage', 'staff.manage', 'item.view', 'item.manage', 'cost.view', 'stock.view', 'stock.manage', 'register.manage', 'pos.use', 'sale.view', 'sale.return', 'sale.cancel'];
 export const CASHIER: Permission[] = ['item.view', 'stock.view', 'pos.use', 'sale.view'];
 
 /** Opens Siva Mart for a person with these permissions. */

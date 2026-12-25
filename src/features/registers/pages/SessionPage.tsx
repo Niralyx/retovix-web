@@ -56,9 +56,9 @@ export function SessionPage() {
   );
 }
 
-function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves, salesCount, cashSales, returnsCount, cashRefunds } }: { session: Session }) {
+function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves, salesCount, cancelledCount, cashSales, returnsCount, cashRefunds } }: { session: Session }) {
   const { format } = useMoney();
-  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', String(salesCount)], ['Returns', returnsCount ? String(returnsCount) : ''], ['Note', note]];
+  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', String(salesCount)], ['Cancelled bills', cancelledCount ? String(cancelledCount) : ''], ['Returns', returnsCount ? String(returnsCount) : ''], ['Note', note]];
   const cash = [['Opening cash', format(openingCash)], ...(cashSales === null ? [] : [['Cash sales', format(cashSales)]]), ...(cashRefunds ? [['Cash refunds', `-${format(cashRefunds)}`]] : []), ...(expectedCash !== null && countedCash !== null ? [['Expected cash', format(expectedCash)], ['Counted cash', format(countedCash)]] : [])];
   return (
     <div className="flex flex-col gap-6 px-4 py-6 text-sm md:px-6">
