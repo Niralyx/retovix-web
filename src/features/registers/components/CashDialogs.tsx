@@ -22,7 +22,7 @@ export function OpenRegisterDialog({ register: { id, name }, onClose }: { regist
         onSubmit={async ({ openingCash }) => {
           const session = await change.mutateAsync(() => registersService.open(id, openingCash ?? 0));
           toast.success(`${name} is open.`);
-          void navigate(generatePath(ROUTES.session, { sessionId: session.id }));
+          void navigate(generatePath(ROUTES.posSession, { sessionId: session.id }));
         }}
       >
         <FormField

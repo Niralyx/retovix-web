@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
@@ -20,9 +20,9 @@ const service = vi.mocked(registersService);
 const branches = [{ id: 'b1', name: 'Main' }];
 const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', active: true, used: false, session: null, ...changes });
 const open: Session = {
-  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '',
+  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cashSales: null,
 };
-const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
+const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, cashSales: 0, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -35,7 +35,7 @@ function show(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
-      <Routes><Route path={ROUTES.registers} element={<RegistersPage />} /><Route path={ROUTES.sessions} element={<SessionsPage />} /><Route path={ROUTES.session} element={<SessionPage />} /></Routes>
+      <Routes><Route path={ROUTES.registers} element={<RegistersPage />} /><Route path={ROUTES.sessions} element={<SessionsPage />} /><Route path={ROUTES.session} element={<SessionPage />} /><Route path={ROUTES.posSession} element={<Link to="/channels/sessions/s1">Billing screen</Link>} /></Routes>
     </MemoryRouter></ConfirmProvider></QueryClientProvider>,
   );
   return userEvent.setup();
@@ -66,7 +66,7 @@ it('changes and deletes a register, but not a used one', async () => {
   service.remove.mockResolvedValue({ registers: [], branches });
   service.update.mockResolvedValue({ registers: [], branches });
   const user = show(ROUTES.registers);
-  expect(await screen.findByRole('link', { name: 'View session' })).toHaveAttribute('href', '/channels/sessions/s1');
+  expect(await screen.findByRole('link', { name: 'Billing on Express' })).toHaveAttribute('href', '/pos/s1');
   // The open one and the inactive one cannot be opened.
   expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
   await user.click(screen.getByRole('button', { name: /Express/ }));
@@ -93,6 +93,7 @@ it('opens a register, moves cash and closes it without telling what is expected'
   expect(await screen.findByText('Enter the cash in the drawer, or 0')).toBeVisible();
   await user.type(screen.getByRole('spinbutton', { name: /Opening Cash/ }), '500');
   await user.click(screen.getByRole('button', { name: 'Open Register' }));
+  await user.click(await screen.findByRole('link', { name: 'Billing screen' }));
   expect(await screen.findByRole('heading', { name: 'Counter 1' })).toBeVisible();
   expect(service.open).toHaveBeenCalledWith('r1', 500);
   expect(screen.queryByText('Expected cash')).toBeNull();

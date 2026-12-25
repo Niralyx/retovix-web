@@ -44,6 +44,29 @@
   }
 }
 
+/* Receipts: on paper there is only the print area, on the screen there is none. */
+.print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 3mm;
+  }
+
+  body:has(> .print-area) > *:not(.print-area) {
+    display: none !important;
+  }
+
+  body:has(> .print-area) {
+    background: var(--color-surface);
+  }
+
+  .print-area {
+    display: block;
+  }
+}
+
 /* A slim, rounded scrollbar without arrows. */
 @utility scrollbar-slim {
   &::-webkit-scrollbar {

@@ -28,6 +28,11 @@ export const ROUTES = {
   importOpeningStock: '/inventory/adjustments/import',
   openingStockImportHistory: '/inventory/adjustments/import/history',
   openingStockImport: '/inventory/adjustments/import/history/:importId',
+  // The billing screen; the first one finds the open register.
+  pos: '/pos',
+  posSession: '/pos/:sessionId',
+  invoices: '/sales/invoices',
+  invoice: '/sales/invoices/:saleId',
   registers: '/channels/registers',
   sessions: '/channels/sessions',
   session: '/channels/sessions/:sessionId',

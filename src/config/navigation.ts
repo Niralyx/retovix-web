@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, Building2, CreditCard, FileText, FolderOpen, Home, Package, Percent, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Store, ToggleRight,
+  BarChart3, Bell, Building2, CreditCard, FileText, FolderOpen, Home, Package, Percent, ScanBarcode, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Store, ToggleRight,
   UserRound, Users, Zap, type LucideIcon,
 } from 'lucide-react';
 import { isActive, type NavGroup, type NavItem } from '@/components/layout/navigation';
@@ -18,6 +18,7 @@ export const NAV_AREAS: NavArea[] = [
     id: 'business', label: 'Business', icon: Building2,
     items: [
       { id: 'home', label: 'Home', to: ROUTES.home, icon: Home, exact: true, alsoActive: [ROUTES.gettingStarted] },
+      { id: 'billing', label: 'Billing', to: ROUTES.pos, icon: ScanBarcode },
       {
         id: 'inventory', label: 'Inventory', icon: Package, startsOpen: true,
         children: [
@@ -29,7 +30,7 @@ export const NAV_AREAS: NavArea[] = [
       {
         id: 'sales', label: 'Sales', icon: ShoppingCart,
         children: [
-          { id: 'invoices', label: 'Invoices', to: '/sales/invoices', planned: 'Every bill of the shop, to view, print and send.' },
+          { id: 'invoices', label: 'Invoices', to: ROUTES.invoices },
           { id: 'returns', label: 'Returns', to: '/sales/returns', planned: 'Take products back and refund the customer.' },
           { id: 'payments', label: 'Payments', to: '/sales/payments', planned: 'Money received by cash, card and UPI.' },
         ],

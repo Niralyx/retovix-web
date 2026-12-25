@@ -96,12 +96,12 @@ function RegisterTable({ data: { registers, branches }, onEdit, onOpen }: { data
                 {session && <p className="mt-1 text-xs text-muted">Since {formatMoment(session.openedAt)}, {session.openedBy}</p>}
               </td>
               <td className="py-2 text-end">
-                {session ? <Link to={generatePath(ROUTES.session, { sessionId: session.id })} className={`inline-flex min-h-8 items-center px-2 text-primary hover:underline ${focus}`}>View session</Link>
+                {session ? <Link to={generatePath(ROUTES.posSession, { sessionId: session.id })} aria-label={`Billing on ${name}`} className={`inline-flex min-h-8 items-center px-2 text-primary hover:underline ${focus}`}>Billing</Link>
                   : active && <Button variant="outline" size="sm" aria-label={`Open ${name}`} onClick={() => onOpen(register)}>Open</Button>}
               </td>
               <td className="py-2">
                 <DropdownMenu
-                  placement="bottom-end" items={[...actions(register), { label: 'All sessions', onSelect: () => void navigate(ROUTES.sessions) }]}
+                  placement="bottom-end" items={[...actions(register), ...(session ? [{ label: 'Cash and closing', onSelect: () => void navigate(generatePath(ROUTES.session, { sessionId: session.id })) }] : []), { label: 'All sessions', onSelect: () => void navigate(ROUTES.sessions) }]}
                   trigger={(props) => <button type="button" {...props} aria-label={uiText.actionsFor(name)} className={`grid size-control place-items-center hover:bg-subtle ${focus}`}><MoreVertical aria-hidden className="size-4" /></button>}
                 />
               </td>

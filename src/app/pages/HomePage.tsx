@@ -1,5 +1,5 @@
-import { ArrowRight, Building2, CheckCircle2, ListChecks } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Building2, CheckCircle2, ListChecks, ScanBarcode } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer, PageHeader } from '@/components/layout/page';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { ROUTES } from '@/config/routes';
 import { useMyTenants, useOnboardingWizard } from '@/features/onboarding';
 
 export function HomePage() {
+  const navigate = useNavigate();
   const tenants = useMyTenants();
   const wizard = useOnboardingWizard();
 
@@ -19,11 +20,10 @@ export function HomePage() {
         title={wizard.data?.tenantName ?? 'Dashboard'}
         description="Complete your shop setup and start POS billing."
         actions={
-          <Link to={ROUTES.organizations}>
-            <Button variant="outline" leftIcon={Building2}>
-              Switch organization
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" leftIcon={Building2} onClick={() => void navigate(ROUTES.organizations)}>Switch organization</Button>
+            <Button leftIcon={ScanBarcode} onClick={() => void navigate(ROUTES.pos)}>Start Billing</Button>
+          </div>
         }
       />
 

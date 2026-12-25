@@ -1,0 +1,129 @@
+import { ChevronLeft, ReceiptText, Tag, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useConfirm } from '@/components/shared/confirm';
+import { EmptyState } from '@/components/shared/states';
+import { Alert } from '@/components/ui/alert';
+import { Button, IconButton } from '@/components/ui/button';
+import { NumberInput } from '@/components/ui/fields';
+import { ROUTES } from '@/config/routes';
+import { useMoney } from '@/features/onboarding';
+import { cn } from '@/lib/cn';
+import { ApiError, getErrorMessage } from '@/services/api-error';
+import type { BillLine, useBill } from '../hooks/useBill';
+import type { useQuote } from '../hooks/useSales';
+import type { Discount, PosStart, Quote } from '../services/sales.service';
+import { formatQuantity } from '../utils/sales-text';
+import { DiscountDialog } from './DiscountDialog';
+
+const row = 'flex items-baseline justify-between gap-3';
+const link = 'rounded-md text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const discountText = ({ type, value }: Discount, format: (amount: number) => string) => (type === 'percent' ? `${formatQuantity(value)}%` : format(value));
+
+interface BillPanelProps {
+  bill: ReturnType<typeof useBill>;
+  quote: ReturnType<typeof useQuote>;
+  tax: PosStart['tax'];
+  /** The totals belong to what is shown, and everything is in stock. */
+  ready: boolean;
+  onPay: () => void;
+  /** Phones show the items or the bill. */
+  onBack: () => void;
+  className?: string;
+}
+
+export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, remove, clear }, quote, tax, ready, onPay, onBack, className }: BillPanelProps) {
+  const { format } = useMoney();
+  const confirm = useConfirm();
+  const [editing, setEditing] = useState<string | null>(null);
+  const { lines, discount } = bill;
+  const problems = quote.error instanceof ApiError ? quote.error.fieldErrors : {};
+  const data = lines.length && !quote.error ? quote.data : undefined;
+  const line = lines.find(({ item }) => item.variantId === editing);
+  const amountOf = (variantId: string) => data?.lines.find((one) => one.variantId === variantId)?.amount ?? 0;
+  /** One of the lines: it is shown there. */
+  const onLines = Object.keys(problems).some((field) => field.startsWith('lines.'));
+  return (
+    <section aria-label="Bill" className={cn('min-h-0 w-full flex-col bg-surface lg:w-104 lg:shrink-0 lg:border-s lg:border-line', className)}>
+      <header className="flex min-h-14 items-center gap-2 border-b border-line px-3 md:px-4">
+        <IconButton icon={ChevronLeft} label="Back to items" className="lg:hidden" onClick={onBack} />
+        <h2 className="text-base font-medium">Current Bill</h2>
+        {lines.length > 0 && (
+          <Button
+            variant="ghost" size="sm" leftIcon={Trash2} className="ms-auto"
+            onClick={() => void confirm({ title: 'Clear this bill?', message: 'All its items are removed. Nothing was saved yet.', confirmLabel: 'Clear', variant: 'danger', onConfirm: clear })}
+          >
+            Clear
+          </Button>
+        )}
+      </header>
+      <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto">
+        {lines.length ? (
+          <ul>
+            {lines.map((one, i) => {
+              const { variantId } = one.item;
+              const problem = Object.entries(problems).find(([field]) => field.startsWith(`lines.${i}.`))?.[1];
+              return (
+                <Line
+                  key={variantId} line={one} priced={data?.lines.find((priced) => priced.variantId === variantId)} stale={quote.isPlaceholderData} {...(problem && { problem })}
+                  onQuantity={(quantity) => setQuantity(variantId, quantity)} onDiscount={() => setEditing(variantId)} onRemove={() => remove(variantId)}
+                />
+              );
+            })}
+          </ul>
+        ) : <div className="p-4"><EmptyState icon={ReceiptText} title="The bill is empty" description="Scan a barcode, or tap an item." /></div>}
+      </div>
+      {lines.length > 0 && (
+        <footer className="flex flex-col gap-3 border-t border-line p-3 md:p-4">
+          {quote.error && !onLines && <Alert variant="error" action={<Button variant="outline" size="sm" onClick={() => void quote.refetch()}>Try again</Button>}>{problems.discount ?? getErrorMessage(quote.error)}</Alert>}
+          <div aria-busy={quote.isPlaceholderData} className={cn('flex flex-col gap-1.5 text-sm tabular-nums', quote.isPlaceholderData && 'opacity-60')}>
+            {data && <p className={row}><span className="text-muted">Subtotal</span><span>{format(data.subtotal)}</span></p>}
+            <p className={row}>
+              <button type="button" className={link} onClick={() => setEditing('bill')}>{discount ? `Bill discount (${discountText(discount, format)})` : 'Add bill discount'}</button>
+              {data && data.discount > 0 && <span><span className="sr-only">All discounts: </span>-{format(data.discount)}</span>}
+            </p>
+            {data?.taxes.map(({ name, ratePercent, amount }) => <p key={`${name}-${ratePercent}`} className={cn(row, 'text-muted')}><span>{name} {ratePercent}%{data.taxInclusive && ' (included)'}</span><span>{format(amount)}</span></p>)}
+            {tax === 'no_gstin' && <p className="text-xs text-muted">No GST is charged, because this business has no GSTIN. <Link to={ROUTES.gstSettings} className={link}>GST settings</Link></p>}
+          </div>
+          <Button size="lg" fullWidth disabled={!ready} onClick={onPay} className="text-base tabular-nums">
+            Pay {data && format(data.total)}<span className="hidden font-normal lg:inline"> (F9)</span>
+          </Button>
+        </footer>
+      )}
+      {editing === 'bill' && <DiscountDialog target="the bill" value={discount} amount={data?.lines.reduce((sum, { net }) => sum + net, 0) ?? 0} onSave={setDiscount} onClose={() => setEditing(null)} />}
+      {line && <DiscountDialog target={line.item.name} value={line.discount} amount={amountOf(line.item.variantId)} onSave={(value) => setLineDiscount(line.item.variantId, value)} onClose={() => setEditing(null)} />}
+    </section>
+  );
+}
+
+interface LineProps {
+  line: BillLine;
+  priced: Quote['lines'][number] | undefined;
+  stale: boolean;
+  problem?: string;
+  onQuantity: (quantity: number | null) => void;
+  onDiscount: () => void;
+  onRemove: () => void;
+}
+
+function Line({ line: { item, quantity, discount }, priced, stale, problem, onQuantity, onDiscount, onRemove }: LineProps) {
+  const { format } = useMoney();
+  const { name, unit, decimals } = item;
+  const price = priced?.price ?? item.price ?? 0;
+  const short = priced && priced.onHand !== null && (quantity ?? 0) > priced.onHand ? (priced.onHand > 0 ? `Only ${formatQuantity(priced.onHand)} in stock` : 'Out of stock') : undefined;
+  const error = quantity ? (problem ?? short) : 'Enter the quantity';
+  return (
+    <li className="flex flex-col gap-2 border-b border-line px-3 py-3 text-sm md:px-4">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1"><p className="font-medium break-words">{name}</p><p className="text-xs text-muted">{format(price)}{unit && ` / ${unit}`}</p></div>
+        <p className={cn('font-semibold tabular-nums', stale && 'opacity-60')}>{priced ? format(priced.net) : ''}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <NumberInput label={`Quantity of ${name}`} hideLabel size="sm" value={quantity} onChange={onQuantity} min={0} max={1_000_000} precision={decimals} align="end" className="w-36" />
+        <Button variant="ghost" size="sm" leftIcon={Tag} aria-label={`Discount on ${name}`} onClick={onDiscount}>{discount ? `-${discountText(discount, format)}` : 'Discount'}</Button>
+        <IconButton icon={Trash2} size="sm" label={`Remove ${name}`} className="ms-auto" onClick={onRemove} />
+      </div>
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+    </li>
+  );
+}

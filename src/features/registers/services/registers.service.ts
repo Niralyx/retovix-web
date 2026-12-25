@@ -39,6 +39,10 @@ export interface SessionRow {
 export interface Session extends SessionRow {
   moves: { type: 'in' | 'out'; amount: number; reason: string; at: string; by: string }[];
   note: string;
+  /** Bills of this session. */
+  salesCount: number;
+  /** Null while the register is open. */
+  cashSales: number | null;
 }
 export interface SessionPage {
   items: SessionRow[];

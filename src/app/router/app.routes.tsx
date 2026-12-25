@@ -6,6 +6,17 @@ import { PLANNED_PAGES } from '@/config/navigation';
 import { BusinessRoute } from '@/features/auth';
 import { onboardingRoutes } from './onboarding.routes';
 
+/** The billing screen fills the window, without the sidebar. */
+export const posRoutes: RouteObject[] = [
+  {
+    element: <BusinessRoute />,
+    children: [
+      { path: ROUTES.pos, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosEntryPage }) },
+      { path: ROUTES.posSession, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosPage }) },
+    ],
+  },
+];
+
 /** Pages inside the sidebar and navbar. Every page is loaded on demand. */
 export const appRoutes: RouteObject[] = [
   {
@@ -25,6 +36,8 @@ export const appRoutes: RouteObject[] = [
       { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
       { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
       { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
+      { path: ROUTES.invoices, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicesPage')).InvoicesPage }) },
+      { path: ROUTES.invoice, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicePage')).InvoicePage }) },
       { path: ROUTES.registers, lazy: async () => ({ Component: (await import('@/features/registers/pages/RegistersPage')).RegistersPage }) },
       { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
       { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },

@@ -1,6 +1,6 @@
-import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ScanBarcode } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { generatePath, Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ const cell = 'px-3 py-3 text-start align-top';
 /** One session: cash in and out while it is open, and its result once it is closed. */
 export function SessionPage() {
   const { sessionId = '' } = useParams();
+  const navigate = useNavigate();
   const session = useSession(sessionId);
   const [dialog, setDialog] = useState<'in' | 'out' | 'close' | null>(null);
   const close = () => setDialog(null);
@@ -35,7 +36,8 @@ export function SessionPage() {
           <div className="ms-auto flex flex-wrap gap-2 max-md:w-full">
             <Button variant="outline" leftIcon={ArrowDownToLine} onClick={() => setDialog('in')}>Cash In</Button>
             <Button variant="outline" leftIcon={ArrowUpFromLine} onClick={() => setDialog('out')}>Cash Out</Button>
-            <Button onClick={() => setDialog('close')}>Close Register</Button>
+            <Button variant="outline" onClick={() => setDialog('close')}>Close Register</Button>
+            <Button leftIcon={ScanBarcode} onClick={() => void navigate(generatePath(ROUTES.posSession, { sessionId }))}>Billing</Button>
           </div>
         )}
       </header>
@@ -52,16 +54,16 @@ export function SessionPage() {
   );
 }
 
-function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves } }: { session: Session }) {
+function Details({ session: { branch, status, openedAt, openedBy, closedAt, closedBy, openingCash, expectedCash, countedCash, difference, note, moves, salesCount, cashSales } }: { session: Session }) {
   const { format } = useMoney();
-  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Note', note]];
-  const cash = [['Opening cash', format(openingCash)], ...(expectedCash !== null && countedCash !== null ? [['Expected cash', format(expectedCash)], ['Counted cash', format(countedCash)]] : [])];
+  const facts = [['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', String(salesCount)], ['Note', note]];
+  const cash = [['Opening cash', format(openingCash)], ...(cashSales === null ? [] : [['Cash sales', format(cashSales)]]), ...(expectedCash !== null && countedCash !== null ? [['Expected cash', format(expectedCash)], ['Counted cash', format(countedCash)]] : [])];
   return (
     <div className="flex flex-col gap-6 px-4 py-6 text-sm md:px-6">
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
         {facts.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt className="text-muted">{label}</dt><dd className="mt-0.5 break-words">{text}</dd></div>)}
       </dl>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cash.map(([label, text]) => <div key={label} className="rounded-md border border-line p-4"><dt className="text-muted">{label}</dt><dd className="mt-1 text-lg font-semibold break-words tabular-nums">{text}</dd></div>)}
         {difference !== null && <div className="rounded-md border border-line p-4"><dt className="text-muted">Difference</dt><dd className="mt-1 text-lg font-semibold break-words tabular-nums"><Difference value={difference} /></dd></div>}
       </dl>
