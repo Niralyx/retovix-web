@@ -88,7 +88,7 @@ it('opens the parts from the top bar, and their pages from the tabs', async () =
   await screen.findByRole('heading', { name: 'Active Items' });
   // Wide screens have the menu on top, phones at the bottom.
   const [top, bottom] = screen.getAllByRole('navigation', { name: 'Main menu' }) as [HTMLElement, HTMLElement];
-  await waitFor(() => expect(within(top).getAllByRole('link').map((link) => link.textContent)).toEqual(['Today', 'Sell', 'Stock', 'Customers', 'Reports']));
+  await waitFor(() => expect(within(top).getAllByRole('link').map((link) => link.textContent)).toEqual(['Today', 'Sell', 'Stock', 'Customers', 'Reports', 'Settings']));
   expect(within(bottom).getAllByRole('link').map((link) => link.textContent)).toEqual(['Today', 'Stock', 'Sell', 'Customers', 'Reports']);
   expect(within(top).getByRole('link', { name: 'Stock', current: true })).toBeVisible();
   const tabs = within(screen.getByRole('navigation', { name: 'Pages of Stock' }));
@@ -193,6 +193,7 @@ it('shows a cashier only what a cashier may use', async () => {
   await user.click(screen.getByRole('button', { name: 'Account: Asha Kumar' }));
   expect(await screen.findByRole('menuitem', { name: 'My profile' })).toBeVisible();
   for (const name of ['Settings', /plan/]) expect(screen.queryByRole('menuitem', { name })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Settings', hidden: true })).toBeNull();
   await user.keyboard('{Escape}');
   await user.click(screen.getByRole('button', { name: 'Find or do' }));
   await user.type(await screen.findByRole('combobox', { name: 'Find or do' }), 'users');

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { filterNav } from '@/components/layout/navigation';
-import { APP_NAV, areaOf, NAV_AREAS } from '@/config/navigation';
+import { APP_NAV, areaOf, NAV_AREAS, SETTINGS_AREA } from '@/config/navigation';
 import { usePermission } from '@/features/auth';
 import { WhatsNewDialog } from '@/features/releases';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
@@ -22,7 +22,8 @@ export function AppShell() {
   return (
     <AppLayout
       nav={APP_NAV} can={can} menu={false}
-      topbar={<TopBar areas={areas} current={current} onFind={() => setFinding(true)} />}
+      topbar={<TopBar areas={[...areas, ...filterNav([SETTINGS_AREA], can)]} current={current} onFind={() => setFinding(true)} />}
+      // Five parts fit there; phones open the settings from the account menu.
       bottom={<PhoneBar areas={areas} current={current} />}
       floating={<>{finding && <FindOrDo onClose={() => setFinding(false)} />}<WhatsNewDialog /></>}
     />

@@ -8,7 +8,7 @@ Precise and warm: a tool for people who stand at a counter all day.
 - **Font:** Anek Latin, drawn in India. Money is large, `font-semibold tracking-tight tabular-nums`.
 - **Shape:** corners of 4 px (`rounded-md`), 1 px lines, no shadows, no gradients.
 - **Dark look:** own values in `dark.css`, never inverted. Panels that are dark in both looks use `ink` and `on-ink`.
-- **Frame:** five parts in the top bar (Today, Sell, Stock, Customers, Reports), their pages as tabs. Phones have the parts at the bottom. Everything about the account and the settings is in the menu at the top right.
+- **Frame:** five parts in the top bar (Today, Sell, Stock, Customers, Reports), their pages as tabs. Settings comes last, for those who may open it. Phones have the five parts at the bottom. The menu at the top right has everything about the account, and the settings again for phones.
 - **Lists:** `SplitView` with a `DetailsPane`. The details open beside the list from 1024 px on, and replace it on phones. The whole row is the link (`rowLink`), and the list keeps its search and page.
 - **Reports:** the answer first in large type, then the chart, then the tables. One series, one colour: `primary`. A chart never replaces its table.
 - **Loading:** the frame of the page stays. `ActivityLine` at the top edge shows that the next page or any data is on its way; `SectionLoader`, a barcode that is being read, stands where the data will appear; `Spinner`, its small form, is for buttons and fields. All come after a short wait, so quick answers show none. Data that is asked for again and again has `meta: { quiet: true }`.
