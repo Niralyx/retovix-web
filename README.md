@@ -61,6 +61,7 @@ npm run dev
 | `npm run lint` | Run ESLint with React Hooks & JSX a11y rules |
 | `npm test` | Run Vitest + Testing Library suite |
 | `npm run build` | Type-check and build production bundle |
+| `npm run build:live` | The same for the live site. Stops when an address is missing. Used by Cloudflare Pages |
 
 ---
 
