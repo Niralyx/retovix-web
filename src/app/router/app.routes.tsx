@@ -19,6 +19,12 @@ export const appRoutes: RouteObject[] = [
       { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
       { path: ROUTES.itemImportHistory, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportHistoryPage }) },
       { path: ROUTES.itemImport, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportResultPage }) },
+      { path: ROUTES.adjustments, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentsPage')).AdjustmentsPage }) },
+      { path: ROUTES.newAdjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentFormPage')).AdjustmentFormPage }) },
+      { path: ROUTES.adjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentPage')).AdjustmentPage }) },
+      { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
+      { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
+      { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
       { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
       { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
       {

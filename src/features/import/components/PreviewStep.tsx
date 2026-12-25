@@ -29,8 +29,8 @@ interface PreviewStepProps {
 }
 
 export function PreviewStep({ config, table, mapping, duplicates, fresh, existing, wrong, newNames, without, onWithout }: PreviewStepProps) {
-  const { name } = config.module;
-  const plural = name.toLowerCase();
+  const { module: { name, plural = name.toLowerCase() } } = config;
+  const records = `${plural.charAt(0).toUpperCase()}${plural.slice(1)}`;
   const all = fresh.length + existing.length + wrong.length;
   const ready = duplicates === 'overwrite' ? [...fresh, ...existing].sort((a, b) => a.row - b.row) : fresh;
   const used = new Set(Object.values(mapping));
@@ -61,7 +61,7 @@ export function PreviewStep({ config, table, mapping, duplicates, fresh, existin
         );
       })}
       <div className="divide-y divide-line border-b border-line">
-        <Group title={`${name} that are ready to be imported`} count={ready.length} look="good">
+        <Group title={`${records} that are ready to be imported`} count={ready.length} look="good">
           <RowsTable headings={fields.map(({ label }) => label)} rows={ready} cells={({ record }) => fields.map(({ key, choices }) => show(record[key], choices))} />
         </Group>
         <Group title={`Already in Retovix, will be ${duplicates === 'overwrite' ? 'overwritten' : 'skipped'}`} count={existing.length} look="info">

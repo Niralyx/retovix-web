@@ -156,7 +156,7 @@ it('sends only what the form shows', () => {
   expect(toItemRequest({ ...values, structure: 'single', forSale: false }, images)).toMatchObject({ attributes: [], variants: [], sellingPrice: null, mrp: null, costPrice: 5 });
 });
 
-const row = (changes: Partial<ItemRow>): ItemRow => ({ id: 'i1', name: 'Rice', kind: 'goods', active: true, sku: 'R-1', variantsCount: 0, category: 'Food', unit: 'Piece', sellingPrice: 120.5, costPrice: null, thumbnail: null, ...changes });
+const row = (changes: Partial<ItemRow>): ItemRow => ({ id: 'i1', name: 'Rice', kind: 'goods', active: true, sku: 'R-1', variantsCount: 0, category: 'Food', unit: 'Piece', sellingPrice: 120.5, costPrice: null, onHand: 4, thumbnail: null, ...changes });
 function showItems(address = '/') {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><ConfirmProvider><MemoryRouter initialEntries={[address]}><ItemsPage /></MemoryRouter></ConfirmProvider></QueryClientProvider>);
   return userEvent.setup();

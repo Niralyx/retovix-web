@@ -21,6 +21,8 @@ export interface ItemRow {
   /** With variants the lowest one. */
   sellingPrice: number | null;
   costPrice: number | null;
+  /** In all stores and variants. Null: its stock is not tracked. */
+  onHand: number | null;
   /** A data URL. */
   thumbnail: string | null;
 }

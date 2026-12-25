@@ -52,19 +52,18 @@ function Working({ job: { fileName, processed, total }, module }: { job: ImportJ
 
 function Result({ job, module }: { job: ImportJob; module: ImportModule }) {
   const { fileName, status, total, processed, added, updated, skipped, failed, leftOut, undone, canUndo, problems, createdAt, createdBy, fields } = job;
-  const { name, noun, paths } = module;
+  const { id, name, noun, plural = name.toLowerCase(), refresh, paths } = module;
   const navigate = useNavigate();
   const confirm = useConfirm();
   const client = useQueryClient();
   const undo = useUndoImport(job.id);
   const [title] = fields;
-  const plural = name.toLowerCase();
   const records = (count: number) => `${formatCount(count)} ${count === 1 ? noun : plural}`;
 
   // The list of the module and the setup steps may have changed.
   useEffect(() => {
-    for (const queryKey of [[module.id], ['onboarding'], ['organizations']]) void client.invalidateQueries({ queryKey });
-  }, [client, module.id, undone]);
+    for (const first of [...(refresh ?? [id]), 'onboarding', 'organizations']) void client.invalidateQueries({ queryKey: [first] });
+  }, [client, id, refresh, undone]);
 
   const askUndo = () => void confirm({
     title: 'Undo this import?',

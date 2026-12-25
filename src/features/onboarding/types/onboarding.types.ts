@@ -89,17 +89,6 @@ export interface CatalogSetupData {
   starterProducts: StarterProductItem[];
 }
 
-export interface OpeningStockRow {
-  sku: string;
-  name: string;
-  quantity: number | null;
-  unitCost: number | null;
-}
-
-export interface OpeningStockData {
-  items: OpeningStockRow[];
-}
-
 export interface EmailSenderData {
   mode: 'platform' | 'custom';
   host: string;
@@ -132,7 +121,6 @@ export interface OnboardingState {
   branch: BranchHoursData;
   modules: OnboardingModuleItem[];
   catalog: CatalogSetupData;
-  openingStock: OpeningStockData;
   emailSender: EmailSenderData;
   staffInvites: StaffInvitesData;
 }

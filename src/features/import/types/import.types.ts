@@ -46,6 +46,10 @@ export interface ImportModule {
   name: string;
   /** "item" */
   noun: string;
+  /** For texts when the name has no plural: "stock entries" for "Opening Stock". */
+  plural?: string;
+  /** First keys of the queries that an import changes. Without it: the id. */
+  refresh?: string[];
   paths: {
     /** Where its records are listed. */
     list: string;
@@ -62,6 +66,8 @@ export interface ImportConfig {
   sections: ImportSection[];
   /** The field that finds an existing record, such as "sku". */
   matchKey: string;
+  /** When more than that field finds a record, such as SKU and store. */
+  keyOf?: (record: ImportRecord) => string;
   tips?: string[];
   /** More rows for the sample file, by field key. */
   samples?: Record<string, string>[];

@@ -105,7 +105,7 @@ export function checkRows(config: ImportConfig, table: ImportTable, mapping: Imp
 }
 
 /** The text that finds an existing record. */
-export const keyOf = (config: ImportConfig, record: ImportRecord) => String(record[config.matchKey] ?? '').toLowerCase();
+export const keyOf = (config: ImportConfig, record: ImportRecord) => (config.keyOf?.(record) ?? String(record[config.matchKey] ?? '')).toLowerCase();
 
 /** The different names in each lookup field, written as they come first. */
 export function lookupNames(config: ImportConfig, rows: CheckedRow[]): Record<string, string[]> {

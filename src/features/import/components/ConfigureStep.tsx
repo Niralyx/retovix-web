@@ -27,8 +27,7 @@ const row = { layout: 'horizontal' } as const;
 
 export function ConfigureStep({ config, file, onFile, error, duplicates, onDuplicates, encoding, onEncoding }: ConfigureStepProps) {
   const [over, setOver] = useState(false);
-  const { module: { name, noun, paths }, matchKey, samples = [], tips = [] } = config;
-  const plural = name.toLowerCase();
+  const { module: { name, noun, plural = name.toLowerCase(), paths }, matchKey, samples = [], tips = [] } = config;
   const fields = fieldsOf(config);
   const matchedBy = fields.find(({ key }) => key === matchKey)?.label ?? 'name';
   return (

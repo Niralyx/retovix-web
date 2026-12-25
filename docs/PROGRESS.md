@@ -12,3 +12,4 @@
 - [x] 9. Setup steps: the old wizard is gone; the checklist leads to normal pages (Store preferences and Invite users are new)
 - [~] 8. Setup step 3: New Item saves with variants and pictures; Items list with search, filter, inactive and delete; the lists behind the dropdowns are saved. New Item and Edit Item share one form
 - [x] 10. Common import (`src/features/import`: wizard, progress, result, history, undo) on the real API. Items use it, also with variants. How to add a module: `docs/15-import.md` of the project
+- [~] 11. Setup step 4: stock adjustments (`src/features/stock`: list, new, detail with undo), opening stock through the common import, stock on hand in the Items list

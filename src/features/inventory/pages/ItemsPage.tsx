@@ -1,9 +1,10 @@
-import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleOff, Download, History, MoreVertical, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleOff, Download, History, MoreVertical, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import { generatePath, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useConfirm } from '@/components/shared/confirm';
+import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
-import { Button, IconButton } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu';
 import { SearchInput } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
@@ -118,7 +119,7 @@ function ItemTable({ data: { items, total, page, pageSize }, currency, busy, onP
         <thead className="border-b border-line bg-page text-xs text-muted uppercase">
           <tr>
             <th scope="col" className={`${cell} md:ps-6`}>Name</th><th scope="col" className={`${cell} hidden lg:table-cell`}>SKU</th><th scope="col" className={`${cell} hidden lg:table-cell`}>Category</th>
-            <th scope="col" className={`${cell} hidden md:table-cell`}>Unit</th><th scope="col" className={amount}>Selling price</th><th scope="col" className={`${amount} hidden md:table-cell`}>Cost price</th>
+            <th scope="col" className={`${cell} hidden md:table-cell`}>Unit</th><th scope="col" className={`${amount} hidden md:table-cell`}>Stock on hand</th><th scope="col" className={amount}>Selling price</th><th scope="col" className={`${amount} hidden md:table-cell`}>Cost price</th>
             <th scope="col" className="w-14"><span className="sr-only">{uiText.actions}</span></th>
           </tr>
         </thead>
@@ -136,13 +137,14 @@ function ItemTable({ data: { items, total, page, pageSize }, currency, busy, onP
                       {item.variantsCount > 0 && <span>{item.variantsCount} {item.variantsCount === 1 ? 'variant' : 'variants'}</span>}
                       {item.kind === 'service' && <span>Service</span>}
                       {item.sku && <span className="break-all lg:hidden">{item.sku}</span>}
+                      {item.onHand !== null && <span className="md:hidden">{item.onHand} in stock</span>}
                       {!item.active && <Badge>Inactive</Badge>}
                     </p>
                   </div>
                 </div>
               </td>
               <td className={`${cell} hidden break-all lg:table-cell`}>{item.sku}</td><td className={`${cell} hidden lg:table-cell`}>{item.category}</td><td className={`${cell} hidden md:table-cell`}>{item.unit}</td>
-              <td className={amount}>{price(item.sellingPrice, item)}</td><td className={`${amount} hidden md:table-cell`}>{price(item.costPrice, item)}</td>
+              <td className={`${amount} hidden md:table-cell`}>{item.onHand}</td><td className={amount}>{price(item.sellingPrice, item)}</td><td className={`${amount} hidden md:table-cell`}>{price(item.costPrice, item)}</td>
               <td className="py-2">
                 <DropdownMenu
                   placement="bottom-end" items={actions(item)}
@@ -153,15 +155,7 @@ function ItemTable({ data: { items, total, page, pageSize }, currency, busy, onP
           ))}
         </tbody>
       </table>
-      <nav aria-label="Pages" className="flex items-center justify-end gap-3 px-4 py-3 text-sm md:px-6">
-        <p role="status" className="text-muted tabular-nums">{(page - 1) * pageSize + 1} - {(page - 1) * pageSize + items.length} of {total}</p>
-        {pages > 1 && (
-          <>
-            <IconButton icon={ChevronLeft} variant="outline" label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)} />
-            <IconButton icon={ChevronRight} variant="outline" label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)} />
-          </>
-        )}
-      </nav>
+      <PageNav page={page} pageSize={pageSize} total={total} count={items.length} onPage={onPage} />
     </>
   );
 }
