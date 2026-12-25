@@ -266,6 +266,8 @@ describe('dropdowns', () => {
         nodes={[{ value: 'e', label: 'Eng', children: [{ value: 'f', label: 'Front' }, { value: 'b', label: 'Back' }] }]} />,
     );
     await user.click(screen.getByRole('combobox', { name: 'Teams' }));
+    // The search box gets the focus just after the list opens.
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Search' })).toHaveFocus());
     await user.keyboard('{ArrowRight}{Enter}');
     expect(onChange).toHaveBeenCalledWith(['f', 'b']);
   });
