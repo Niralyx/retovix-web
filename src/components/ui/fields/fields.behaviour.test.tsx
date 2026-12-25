@@ -322,9 +322,9 @@ describe('dates', () => {
     const onChange = vi.fn();
     render(<F.DatePicker label="Day" defaultValue="2026-03-31" onChange={onChange} />);
     await user.click(screen.getByRole('button', { name: 'Open calendar' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /March 31, 2026/ })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: /\b31 March 2026/ })).toHaveFocus());
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('button', { name: /April 1, 2026/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: /\b1 April 2026/ })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onChange).toHaveBeenCalledWith('2026-04-01');
   });
@@ -334,8 +334,8 @@ describe('dates', () => {
     const onChange = vi.fn();
     render(<F.DateRangePicker label="Leave" defaultValue={{ start: '2026-03-10', end: '2026-03-12' }} onChange={onChange} />);
     await user.click(screen.getByRole('combobox', { name: 'Leave' }));
-    await user.click(screen.getByRole('button', { name: /March 20, 2026/ }));
-    await user.click(screen.getByRole('button', { name: /March 15, 2026/ }));
+    await user.click(screen.getByRole('button', { name: /\b20 March 2026/ }));
+    await user.click(screen.getByRole('button', { name: /\b15 March 2026/ }));
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     expect(onChange).toHaveBeenCalledWith({ start: '2026-03-15', end: '2026-03-20' });
   });

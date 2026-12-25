@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
+import type { Permission } from '@/config/permissions';
 
 /** Any icon component: Phosphor (menu default), Lucide, Tabler, your own SVG. */
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -11,7 +12,7 @@ export interface NavItem {
   icon?: NavIcon;
   children?: NavItem[];
   badge?: string | number;
-  permission?: string;
+  permission?: Permission;
   /** Active only on exactly this path. */
   exact?: boolean;
   /** Full URL that opens in a new tab. */
@@ -19,7 +20,7 @@ export interface NavItem {
   /** Other paths that belong to this item. */
   alsoActive?: string[];
   /** The "+" beside the chosen item. The pages below the item draw their own header. */
-  add?: { to: string; label: string };
+  add?: undefined | { to: string; label: string; permission?: Permission };
   /** The page draws its own header, so the bar above it is only for the menu button of small screens. */
   ownHeader?: boolean;
   /** Heading above this item. */
@@ -36,13 +37,14 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export type CanSee = (permission: string) => boolean;
+export type CanSee = (permission: Permission) => boolean;
 
 /** Removes what the person may not see, and parents and groups left empty. */
-export function filterNav(groups: NavGroup[], can: CanSee): NavGroup[] {
+export function filterNav<Group extends NavGroup>(groups: Group[], can: CanSee): Group[] {
   const keep = (items: NavItem[]): NavItem[] =>
     items.flatMap((item) => {
       if (item.permission && !can(item.permission)) return [];
+      if (item.add?.permission && !can(item.add.permission)) return [{ ...item, add: undefined }];
       if (!item.children) return [item];
       const children = keep(item.children);
       return children.length ? [{ ...item, children }] : [];

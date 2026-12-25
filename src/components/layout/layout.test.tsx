@@ -19,12 +19,12 @@ const nav: NavGroup[] = [
         id: 'users', label: 'Users', icon: Users,
         children: [
           { id: 'all', label: 'All users', to: '/users', exact: true },
-          { id: 'new', label: 'New user', to: '/users/new', permission: 'users.write' },
+          { id: 'new', label: 'New user', to: '/users/new', permission: 'staff.manage' },
         ],
       },
     ],
   },
-  { id: 'admin', label: 'Admin', items: [{ id: 'secret', label: 'Secret', to: '/secret', permission: 'admin' }] },
+  { id: 'admin', label: 'Admin', items: [{ id: 'secret', label: 'Secret', to: '/secret', permission: 'business.manage' }] },
 ];
 beforeEach(() => localStorage.clear());
 

@@ -23,7 +23,7 @@ export interface ChecklistStep {
 export const CHECKLIST: ChecklistStep[] = [
   { step: 1, label: 'Create a Store', title: 'Create a Store', action: 'Manage Business Profile', to: ROUTES.businessProfile, picture: '/images/setup-store.svg',
     text: 'Mention your business details like Name, Business Type, Logo, Time Zone, Currency, etc., to incorporate into your transactions.',
-    tip: { text: 'To add your employees as users, put them on the invite list.', link: 'Invite Users', to: ROUTES.inviteUsers } },
+    tip: { text: 'To add your employees as users, send them an invitation.', link: 'Invite Users', to: ROUTES.inviteUsers } },
   { step: 2, label: 'Configure tax settings', title: 'Configure tax settings', action: 'Configure GST Settings', to: ROUTES.gstSettings, picture: '/images/setup-tax.svg',
     text: 'To determine the tax calculation in your transactions as per the norms of GST, configure the GST settings like GST registration, GSTIN number, etc.',
     tip: { text: 'To apply the same GST rate to the majority of items, map the default tax rate accordingly.', link: 'Set Default Tax', to: `${ROUTES.taxRates}?default=1` } },
@@ -42,5 +42,5 @@ export const CHECKLIST: ChecklistStep[] = [
   { step: 7, label: 'Set up mobile store', title: 'Set up mobile store', action: 'Set up Mobile Store', other: 'skip', to: ROUTES.mobileStore,
     text: 'Give your customers an app to see your items and order from their phone.' },
   { step: 8, label: 'Invite your team', title: 'Invite your team', action: 'Invite Users', other: 'skip', to: ROUTES.inviteUsers,
-    text: 'List your managers and cashiers. We keep the list; invitation emails will follow in a later version.' },
+    text: 'Give your managers and cashiers their own sign-in. Each gets an email, and sees only what their role needs.' },
 ];

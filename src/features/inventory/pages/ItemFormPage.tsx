@@ -4,7 +4,7 @@ import { AsyncView } from '@/components/shared/states';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
-import { useOnboardingWizard } from '@/features/onboarding';
+import { useMoney, useSettingUp } from '@/features/onboarding';
 import { useGstSettings, useTaxRates } from '@/features/taxes/hooks/useTaxes';
 import { ItemForm } from '../components/ItemForm';
 import { newItem } from '../data/options';
@@ -29,7 +29,8 @@ export function ItemFormPage() {
 function ItemEditor({ itemId }: { itemId: string | null }) {
   const navigate = useNavigate();
   const state = useLocation().state as { list?: string } | null;
-  const setup = useOnboardingWizard();
+  const settingUp = useSettingUp();
+  const { currency } = useMoney();
   const gst = useGstSettings();
   const taxes = useTaxRates();
   const options = useItemOptions();
@@ -38,10 +39,10 @@ function ItemEditor({ itemId }: { itemId: string | null }) {
   const lists = useChangeItemOptions();
   /** Saving again after an error does not upload the same pictures twice. */
   const uploaded = useRef(new Map<File, Promise<string>>());
-  const queries = [setup, gst, taxes, options, item];
+  const queries = [gst, taxes, options, item];
   const title = itemId ? 'Edit Item' : 'New Item';
-  const data = setup.data && gst.data && taxes.data && options.data && (!itemId || item.data)
-    && { setup: setup.data, options: options.data, taxes: gst.data.registered ? taxes.data : null, item: item.data };
+  const data = gst.data && taxes.data && options.data && (!itemId || item.data)
+    && { options: options.data, taxes: gst.data.registered ? taxes.data : null, item: item.data };
 
   const idOf = (image: ItemImage) => {
     if (!(image instanceof File)) return Promise.resolve(image.id);
@@ -70,8 +71,8 @@ function ItemEditor({ itemId }: { itemId: string | null }) {
         {(ready) => (
           <ItemForm
             title={title} initial={ready.item ? toItemValues(ready.item) : newItem(ready.taxes?.rates.find((rate) => rate.isDefault)?.id ?? null)}
-            currency={ready.setup.currencyTax.currency || 'INR'} options={ready.options} taxes={ready.taxes} onSave={save}
-            onClose={() => (itemId || ready.setup.completed ? toList() : void navigate(ROUTES.gettingStarted))}
+            currency={currency} options={ready.options} taxes={ready.taxes} onSave={save}
+            onClose={() => (itemId || !settingUp ? toList() : void navigate(ROUTES.gettingStarted))}
             onAddName={(list, name) => lists.mutateAsync(() => itemsService.addName(list, name))}
             onRemoveName={(list, id) => lists.mutateAsync(() => itemsService.removeName(list, id))}
           />

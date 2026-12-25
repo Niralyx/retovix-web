@@ -62,7 +62,7 @@ export function ShopMenu({ area, onNavigate }: ShopMenuProps) {
           </ul>
         </nav>
       </div>
-      {organization && <PlanCard organization={organization} />}
+      {organization?.permissions.includes('business.manage') && <PlanCard organization={organization} />}
     </div>
   );
 }

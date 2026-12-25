@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
+import { usePermission } from '@/features/auth';
 import { getErrorMessage } from '@/services/api-error';
 import { formatIso, formatMoment } from '@/utils/date';
 import { reasonOf } from '../data/reasons';
@@ -19,6 +20,7 @@ const amount = 'px-3 py-3 text-end align-top tabular-nums';
 /** One adjustment. It cannot be edited, only undone, so that the history of the stock stays true. */
 export function AdjustmentPage() {
   const { adjustmentId = '' } = useParams();
+  const canManage = usePermission().can('stock.manage');
   const adjustment = useAdjustment(adjustmentId);
   const change = useChangeStock();
   const confirm = useConfirm();
@@ -39,7 +41,7 @@ export function AdjustmentPage() {
       <header className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 md:px-6">
         <Link to={ROUTES.adjustments} aria-label="Back to stock adjustments" className="-ms-2 grid size-8 place-items-center rounded-md hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"><ChevronLeft aria-hidden className="size-5" /></Link>
         <h1 className="text-lg font-medium">{title}</h1>
-        {adjustment.data && !adjustment.data.reversed && <Button variant="outline" leftIcon={Undo2} className="ms-auto text-danger" onClick={undo}>Undo</Button>}
+        {canManage && adjustment.data && !adjustment.data.reversed && <Button variant="outline" leftIcon={Undo2} className="ms-auto text-danger" onClick={undo}>Undo</Button>}
       </header>
       <AsyncView data={adjustment.data} isLoading={adjustment.isLoading} error={adjustment.error && getErrorMessage(adjustment.error)} onRetry={() => void adjustment.refetch()}>
         {(data) => <Details adjustment={data} />}

@@ -6,10 +6,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
 import { Toaster } from '@/components/ui/toast';
 import { ROUTES } from '@/config/routes';
-import { onboardingService } from '@/features/onboarding/services/onboarding.service';
-import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
 import { registersService, type Registers } from '@/features/registers/services/registers.service';
 import { ApiError } from '@/services/api-error';
+import { openShop } from '@/test/open-shop';
 import { InvoicePage } from './pages/InvoicePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { PosEntryPage, PosPage } from './pages/PosPage';
@@ -41,7 +40,7 @@ const quote = ({ lines, discount }: QuoteRequest) => {
 beforeEach(() => {
   vi.resetAllMocks();
   localStorage.clear();
-  vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue({ completed: true, currencyTax: { currency: 'INR' } } as OnboardingState);
+  openShop();
   service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food' }], tax: 'charged' });
   service.items.mockResolvedValue({ items: [soap, rice], total: 2, page: 1, pageSize: 24 });
   service.quote.mockImplementation(quote);

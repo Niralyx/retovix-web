@@ -1,10 +1,3 @@
-// Replace with the real permissions and roles.
-export const PERMISSIONS = ['users.read', 'users.write', 'users.delete', 'settings.manage'] as const;
-export type Permission = (typeof PERMISSIONS)[number];
-
-export const ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
-  owner: PERMISSIONS,
-  admin: PERMISSIONS,
-  editor: ['users.read', 'users.write'],
-  viewer: ['users.read'],
-};
+/** The names the server uses. It sends the ones that the signed-in person has in the open business. */
+export type Permission =
+  | 'business.manage' | 'staff.manage' | 'item.view' | 'item.manage' | 'cost.view' | 'stock.view' | 'stock.manage' | 'register.manage' | 'pos.use' | 'sale.view' | 'sale.return';

@@ -3,17 +3,21 @@ import { SubscriptionRedirect } from '@/app/pages/SubscriptionRedirect';
 import { NotFoundPage } from '@/app/pages/StatusPages';
 import { ROUTES } from '@/config/routes';
 import { PLANNED_PAGES } from '@/config/navigation';
-import { BusinessRoute } from '@/features/auth';
+import type { Permission } from '@/config/permissions';
+import { BusinessRoute, PermissionRoute } from '@/features/auth';
 import { onboardingRoutes } from './onboarding.routes';
+
+/** Pages that only some roles may open. */
+const needs = (permission: Permission, children: RouteObject[]): RouteObject => ({ element: <PermissionRoute permission={permission} />, children });
 
 /** The billing screen fills the window, without the sidebar. */
 export const posRoutes: RouteObject[] = [
   {
     element: <BusinessRoute />,
-    children: [
+    children: [needs('pos.use', [
       { path: ROUTES.pos, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosEntryPage }) },
       { path: ROUTES.posSession, lazy: async () => ({ Component: (await import('@/features/sales/pages/PosPage')).PosPage }) },
-    ],
+    ])],
   },
 ];
 
@@ -23,43 +27,63 @@ export const appRoutes: RouteObject[] = [
     element: <BusinessRoute />,
     children: [
       { path: ROUTES.home, lazy: async () => ({ Component: (await import('@/app/pages/HomePage')).HomePage }) },
-      ...onboardingRoutes,
-      { path: ROUTES.items, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemsPage')).ItemsPage }) },
-      { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
-      { path: ROUTES.editItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
-      { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
-      { path: ROUTES.itemImportHistory, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportHistoryPage }) },
-      { path: ROUTES.itemImport, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportResultPage }) },
-      { path: ROUTES.adjustments, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentsPage')).AdjustmentsPage }) },
-      { path: ROUTES.newAdjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentFormPage')).AdjustmentFormPage }) },
-      { path: ROUTES.adjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentPage')).AdjustmentPage }) },
-      { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
-      { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
-      { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
-      { path: ROUTES.invoices, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicesPage')).InvoicesPage }) },
-      { path: ROUTES.invoice, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicePage')).InvoicePage }) },
-      { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },
-      { path: ROUTES.returns, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnsPage')).ReturnsPage }) },
-      { path: ROUTES.return, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnPage')).ReturnPage }) },
-      { path: ROUTES.registers, lazy: async () => ({ Component: (await import('@/features/registers/pages/RegistersPage')).RegistersPage }) },
-      { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
-      { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },
-      { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
-      { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
-      {
-        path: ROUTES.taxes,
-        lazy: async () => ({ Component: (await import('@/features/taxes/components/TaxesLayout')).TaxesLayout }),
-        children: [
-          { index: true, element: <Navigate to={ROUTES.taxRates} replace /> },
-          { path: ROUTES.taxRates, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRatesPage')).TaxRatesPage }) },
-          { path: ROUTES.newTaxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
-          { path: ROUTES.taxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
-          { path: ROUTES.gstSettings, lazy: async () => ({ Component: (await import('@/features/taxes/pages/GstSettingsPage')).GstSettingsPage }) },
-        ],
-      },
-      { path: ROUTES.subscription, element: <SubscriptionRedirect /> },
-      // features
-      ...PLANNED_PAGES.map(({ to }) => ({ path: to ?? '', lazy: async () => ({ Component: (await import('@/app/pages/PlannedPage')).PlannedPage }) })),
+      needs('item.view', [
+        { path: ROUTES.items, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemsPage')).ItemsPage }) },
+      ]),
+      needs('item.manage', [
+        { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
+        { path: ROUTES.editItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
+        { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
+        { path: ROUTES.itemImportHistory, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportHistoryPage }) },
+        { path: ROUTES.itemImport, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportResultPage }) },
+      ]),
+      needs('cost.view', [
+        { path: ROUTES.adjustments, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentsPage')).AdjustmentsPage }) },
+        { path: ROUTES.adjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentPage')).AdjustmentPage }) },
+      ]),
+      needs('stock.manage', [
+        { path: ROUTES.newAdjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentFormPage')).AdjustmentFormPage }) },
+        { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
+        { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
+        { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
+      ]),
+      needs('sale.view', [
+        { path: ROUTES.invoices, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicesPage')).InvoicesPage }) },
+        { path: ROUTES.invoice, lazy: async () => ({ Component: (await import('@/features/sales/pages/InvoicePage')).InvoicePage }) },
+        { path: ROUTES.returns, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnsPage')).ReturnsPage }) },
+        { path: ROUTES.return, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnPage')).ReturnPage }) },
+        { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
+        { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionPage')).SessionPage }) },
+      ]),
+      needs('sale.return', [
+        { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },
+      ]),
+      needs('pos.use', [
+        { path: ROUTES.registers, lazy: async () => ({ Component: (await import('@/features/registers/pages/RegistersPage')).RegistersPage }) },
+      ]),
+      needs('staff.manage', [
+        { path: ROUTES.settings, lazy: async () => ({ Component: (await import('@/app/pages/SettingsPage')).SettingsPage }) },
+        { path: ROUTES.users, lazy: async () => ({ Component: (await import('@/features/staff/pages/UsersPage')).UsersPage }) },
+        { path: ROUTES.inviteUsers, lazy: async () => ({ Component: (await import('@/features/staff/pages/InviteUsersPage')).InviteUsersPage }) },
+        { path: ROUTES.roles, lazy: async () => ({ Component: (await import('@/features/staff/pages/RolesPage')).RolesPage }) },
+      ]),
+      needs('business.manage', [
+        { path: ROUTES.businessProfile, lazy: async () => ({ Component: (await import('@/features/organization/pages/BusinessProfilePage')).BusinessProfilePage }) },
+        {
+          path: ROUTES.taxes,
+          lazy: async () => ({ Component: (await import('@/features/taxes/components/TaxesLayout')).TaxesLayout }),
+          children: [
+            { index: true, element: <Navigate to={ROUTES.taxRates} replace /> },
+            { path: ROUTES.taxRates, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRatesPage')).TaxRatesPage }) },
+            { path: ROUTES.newTaxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
+            { path: ROUTES.taxRate, lazy: async () => ({ Component: (await import('@/features/taxes/pages/TaxRateFormPage')).TaxRateFormPage }) },
+            { path: ROUTES.gstSettings, lazy: async () => ({ Component: (await import('@/features/taxes/pages/GstSettingsPage')).GstSettingsPage }) },
+          ],
+        },
+        { path: ROUTES.subscription, element: <SubscriptionRedirect /> },
+        ...onboardingRoutes,
+        ...PLANNED_PAGES.map(({ to }) => ({ path: to ?? '', lazy: async () => ({ Component: (await import('@/app/pages/PlannedPage')).PlannedPage }) })),
+      ]),
     ],
   },
   { path: '*', element: <NotFoundPage /> },

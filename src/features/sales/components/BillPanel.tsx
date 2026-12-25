@@ -8,6 +8,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/fields';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
+import { usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import type { BillLine, useBill } from '../hooks/useBill';
@@ -34,6 +35,7 @@ interface BillPanelProps {
 
 export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, remove, clear }, quote, tax, ready, onPay, onBack, className }: BillPanelProps) {
   const { format } = useMoney();
+  const canSetTax = usePermission().can('business.manage');
   const confirm = useConfirm();
   const [editing, setEditing] = useState<string | null>(null);
   const { lines, discount } = bill;
@@ -83,7 +85,7 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
               {data && data.discount > 0 && <span><span className="sr-only">All discounts: </span>-{format(data.discount)}</span>}
             </p>
             {data?.taxes.map(({ name, ratePercent, amount }) => <p key={`${name}-${ratePercent}`} className={cn(row, 'text-muted')}><span>{name} {ratePercent}%{data.taxInclusive && ' (included)'}</span><span>{format(amount)}</span></p>)}
-            {tax === 'no_gstin' && <p className="text-xs text-muted">No GST is charged, because this business has no GSTIN. <Link to={ROUTES.gstSettings} className={link}>GST settings</Link></p>}
+            {tax === 'no_gstin' && <p className="text-xs text-muted">No GST is charged, because this business has no GSTIN. {canSetTax && <Link to={ROUTES.gstSettings} className={link}>GST settings</Link>}</p>}
           </div>
           <Button size="lg" fullWidth disabled={!ready} onClick={onPay} className="text-base tabular-nums">
             Pay {data && format(data.total)}<span className="hidden font-normal lg:inline"> (F9)</span>

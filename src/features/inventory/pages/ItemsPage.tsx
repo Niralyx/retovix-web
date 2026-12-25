@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
+import { usePermission } from '@/features/auth';
 import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
@@ -26,6 +27,7 @@ const amount = 'px-3 py-2 text-end align-middle tabular-nums';
 /** Search, filter and page are in the address, so a reload or a shared link shows the same. */
 export function ItemsPage() {
   const navigate = useNavigate();
+  const canManage = usePermission().can('item.manage');
   const [params, setParams] = useSearchParams();
   const filter = FILTERS.find(({ id }) => id === params.get('show')) ?? { id: 'active', title: 'Active Items' };
   const search = params.get('search') ?? '';
@@ -58,14 +60,14 @@ export function ItemsPage() {
         <div className="ms-auto flex items-center gap-2 max-md:order-3 max-md:w-full">
           <SearchInput label="Search items" hideLabel placeholder="Name, SKU or barcode" maxLength={100} className="w-full md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) set({ search: text.trim(), page: '' }); }} />
         </div>
-        <div className="flex items-center gap-2 max-md:ms-auto">
+        {canManage && <div className="flex items-center gap-2 max-md:ms-auto">
           {add}
           <DropdownMenu
             placement="bottom-end"
             items={[{ label: 'Import Items', icon: Download, onSelect: () => void navigate(ROUTES.importItems) }, { label: 'Import History', icon: History, onSelect: () => void navigate(ROUTES.itemImportHistory) }]}
             trigger={(props) => <button type="button" {...props} aria-label="More" className={`${square} border border-control-line`}><MoreVertical aria-hidden className="size-4" /></button>}
           />
-        </div>
+        </div>}
       </header>
       <AsyncView
         data={items.data} isLoading={items.isLoading} error={items.error && getErrorMessage(items.error)} onRetry={() => void items.refetch()} isEmpty={({ total }) => total === 0}
@@ -73,7 +75,7 @@ export function ItemsPage() {
           <div className="p-4 md:p-6">
             {search ? <NoResults />
               : filter.id === 'inactive' ? <EmptyState icon={Package} title="There are no inactive items" />
-                : <EmptyState icon={Package} title="No items yet" description="Add the products and services you sell, one by one or from a file." action={<div className="flex flex-wrap justify-center gap-2">{add}<Button variant="outline" onClick={() => void navigate(ROUTES.importItems)}>Import Items</Button></div>} />}
+                : <EmptyState icon={Package} title="No items yet" description="Add the products and services you sell, one by one or from a file." {...(canManage && { action: <div className="flex flex-wrap justify-center gap-2">{add}<Button variant="outline" onClick={() => void navigate(ROUTES.importItems)}>Import Items</Button></div> })} />}
           </div>
         )}
       >
@@ -90,6 +92,9 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, onPage }: { d
   const state = { list: useLocation().search };
   const change = useChangeItems();
   const pages = Math.ceil(total / pageSize);
+  const { can } = usePermission();
+  const canManage = can('item.manage');
+  const seesCosts = can('cost.view');
   const money = useMoney();
   const price = (value: number | null, { variantsCount }: ItemRow) => (value === null ? '' : `${variantsCount > 1 ? 'from ' : ''}${money.format(value)}`);
 
@@ -118,8 +123,8 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, onPage }: { d
         <thead className="border-b border-line bg-page text-xs text-muted uppercase">
           <tr>
             <th scope="col" className={`${cell} md:ps-6`}>Name</th><th scope="col" className={`${cell} hidden lg:table-cell`}>SKU</th><th scope="col" className={`${cell} hidden lg:table-cell`}>Category</th>
-            <th scope="col" className={`${cell} hidden md:table-cell`}>Unit</th><th scope="col" className={`${amount} hidden md:table-cell`}>Stock on hand</th><th scope="col" className={amount}>Selling price</th><th scope="col" className={`${amount} hidden md:table-cell`}>Cost price</th>
-            <th scope="col" className="w-14"><span className="sr-only">{uiText.actions}</span></th>
+            <th scope="col" className={`${cell} hidden md:table-cell`}>Unit</th><th scope="col" className={`${amount} hidden md:table-cell`}>Stock on hand</th><th scope="col" className={amount}>Selling price</th>{seesCosts && <th scope="col" className={`${amount} hidden md:table-cell`}>Cost price</th>}
+            {canManage && <th scope="col" className="w-14"><span className="sr-only">{uiText.actions}</span></th>}
           </tr>
         </thead>
         <tbody>
@@ -131,7 +136,7 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, onPage }: { d
                     {item.thumbnail ? <img src={item.thumbnail} alt="" className="size-full object-contain" /> : <Package aria-hidden className="size-4" />}
                   </span>
                   <div className="min-w-0">
-                    <Link to={generatePath(ROUTES.editItem, { itemId: item.id })} state={state} className={`font-medium break-words text-primary hover:underline ${focus}`}>{item.name}</Link>
+                    {canManage ? <Link to={generatePath(ROUTES.editItem, { itemId: item.id })} state={state} className={`font-medium break-words text-primary hover:underline ${focus}`}>{item.name}</Link> : <span className="font-medium break-words">{item.name}</span>}
                     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       {item.variantsCount > 0 && <span>{item.variantsCount} {item.variantsCount === 1 ? 'variant' : 'variants'}</span>}
                       {item.kind === 'service' && <span>Service</span>}
@@ -143,13 +148,13 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, onPage }: { d
                 </div>
               </td>
               <td className={`${cell} hidden break-all lg:table-cell`}>{item.sku}</td><td className={`${cell} hidden lg:table-cell`}>{item.category}</td><td className={`${cell} hidden md:table-cell`}>{item.unit}</td>
-              <td className={`${amount} hidden md:table-cell`}>{item.onHand}</td><td className={amount}>{price(item.sellingPrice, item)}</td><td className={`${amount} hidden md:table-cell`}>{price(item.costPrice, item)}</td>
-              <td className="py-2">
+              <td className={`${amount} hidden md:table-cell`}>{item.onHand}</td><td className={amount}>{price(item.sellingPrice, item)}</td>{seesCosts && <td className={`${amount} hidden md:table-cell`}>{price(item.costPrice, item)}</td>}
+              {canManage && <td className="py-2">
                 <DropdownMenu
                   placement="bottom-end" items={actions(item)}
                   trigger={(props) => <button type="button" {...props} aria-label={uiText.actionsFor(item.name)} className={square}><MoreVertical aria-hidden className="size-4" /></button>}
                 />
-              </td>
+              </td>}
             </tr>
           ))}
         </tbody>

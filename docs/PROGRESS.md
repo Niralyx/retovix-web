@@ -16,3 +16,4 @@
 - [~] 12. Setup step 6: POS registers and sessions (`src/features/registers`: add, open with cash, cash in and out, close with counted cash)
 - [~] 13. Billing screen and invoices (`src/features/sales`: search and scan, discounts, cash, UPI, card and split payment, receipt, invoice list)
 - [~] 14. Returns and refunds (`src/features/sales`: return from a bill, restock or damaged, refund, credit note, list)
+- [~] 15. Staff and roles (`src/features/staff`: users, invitations by email, access per store, roles, joining by link). Menu, pages and buttons follow the permissions of the server (`usePermission`, `needs` in `app.routes.tsx`)

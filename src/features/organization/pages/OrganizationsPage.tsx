@@ -132,7 +132,7 @@ export function OrganizationsPage() {
                         </div>
                       )}
                       <p className="pt-0.5 text-foreground">
-                        You are a <span className="font-semibold">{org.role}</span> in this store
+                        Your role: <span className="font-semibold">{org.role}</span>
                       </p>
                     </div>
                   </div>
@@ -144,7 +144,7 @@ export function OrganizationsPage() {
                         Go to Organization
                       </Button>
                     )}
-                    {org.status === 'active' && (
+                    {org.status === 'active' && org.permissions.includes('business.manage') && (
                       <Link to={generatePath(ROUTES.billing, { organizationId: org.tenantId })} className="text-xs font-medium text-primary hover:underline"
                         aria-label={`Plan and billing of ${org.name}`}>
                         Plan and billing

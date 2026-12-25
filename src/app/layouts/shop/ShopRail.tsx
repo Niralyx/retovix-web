@@ -1,5 +1,6 @@
 import { ArrowLeftToLine, ArrowRightToLine, Building2, ListChecks, LogOut, Search, Settings, type LucideIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { filterNav } from '@/components/layout/navigation';
 import { NotificationMenu } from '@/components/layout/navbar';
 import { useSidebar } from '@/components/layout/sidebar';
 import { Avatar } from '@/components/ui/avatar';
@@ -8,7 +9,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { uiText } from '@/constants/ui-text';
 import { firstPage, NAV_AREAS, SETTINGS_AREA } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
-import { useAuth } from '@/features/auth';
+import { useAuth, usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
 
 const focus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
@@ -32,6 +33,9 @@ interface ShopRailProps {
 /** The black strip with the parts of the app on top, and settings and account below. */
 export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: ShopRailProps) {
   const { user, signOut } = useAuth();
+  const { can } = usePermission();
+  const owner = can('business.manage');
+  const [settings] = filterNav([SETTINGS_AREA], can);
   const { isCollapsed, toggleCollapsed } = useSidebar();
   const navigate = useNavigate();
   const go = (label: string, icon: LucideIcon, to: string): MenuItem => ({
@@ -53,7 +57,7 @@ export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: 
       )}
       <nav aria-label="Parts of the app" className="w-full border-t border-surface/15 pt-3">
         <ul className="flex flex-col gap-1">
-          {NAV_AREAS.map((area) => (
+          {filterNav(NAV_AREAS, can).map((area) => (
             <li key={area.id}>
               <Link to={firstPage(area)} aria-current={area.id === areaId ? 'true' : undefined} {...(onNavigate ? { onClick: onNavigate } : {})} className={big(area.id === areaId)}>
                 <area.icon aria-hidden className="size-5" strokeWidth={1.5} />
@@ -71,15 +75,15 @@ export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: 
       </div>
 
       <div className="mt-auto flex flex-col items-center gap-1 py-3">
-        <Tooltip text="Getting Started" placement="right">
+        {owner && <Tooltip text="Getting Started" placement="right">
           <Link to={ROUTES.gettingStarted} aria-label="Getting Started" {...(onNavigate ? { onClick: onNavigate } : {})} className={small}>
             <ListChecks aria-hidden className="size-5" strokeWidth={1.5} />
           </Link>
-        </Tooltip>
+        </Tooltip>}
         <NotificationMenu items={[]} unreadCount={0} onOpenItem={() => undefined} buttonClassName="text-on-menu-muted hover:bg-menu-active hover:text-on-menu" />
-        <Tooltip text={SETTINGS_AREA.label} placement="right" className="flex w-rail">
+        {settings && <Tooltip text={SETTINGS_AREA.label} placement="right" className="flex w-rail">
           <Link
-            to={ROUTES.businessProfile}
+            to={owner ? ROUTES.businessProfile : firstPage(settings)}
             aria-label={SETTINGS_AREA.label}
             aria-current={areaId === SETTINGS_AREA.id ? 'true' : undefined}
             {...(onNavigate ? { onClick: onNavigate } : {})}
@@ -87,7 +91,7 @@ export function ShopRail({ areaId, onSearch, onNavigate, collapsible = false }: 
           >
             <Settings aria-hidden className="size-5" strokeWidth={1.5} />
           </Link>
-        </Tooltip>
+        </Tooltip>}
         {user && (
           <DropdownMenu
             placement="right-end"

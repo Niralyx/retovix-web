@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
+import { usePermission } from '@/features/auth';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { Printed, Receipt } from '../components/Receipt';
@@ -13,10 +14,11 @@ import { useSale } from '../hooks/useSales';
 /** One bill, as the customer got it. */
 export function InvoicePage() {
   const { saleId = '' } = useParams();
+  const mayReturn = usePermission().can('sale.return');
   const navigate = useNavigate();
   const { format } = useMoney();
   const sale = useSale(saleId);
-  const canReturn = sale.data?.lines.some(({ quantity, returned, returnable }) => returnable && quantity > returned);
+  const canReturn = mayReturn && sale.data?.lines.some(({ quantity, returned, returnable }) => returnable && quantity > returned);
   const title = sale.data?.number ?? 'Invoice';
   return (
     <div className="flex min-h-full flex-col bg-surface">

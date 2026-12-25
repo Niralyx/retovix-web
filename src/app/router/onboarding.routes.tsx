@@ -5,7 +5,6 @@ import { ROUTES } from '@/config/routes';
 export const onboardingRoutes: RouteObject[] = [
   { path: ROUTES.gettingStarted, lazy: async () => ({ Component: (await import('@/features/onboarding/pages/GettingStartedPage')).GettingStartedPage }) },
   { path: ROUTES.storePreferences, lazy: async () => ({ Component: (await import('@/features/onboarding/pages/StorePreferencesPage')).StorePreferencesPage }) },
-  { path: ROUTES.inviteUsers, lazy: async () => ({ Component: (await import('@/features/onboarding/pages/InviteUsersPage')).InviteUsersPage }) },
   // The address of the first version of the setup.
   { path: '/onboarding', element: <Navigate to={ROUTES.gettingStarted} replace /> },
 ];

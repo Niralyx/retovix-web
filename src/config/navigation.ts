@@ -2,7 +2,7 @@ import {
   BarChart3, Bell, Building2, CreditCard, FileText, FolderOpen, Home, Package, Percent, ScanBarcode, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Store, ToggleRight,
   UserRound, Users, Zap, type LucideIcon,
 } from 'lucide-react';
-import { isActive, type NavGroup, type NavItem } from '@/components/layout/navigation';
+import { isActive, type NavItem } from '@/components/layout/navigation';
 import { ROUTES } from './routes';
 
 /** An icon in the rail, with its own menu beside it. */
@@ -13,25 +13,28 @@ export interface NavArea {
   items: NavItem[];
 }
 
-export const NAV_AREAS: NavArea[] = [
+/** Only owners see what is still being built. */
+const forOwners = (items: NavItem[]): NavItem[] => items.map((item) => ({ ...item, ...(item.children && { children: forOwners(item.children) }), ...(item.planned && { permission: 'business.manage' }) }));
+
+const SHOP_AREAS: NavArea[] = [
   {
     id: 'business', label: 'Business', icon: Building2,
     items: [
       { id: 'home', label: 'Home', to: ROUTES.home, icon: Home, exact: true, alsoActive: [ROUTES.gettingStarted] },
-      { id: 'billing', label: 'Billing', to: ROUTES.pos, icon: ScanBarcode },
+      { id: 'billing', permission: 'pos.use', label: 'Billing', to: ROUTES.pos, icon: ScanBarcode },
       {
         id: 'inventory', label: 'Inventory', icon: Package, startsOpen: true,
         children: [
-          { id: 'items', label: 'Items', to: ROUTES.items, add: { to: ROUTES.newItem, label: 'New Item' } },
+          { id: 'items', permission: 'item.view', label: 'Items', to: ROUTES.items, add: { to: ROUTES.newItem, label: 'New Item', permission: 'item.manage' } },
           { id: 'categories', label: 'Categories', to: '/inventory/categories', planned: 'Groups that keep products easy to find.' },
-          { id: 'adjustments', label: 'Adjustments', to: ROUTES.adjustments, add: { to: ROUTES.newAdjustment, label: 'New Adjustment' } },
+          { id: 'adjustments', permission: 'cost.view', label: 'Adjustments', to: ROUTES.adjustments, add: { to: ROUTES.newAdjustment, label: 'New Adjustment', permission: 'stock.manage' } },
         ],
       },
       {
         id: 'sales', label: 'Sales', icon: ShoppingCart,
         children: [
-          { id: 'invoices', label: 'Invoices', to: ROUTES.invoices },
-          { id: 'returns', label: 'Returns', to: ROUTES.returns },
+          { id: 'invoices', permission: 'sale.view', label: 'Invoices', to: ROUTES.invoices },
+          { id: 'returns', permission: 'sale.view', label: 'Returns', to: ROUTES.returns },
           { id: 'payments', label: 'Payments', to: '/sales/payments', planned: 'Money received by cash, card and UPI.' },
         ],
       },
@@ -56,8 +59,8 @@ export const NAV_AREAS: NavArea[] = [
   {
     id: 'channels', label: 'Sales Channels', icon: Store,
     items: [
-      { id: 'registers', label: 'POS registers', to: ROUTES.registers },
-      { id: 'sessions', label: 'Sessions', to: ROUTES.sessions },
+      { id: 'registers', permission: 'pos.use', label: 'POS registers', to: ROUTES.registers },
+      { id: 'sessions', permission: 'sale.view', label: 'Sessions', to: ROUTES.sessions },
       { id: 'mobile-store', label: 'Mobile store', to: ROUTES.mobileStore, planned: 'Your shop as an app, where customers order from their phone.' },
       { id: 'online-store', label: 'Online store', to: '/channels/online-store', planned: 'Take orders on your own shop website.' },
     ],
@@ -71,32 +74,33 @@ export const NAV_AREAS: NavArea[] = [
     ],
   },
 ];
+export const NAV_AREAS = SHOP_AREAS.map((area) => ({ ...area, items: forOwners(area.items) }));
 
 /** Opens from the gear at the bottom of the rail. */
-export const SETTINGS_AREA: NavArea = {
+const SETTINGS: NavArea = {
   id: 'settings', label: 'Settings', icon: Settings,
   items: [
-    { id: 'all-settings', label: 'All Settings', to: ROUTES.settings, icon: Settings, exact: true },
+    { id: 'all-settings', permission: 'staff.manage', label: 'All Settings', to: ROUTES.settings, icon: Settings, exact: true },
     {
       id: 'settings-business', label: 'Business', icon: Building2, section: 'Business settings', startsOpen: true,
       children: [
-        { id: 'business-profile', label: 'Profile', to: ROUTES.businessProfile },
+        { id: 'business-profile', permission: 'business.manage', label: 'Profile', to: ROUTES.businessProfile },
         { id: 'locations', label: 'Locations', to: '/settings/business/locations', planned: 'Your branches and warehouses with their address and hours.' },
         { id: 'data-backup', label: 'Data Backup', to: '/settings/business/data-backup', planned: 'Download a copy of the data of your business.' },
-        { id: 'subscription', label: 'Subscription', to: ROUTES.subscription },
+        { id: 'subscription', permission: 'business.manage', label: 'Subscription', to: ROUTES.subscription },
       ],
     },
     {
       id: 'settings-users', label: 'Users & Roles', icon: Users,
       children: [
-        { id: 'users', label: 'Users', to: ROUTES.users, add: { to: ROUTES.inviteUsers, label: 'Invite users' }, planned: 'Who may sign in to this business, and to which branches.' },
-        { id: 'roles', label: 'Roles', to: '/settings/roles', planned: 'What managers, cashiers and other staff may see and change.' },
+        { id: 'users', permission: 'staff.manage', label: 'Users', to: ROUTES.users, add: { to: ROUTES.inviteUsers, label: 'Invite users' }, ownHeader: true },
+        { id: 'roles', permission: 'staff.manage', label: 'Roles', to: ROUTES.roles, ownHeader: true },
       ],
     },
     {
       id: 'settings-taxes', label: 'Taxes & Compliance', icon: Percent,
       children: [
-        { id: 'taxes', label: 'Taxes', to: ROUTES.taxes, ownHeader: true },
+        { id: 'taxes', permission: 'business.manage', label: 'Taxes', to: ROUTES.taxes, ownHeader: true },
         { id: 'direct-taxes', label: 'Direct Taxes', to: '/settings/direct-taxes', planned: 'TDS and TCS on your bills.' },
       ],
     },
@@ -125,7 +129,7 @@ export const SETTINGS_AREA: NavArea = {
     {
       id: 'settings-general', label: 'General', icon: FileText, section: 'Module settings',
       children: [
-        { id: 'store-preferences', label: 'Store preferences', to: ROUTES.storePreferences, ownHeader: true },
+        { id: 'store-preferences', permission: 'business.manage', label: 'Store preferences', to: ROUTES.storePreferences, ownHeader: true },
         { id: 'billing-preferences', label: 'Billing preferences', to: '/settings/billing-preferences', planned: 'Discounts, rounding and what cashiers may do.' },
       ],
     },
@@ -139,12 +143,13 @@ export const SETTINGS_AREA: NavArea = {
     },
   ],
 };
+export const SETTINGS_AREA: NavArea = { ...SETTINGS, items: forOwners(SETTINGS.items) };
 
 const ALL_AREAS = [...NAV_AREAS, SETTINGS_AREA];
 
-const pagesOf = (items: NavItem[]): NavItem[] => items.flatMap((item) => (item.children ? pagesOf(item.children) : [item]));
+export const pagesOf = (items: NavItem[]): NavItem[] => items.flatMap((item) => (item.children ? pagesOf(item.children) : [item]));
 
-export const APP_NAV: NavGroup[] = ALL_AREAS.map(({ id, label, items }) => ({ id, label, items }));
+export const APP_NAV = ALL_AREAS;
 export const ALL_PAGES = pagesOf(ALL_AREAS.flatMap((area) => area.items));
 export const PLANNED_PAGES = ALL_PAGES.filter((page) => page.planned);
 /** The area a path belongs to; the first one if none. */

@@ -8,6 +8,7 @@ import { SearchInput } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
+import { usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { setNativeValue } from '@/utils/dom';
@@ -22,6 +23,7 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 export function ItemPicker({ start: { sessionId, categories }, onPick }: { start: PosStart; onPick: (item: PosItem) => void }) {
   const field = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const canAdd = usePermission().can('item.manage');
   const [{ search, categoryId, page }, setQuery] = useState({ search: '', categoryId: '', page: 1 });
   const items = usePosItems({ sessionId, search, page, ...(categoryId && { categoryId }) });
 
@@ -81,7 +83,7 @@ export function ItemPicker({ start: { sessionId, categories }, onPick }: { start
       <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto p-3 md:p-4">
         <AsyncView
           data={items.data} isLoading={items.isLoading} error={items.error && getErrorMessage(items.error)} onRetry={() => void items.refetch()} isEmpty={({ total }) => total === 0}
-          empty={search || categoryId ? <NoResults /> : <EmptyState icon={ScanBarcode} title="No items for sale yet" description="Add the products and services you sell. Then they show up here." action={<Button onClick={() => void navigate(ROUTES.newItem)}>New Item</Button>} />}
+          empty={search || categoryId ? <NoResults /> : <EmptyState icon={ScanBarcode} title="No items for sale yet" description="Add the products and services you sell. Then they show up here." {...(canAdd && { action: <Button onClick={() => void navigate(ROUTES.newItem)}>New Item</Button> })} />}
         >
           {({ items: found, total, pageSize }) => (
             <>

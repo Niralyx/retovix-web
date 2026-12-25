@@ -9,6 +9,7 @@ import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
+import { usePermission } from '@/features/auth';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { Difference } from '../components/Difference';
@@ -26,6 +27,7 @@ export function SessionsPage() {
   const filter = FILTERS.find(({ id }) => id === params.get('show')) ?? FILTERS[0];
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
   const sessions = useSessions({ status: filter.id, page });
+  const canUse = usePermission().can('pos.use');
   const { format } = useMoney();
   const show = (status: string, next: number) => setParams({ ...(status !== 'all' && { show: status }), ...(next > 1 && { page: String(next) }) }, { replace: true });
   return (
@@ -40,7 +42,7 @@ export function SessionsPage() {
       </header>
       <AsyncView
         data={sessions.data} isLoading={sessions.isLoading} error={sessions.error && getErrorMessage(sessions.error)} onRetry={() => void sessions.refetch()} isEmpty={({ total }) => total === 0}
-        empty={<div className="p-4 md:p-6"><EmptyState icon={Clock} title={filter.id === 'all' ? 'No sessions yet' : `There are no ${filter.title.toLowerCase()}`} description="A session starts when a register is opened, and ends when its cash is counted." action={<Button variant="outline" onClick={() => void navigate(ROUTES.registers)}>Go to POS Registers</Button>} /></div>}
+        empty={<div className="p-4 md:p-6"><EmptyState icon={Clock} title={filter.id === 'all' ? 'No sessions yet' : `There are no ${filter.title.toLowerCase()}`} description="A session starts when a register is opened, and ends when its cash is counted." {...(canUse && { action: <Button variant="outline" onClick={() => void navigate(ROUTES.registers)}>Go to POS Registers</Button> })} /></div>}
       >
         {({ items, total, pageSize }) => (
           <>

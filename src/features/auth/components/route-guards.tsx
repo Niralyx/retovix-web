@@ -5,7 +5,8 @@ import { StatusIllustration } from '@/components/shared/states/StatusIllustratio
 import { Button } from '@/components/ui/button';
 import type { Permission } from '@/config/permissions';
 import { ROUTES } from '@/config/routes';
-import { useAuth, usePermission } from '../hooks/auth-context';
+import { useAuth } from '../hooks/auth-context';
+import { usePermission } from '../hooks/usePermission';
 import { safePath } from '../utils/safe-path';
 
 interface GuardProps {
@@ -66,7 +67,7 @@ const defaultForbidden = (
       </p>
       <h1 className="mt-3 text-xl font-semibold text-foreground sm:text-2xl">No access</h1>
       <p className="mt-2 text-sm text-muted">
-        You do not have permission to see this page. Ask an administrator if you need it.
+        You do not have permission to see this page. Ask the owner of the business if you need it.
       </p>
     </div>
   </div>
@@ -103,7 +104,7 @@ interface PermissionRouteProps {
   forbidden?: ReactNode;
 }
 
-/** Use inside ProtectedRoute. */
+/** Use inside BusinessRoute, which has the permissions loaded. */
 export function PermissionRoute(props: PermissionRouteProps) {
   const { permission, forbidden = defaultForbidden } = props;
   return usePermission().can(permission) ? <Outlet /> : forbidden;

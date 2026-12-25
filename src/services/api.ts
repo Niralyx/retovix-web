@@ -18,24 +18,11 @@ export interface ApiAnswer<T> {
   data: T;
 }
 
-/** Not in the API yet. Remove each one when it is built. */
-const NOT_BUILT = ['/invitations/accept', '/tenant/email/', '/staff/invitations'];
-
-const fetchWithSamples: typeof globalThis.fetch | undefined = env.mock
-  ? async (input, init) => {
-      const path = String(input).replace(env.apiUrl, '');
-      if (!NOT_BUILT.some((start) => path.startsWith(start))) return globalThis.fetch(input, init);
-      const { mockFetch } = await import('@/mocks/mock-fetch');
-      return mockFetch(path, init);
-    }
-  : undefined;
-
 /** The client every feature service uses. */
 export const api = createApiClient({
   baseUrl: env.apiUrl,
   getToken: session.getToken,
   onSessionEnd: session.end,
-  fetch: fetchWithSamples,
   refresh: async () => {
     const before = session.getBusiness()?.id;
     try {

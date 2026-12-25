@@ -9,7 +9,7 @@ import { DatePicker, Dropdown, Input, Textarea } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
-import { useOnboardingWizard } from '@/features/onboarding';
+import { useMoney, useSettingUp } from '@/features/onboarding';
 import { AdjustmentLines, emptyLine, type AdjustmentValues } from '../components/AdjustmentLines';
 import { REASONS, reasonOf } from '../data/reasons';
 import { useChangeStock, useStockOptions } from '../hooks/useStock';
@@ -19,10 +19,10 @@ const row = { layout: 'horizontal', className: 'max-w-2xl' } as const;
 
 export function AdjustmentFormPage() {
   const navigate = useNavigate();
-  const setup = useOnboardingWizard();
+  const settingUp = useSettingUp();
+  const { currency } = useMoney();
   const options = useStockOptions();
-  const queries = [setup, options];
-  const close = () => void navigate(setup.data && !setup.data.completed ? ROUTES.gettingStarted : ROUTES.adjustments);
+  const close = () => void navigate(settingUp ? ROUTES.gettingStarted : ROUTES.adjustments);
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`New Adjustment · ${appConfig.name}`}</title>
@@ -30,8 +30,8 @@ export function AdjustmentFormPage() {
         <h1 className="text-lg font-medium">New Adjustment</h1>
         <IconButton icon={X} label="Close" className="text-danger" onClick={close} />
       </header>
-      <AsyncView data={setup.data && options.data} isLoading={queries.some((query) => query.isLoading)} error={queries.find((query) => query.error)?.error} onRetry={() => queries.forEach((query) => { if (query.isError) void query.refetch(); })}>
-        {(ready) => <AdjustmentForm options={ready} currency={setup.data?.currencyTax.currency || appConfig.currency} onClose={close} />}
+      <AsyncView data={options.data} isLoading={options.isLoading} error={options.error} onRetry={() => void options.refetch()}>
+        {(ready) => <AdjustmentForm options={ready} currency={currency} onClose={close} />}
       </AsyncView>
     </div>
   );

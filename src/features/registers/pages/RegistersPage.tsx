@@ -9,6 +9,7 @@ import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
+import { usePermission } from '@/features/auth';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { OpenRegisterDialog } from '../components/CashDialogs';
@@ -22,6 +23,7 @@ const cell = 'px-3 py-3 text-start align-middle';
 /** The billing counters. `?new=1` starts with the form, for the setup checklist. */
 export function RegistersPage() {
   const registers = useRegisters();
+  const canManage = usePermission().can('register.manage');
   const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<Register | null>(null);
   const [opening, setOpening] = useState<Register | null>(null);
@@ -32,14 +34,14 @@ export function RegistersPage() {
       <title>{`POS Registers · ${appConfig.name}`}</title>
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 md:px-6">
         <h1 className="text-lg font-medium">POS Registers</h1>
-        {add}
+        {canManage && add}
       </header>
       <AsyncView data={registers.data} isLoading={registers.isLoading} error={registers.error && getErrorMessage(registers.error)} onRetry={() => void registers.refetch()}>
         {(data) => (
           <>
             {data.registers.length ? <RegisterTable data={data} onEdit={setEditing} onOpen={setOpening} />
-              : <div className="p-4 md:p-6"><EmptyState icon={MonitorSmartphone} title="No registers yet" description="Add a register for each billing counter of your store. Every cashier then opens and closes with their own cash." action={add} /></div>}
-            {(params.has('new') || editing) && (
+              : <div className="p-4 md:p-6"><EmptyState icon={MonitorSmartphone} title="No registers yet" description="Add a register for each billing counter of your store. Every cashier then opens and closes with their own cash." {...(canManage && { action: add })} /></div>}
+            {canManage && (params.has('new') || editing) && (
               <RegisterDialog
                 key={editing?.id} register={editing} data={data}
                 onClose={() => {
@@ -60,6 +62,7 @@ function RegisterTable({ data: { registers, branches }, onEdit, onOpen }: { data
   const navigate = useNavigate();
   const confirm = useConfirm();
   const change = useChangeRegisters<Registers>();
+  const canManage = usePermission().can('register.manage');
   const actions = (register: Register): MenuItem[] => [
     { label: 'Edit', icon: Pencil, onSelect: () => onEdit(register) },
     ...(register.used ? [] : [{
@@ -101,7 +104,7 @@ function RegisterTable({ data: { registers, branches }, onEdit, onOpen }: { data
               </td>
               <td className="py-2">
                 <DropdownMenu
-                  placement="bottom-end" items={[...actions(register), ...(session ? [{ label: 'Cash and closing', onSelect: () => void navigate(generatePath(ROUTES.session, { sessionId: session.id })) }] : []), { label: 'All sessions', onSelect: () => void navigate(ROUTES.sessions) }]}
+                  placement="bottom-end" items={[...(canManage ? actions(register) : []), ...(session ? [{ label: 'Cash and closing', onSelect: () => void navigate(generatePath(ROUTES.session, { sessionId: session.id })) }] : []), { label: 'All sessions', onSelect: () => void navigate(ROUTES.sessions) }]}
                   trigger={(props) => <button type="button" {...props} aria-label={uiText.actionsFor(name)} className={`grid size-control place-items-center hover:bg-subtle ${focus}`}><MoreVertical aria-hidden className="size-4" /></button>}
                 />
               </td>

@@ -5,10 +5,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
-import { onboardingService } from '@/features/onboarding/services/onboarding.service';
-import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
 import { checkRows, guessMapping, keyOf } from '@/features/import/utils/check-rows';
 import { ApiError } from '@/services/api-error';
+import { openShop } from '@/test/open-shop';
 import { openingStockImport } from './data/opening-stock-import';
 import { AdjustmentFormPage } from './pages/AdjustmentFormPage';
 import { AdjustmentPage } from './pages/AdjustmentPage';
@@ -28,7 +27,7 @@ const saved: Adjustment = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue({ completed: true, currencyTax: { currency: 'INR' } } as OnboardingState);
+  openShop();
   service.options.mockResolvedValue({ branches: [{ id: 'b1', name: 'Main' }], today: '2026-12-25' });
   service.search.mockResolvedValue([rice, soap]);
   service.adjust.mockResolvedValue(saved);

@@ -76,8 +76,8 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog', { name: 'Edit' })).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Open calendar' }));
-    await user.click(screen.getByRole('button', { name: /March 12, 2026/ }));
-    expect(screen.getByLabelText('Day')).toHaveValue('03/12/2026');
+    await user.click(screen.getByRole('button', { name: /\b12 March 2026/ }));
+    expect(screen.getByLabelText('Day')).toHaveValue('12/03/2026');
     expect(screen.getByRole('dialog', { name: 'Edit' })).toBeVisible();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();

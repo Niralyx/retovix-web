@@ -3,14 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
 import type { GstSettings, TaxRates } from '@/features/taxes/services/taxes.service';
-import { onboardingService } from '@/features/onboarding/services/onboarding.service';
-import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
 import { ROUTES } from '@/config/routes';
 import { taxesService } from '@/features/taxes/services/taxes.service';
 import { ApiError } from '@/services/api-error';
+import { CASHIER, openShop } from '@/test/open-shop';
 import { ItemForm, type ItemFormProps } from './components/ItemForm';
 import { newItem } from './data/options';
 import { ItemFormPage } from './pages/ItemFormPage';
@@ -20,6 +19,7 @@ import { toItemRequest, toItemValues } from './utils/item-request';
 import { repeatedSku, variantNames } from './utils/variants';
 
 vi.setConfig({ testTimeout: 30_000 });
+beforeEach(() => openShop());
 
 const taxes: TaxRates = { pricesIncludeTax: true, rates: [{ id: 'r5', name: 'GST 5%', ratePercent: 5, active: true, isDefault: true }] };
 
@@ -178,6 +178,16 @@ it('lists items, searches, turns the page and changes an item', async () => {
   await waitFor(() => expect(setActive).toHaveBeenCalledWith('i1', false));
 });
 
+it('shows a cashier the prices, but no costs and nothing to change', async () => {
+  openShop(CASHIER);
+  vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [row({})], total: 1, page: 1, pageSize: 25 });
+  showItems();
+  expect(await screen.findByText('₹120.50')).toBeVisible();
+  expect(screen.queryByRole('columnheader', { name: 'Cost price' })).toBeNull();
+  for (const name of ['New Item', 'More', /Rice/]) expect(screen.queryByRole('button', { name })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Rice' })).toBeNull();
+});
+
 it('offers to add or import when there are no items', async () => {
   vi.spyOn(itemsService, 'list').mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
   showItems();
@@ -199,7 +209,6 @@ it('gives an unchanged item back exactly as it was', () => {
 });
 
 it('changes a saved item, keeps its pictures and goes back to the same list', async () => {
-  vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue({ completed: true, currencyTax: { currency: 'INR' } } as unknown as OnboardingState);
   vi.spyOn(taxesService, 'gst').mockResolvedValue({ registered: true } as GstSettings);
   vi.spyOn(taxesService, 'rates').mockResolvedValue({ pricesIncludeTax: true, rates: [...taxes.rates, { id: 'old', name: 'Old tax', ratePercent: 12, active: false, isDefault: false }] });
   vi.spyOn(itemsService, 'options').mockResolvedValue(options);

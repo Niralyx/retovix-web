@@ -5,9 +5,8 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
-import { onboardingService } from '@/features/onboarding/services/onboarding.service';
-import type { OnboardingState } from '@/features/onboarding/types/onboarding.types';
 import { ApiError } from '@/services/api-error';
+import { openShop } from '@/test/open-shop';
 import { RegistersPage } from './pages/RegistersPage';
 import { SessionPage } from './pages/SessionPage';
 import { SessionsPage } from './pages/SessionsPage';
@@ -26,7 +25,7 @@ const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.spyOn(onboardingService, 'getOnboardingState').mockResolvedValue({ completed: true, currencyTax: { currency: 'INR' } } as OnboardingState);
+  openShop();
   service.list.mockResolvedValue({ registers: [register()], branches });
   service.session.mockResolvedValue(open);
 });

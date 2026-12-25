@@ -11,9 +11,11 @@ import type { OnboardingState } from '@/features/onboarding/types/onboarding.typ
 import { organizationService } from '@/features/organization/services/organization.service';
 import type { Organization } from '@/features/organization/types/organization.types';
 import { session } from '@/services/session';
+import { CASHIER, openShop, OWNER } from '@/test/open-shop';
 import { AppShell } from './AppShell';
 // The routes load the pages on demand, which takes longer the first time than the tests wait.
 import '@/app/pages/PlannedPage';
+import '@/app/pages/HomePage';
 import '@/app/pages/SettingsPage';
 import '@/features/onboarding/pages/GettingStartedPage';
 
@@ -22,6 +24,7 @@ vi.setConfig({ testTimeout: 30_000 });
 const state = { tenantName: 'Siva Mart', currentStep: 3, completedSteps: [1, 2], completed: false, currencyTax: { currency: 'INR' } } as unknown as OnboardingState;
 const organization = {
   id: 'm1', tenantId: 't1', slug: 'siva-mart', name: 'Siva Mart', status: 'active',
+  permissions: OWNER, allBranches: true, currency: 'INR', onboardingCompleted: true,
   subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9 },
 } as unknown as Organization;
 
@@ -142,4 +145,32 @@ it('shows the quick start checklist on the pages of an owner until it is closed'
   await user.click(within(screen.getByRole('navigation', { name: 'Main menu' })).getByRole('link', { name: 'Items' }));
   await user.click(await screen.findByRole('button', { name: 'Close the checklist' }));
   expect(screen.queryByRole('region', { name: 'Quick Start Checklist' })).toBeNull();
+});
+
+it('shows a cashier only what a cashier may use', async () => {
+  openShop(CASHIER);
+  const { user } = start('/');
+  expect(await screen.findByRole('heading', { name: 'Welcome, Asha Kumar' })).toBeVisible();
+  const menu = within(screen.getByRole('navigation', { name: 'Main menu' }));
+  expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Billing', 'Items']);
+  const parts = within(screen.getByRole('navigation', { name: 'Parts of the app' }));
+  expect(parts.getAllByRole('link').map((link) => link.textContent)).toEqual(['Business', 'Sales Channels']);
+  for (const name of ['Settings', 'Getting Started']) expect(screen.queryByRole('link', { name })).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Plan' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  await user.type(screen.getByRole('searchbox', { name: 'Page name' }), 'item');
+  expect(within(screen.getByRole('dialog')).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Items']);
+});
+
+it.each(['/inventory/items/new', '/settings/users', '/settings/business/profile', '/getting-started', '/reports/sales'])('a cashier who types %s sees that it is not for them', async (path) => {
+  openShop(CASHIER);
+  start(path);
+  expect(await screen.findByRole('heading', { name: 'No access' })).toBeVisible();
+});
+
+it('a removed person is told so and leaves the shop', async () => {
+  vi.spyOn(organizationService, 'list').mockResolvedValue([]);
+  const { at } = start('/');
+  await waitFor(() => expect(at()).toBe('/organizations'));
+  expect(session.getBusiness()).toBeNull();
 });

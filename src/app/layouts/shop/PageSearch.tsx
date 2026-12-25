@@ -4,15 +4,17 @@ import { SearchInput } from '@/components/ui/fields';
 import { Modal } from '@/components/ui/modal';
 import { uiText } from '@/constants/ui-text';
 import { ALL_PAGES } from '@/config/navigation';
+import type { Permission } from '@/config/permissions';
 import { ROUTES } from '@/config/routes';
+import { usePermission } from '@/features/auth';
 
-const pages = [
-  ...ALL_PAGES.map(({ label, to = ROUTES.home }) => ({ label, to })),
-  { label: 'Getting Started', to: ROUTES.gettingStarted },
-  { label: 'New Item', to: ROUTES.newItem },
-  { label: 'Import Items', to: ROUTES.importItems },
-  { label: 'Item Import History', to: ROUTES.itemImportHistory },
-  { label: 'Invite users', to: ROUTES.inviteUsers },
+const PAGES: { label: string; to: string; permission?: Permission | undefined }[] = [
+  ...ALL_PAGES.map(({ label, to = ROUTES.home, permission }) => ({ label, to, permission })),
+  { label: 'Getting Started', to: ROUTES.gettingStarted, permission: 'business.manage' },
+  { label: 'New Item', to: ROUTES.newItem, permission: 'item.manage' },
+  { label: 'Import Items', to: ROUTES.importItems, permission: 'item.manage' },
+  { label: 'Item Import History', to: ROUTES.itemImportHistory, permission: 'item.manage' },
+  { label: 'Invite users', to: ROUTES.inviteUsers, permission: 'staff.manage' },
   { label: 'My organizations', to: ROUTES.organizations },
 ];
 
@@ -21,7 +23,8 @@ export function PageSearch({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
-  const found = pages.filter((page) => page.label.toLowerCase().includes(text.trim().toLowerCase()));
+  const { can } = usePermission();
+  const found = PAGES.filter((page) => (!page.permission || can(page.permission)) && page.label.toLowerCase().includes(text.trim().toLowerCase()));
   const open = (to: string) => {
     onClose();
     void navigate(to);

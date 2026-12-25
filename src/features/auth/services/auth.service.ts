@@ -15,7 +15,7 @@ export interface ApiAccount {
 }
 
 export const toAuthUser = ({ id, email, name, phone, ...signup }: ApiAccount): AuthUser => ({
-  id, email, name, phone, role: 'owner',
+  id, email, name, phone,
   signup: { industry: signup.industry, state: signup.state, plan: signup.plan, billing: signup.billing },
 });
 

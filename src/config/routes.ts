@@ -46,6 +46,7 @@ export const ROUTES = {
   storePreferences: '/settings/store-preferences',
   users: '/settings/users',
   inviteUsers: '/settings/users/invite',
+  roles: '/settings/roles',
   taxes: '/settings/taxes',
   taxRates: '/settings/taxes/rates',
   newTaxRate: '/settings/taxes/rates/new',

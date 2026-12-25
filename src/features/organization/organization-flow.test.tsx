@@ -22,7 +22,7 @@ const subscription = {
   trialDaysLeft: 15, locations: 1, currency: 'INR', perMonthMinor: 129_900, perPeriodMinor: 1_558_800,
 };
 const organization = {
-  id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', isDefault: true, onboardingCompleted: false,
+  id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', permissions: ['business.manage'], allBranches: true, currency: 'INR', isDefault: true, onboardingCompleted: false,
   country: 'IN', state: 'Tamil Nadu', createdAt: '2026-12-24T06:00:00.000Z', subscription, dashboardUrl: 'http://localhost:5173/?tenant=siva-mart',
 };
 const provisioning = (status: string, state: string) => ({

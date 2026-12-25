@@ -6,6 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { ROUTES } from '@/config/routes';
 import { session } from '@/services/session';
 import { AuthProvider, CanAccess, GuestRoute, PermissionRoute, ProtectedRoute, useAuth } from './index';
+import { CASHIER, openShop } from '@/test/open-shop';
 import { authService } from './services/auth.service';
 import { safePath } from './utils/safe-path';
 
@@ -13,8 +14,11 @@ vi.mock('./services/auth.service', () => ({
   authService: { restore: vi.fn(), signIn: vi.fn(), signOut: vi.fn() },
 }));
 const service = vi.mocked(authService);
-const viewer = { id: '1', name: 'Asha', email: 'a@b.co', role: 'viewer' };
-beforeEach(() => vi.resetAllMocks());
+const viewer = { id: '1', name: 'Asha', email: 'a@b.co' };
+beforeEach(() => {
+  vi.resetAllMocks();
+  openShop(CASHIER);
+});
 
 function Login() {
   const { signIn } = useAuth();
@@ -25,7 +29,7 @@ function Home() {
   return (
     <>
       <p>Hello {user?.name}</p>
-      <CanAccess permission="users.delete">Delete</CanAccess>
+      <CanAccess permission="item.manage">Delete</CanAccess>
       <button onClick={() => void signOut().catch(() => {})}>Sign out</button>
     </>
   );
@@ -44,7 +48,7 @@ function start(path: string) {
             <Route element={<ProtectedRoute loader={<p>Loading</p>} />}>
               <Route path="/" element={<Home />} />
               <Route path="/reports" element={<p>Reports</p>} />
-              <Route element={<PermissionRoute permission="settings.manage" />}>
+              <Route element={<PermissionRoute permission="business.manage" />}>
                 <Route path="/settings" element={<p>Settings</p>} />
               </Route>
             </Route>

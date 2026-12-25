@@ -1,3 +1,4 @@
+import type { Permission } from '@/config/permissions';
 import type { BillingCycle, PlanCode } from '../data/options';
 
 export interface SignupInput {
@@ -68,6 +69,11 @@ export interface Organization {
   name: string;
   status: OrganizationStatus;
   role: string;
+  /** What the signed-in person may do there. */
+  permissions: Permission[];
+  /** They may use every store. */
+  allBranches: boolean;
+  currency: string;
   isDefault: boolean;
   onboardingCompleted: boolean;
   country: string;

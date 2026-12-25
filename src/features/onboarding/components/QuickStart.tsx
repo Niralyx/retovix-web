@@ -7,6 +7,7 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { cn } from '@/lib/cn';
 import { CHECKLIST } from '../data/checklist';
 import { useOnboardingWizard } from '../hooks/useOnboarding';
+import { useSettingUp } from '../hooks/useSettingUp';
 import { StepMark, StepProgress } from './StepMarks';
 
 const focus = 'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -14,10 +15,11 @@ const focus = 'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2
 /** The setup steps in a corner of every page, for the owner of a shop that is not set up yet. */
 export function QuickStart() {
   const organization = useCurrentOrganization();
+  const settingUp = useSettingUp();
   const { pathname } = useLocation();
   // That page shows the steps itself.
   if (pathname === ROUTES.gettingStarted) return null;
-  if (organization?.onboardingCompleted !== false || organization.role !== 'Owner') return null;
+  if (!organization || !settingUp) return null;
   return <Box key={organization.tenantId} tenantId={organization.tenantId} />;
 }
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { useMoney } from '@/features/onboarding';
+import { usePermission } from '@/features/auth';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { CashMoveDialog, CloseRegisterDialog } from '../components/CashDialogs';
@@ -19,6 +20,7 @@ const cell = 'px-3 py-3 text-start align-top';
 /** One session: cash in and out while it is open, and its result once it is closed. */
 export function SessionPage() {
   const { sessionId = '' } = useParams();
+  const canUse = usePermission().can('pos.use');
   const navigate = useNavigate();
   const session = useSession(sessionId);
   const [dialog, setDialog] = useState<'in' | 'out' | 'close' | null>(null);
@@ -32,7 +34,7 @@ export function SessionPage() {
         <Link to={ROUTES.sessions} aria-label="Back to sessions" className="-ms-2 grid size-8 place-items-center rounded-md hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"><ChevronLeft aria-hidden className="size-5" /></Link>
         <h1 className="text-lg font-medium break-words">{title}</h1>
         {data && <Badge {...(data.status === 'open' && { variant: 'success' })}>{data.status === 'open' ? 'Open' : 'Closed'}</Badge>}
-        {data?.status === 'open' && (
+        {canUse && data?.status === 'open' && (
           <div className="ms-auto flex flex-wrap gap-2 max-md:w-full">
             <Button variant="outline" leftIcon={ArrowDownToLine} onClick={() => setDialog('in')}>Cash In</Button>
             <Button variant="outline" leftIcon={ArrowUpFromLine} onClick={() => setDialog('out')}>Cash Out</Button>

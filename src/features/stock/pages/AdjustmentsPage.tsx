@@ -8,7 +8,9 @@ import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { SearchInput } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
+import { usePermission } from '@/features/auth';
 import { useMoney } from '@/features/onboarding';
+import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatIso } from '@/utils/date';
@@ -22,6 +24,9 @@ const amount = 'px-3 py-3 text-end align-top tabular-nums';
 /** Every correction of the stock, newest first. Search and page are in the address. */
 export function AdjustmentsPage() {
   const navigate = useNavigate();
+  const canManage = usePermission().can('stock.manage');
+  // The file can name any store.
+  const canImport = useCurrentOrganization()?.allBranches;
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
@@ -38,14 +43,14 @@ export function AdjustmentsPage() {
         <div className="ms-auto max-md:order-3 max-md:w-full">
           <SearchInput label="Search adjustments" hideLabel placeholder="Number, item or reference" maxLength={100} className="w-full md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
         </div>
-        <div className="flex items-center gap-2 max-md:ms-auto">
+        {canManage && <div className="flex items-center gap-2 max-md:ms-auto">
           {add}
-          <DropdownMenu
+          {canImport && <DropdownMenu
             placement="bottom-end"
             items={[{ label: 'Import Opening Stock', icon: Download, onSelect: () => void navigate(ROUTES.importOpeningStock) }, { label: 'Import History', icon: History, onSelect: () => void navigate(ROUTES.openingStockImportHistory) }]}
             trigger={(props) => <button type="button" {...props} aria-label="More" className={`grid size-control shrink-0 place-items-center border border-control-line hover:bg-subtle ${focus}`}><MoreVertical aria-hidden className="size-4" /></button>}
-          />
-        </div>
+          />}
+        </div>}
       </header>
       <AsyncView
         data={adjustments.data} isLoading={adjustments.isLoading} error={adjustments.error && getErrorMessage(adjustments.error)} onRetry={() => void adjustments.refetch()} isEmpty={({ total }) => total === 0}
@@ -54,7 +59,7 @@ export function AdjustmentsPage() {
             {search ? <NoResults /> : (
               <EmptyState
                 icon={ClipboardList} title="No adjustments yet" description="Enter your opening stock, or correct it after a count, damage or loss."
-                action={<div className="flex flex-wrap justify-center gap-2">{add}<Button variant="outline" onClick={() => void navigate(ROUTES.importOpeningStock)}>Import Opening Stock</Button></div>}
+                {...(canManage && { action: <div className="flex flex-wrap justify-center gap-2">{add}{canImport && <Button variant="outline" onClick={() => void navigate(ROUTES.importOpeningStock)}>Import Opening Stock</Button>}</div> })}
               />
             )}
           </div>

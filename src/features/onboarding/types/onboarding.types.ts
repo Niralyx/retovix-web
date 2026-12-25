@@ -23,19 +23,8 @@ export interface TenantMembership {
   onboardingStep: number;
 }
 
-export interface PendingInvitation {
-  id: string;
-  token: string;
-  tenantName: string;
-  branchName: string;
-  role: string;
-  invitedBy: string;
-  expiresAt: string;
-}
-
 export interface TenantsOverview {
   tenants: TenantMembership[];
-  pendingInvitations: PendingInvitation[];
 }
 
 export interface BusinessDetailsData {
@@ -99,16 +88,6 @@ export interface EmailSenderData {
   fromEmail: string;
 }
 
-export interface StaffInviteRow {
-  email: string;
-  role: string | null;
-  branchName: string;
-}
-
-export interface StaffInvitesData {
-  invites: StaffInviteRow[];
-}
-
 export interface OnboardingState {
   tenantId: string;
   tenantName: string;
@@ -122,5 +101,4 @@ export interface OnboardingState {
   modules: OnboardingModuleItem[];
   catalog: CatalogSetupData;
   emailSender: EmailSenderData;
-  staffInvites: StaffInvitesData;
 }

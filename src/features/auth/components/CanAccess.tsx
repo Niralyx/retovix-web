@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Permission } from '@/config/permissions';
-import { usePermission } from '../hooks/auth-context';
+import { usePermission } from '../hooks/usePermission';
 
 interface CanAccessProps {
   permission: Permission;
