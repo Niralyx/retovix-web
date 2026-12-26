@@ -10,6 +10,7 @@ import { OrganizationAuthLayout } from '../components/OrganizationAuthLayout';
 import { organizationService } from '../services/organization.service';
 import { pendingSignup } from '../store/pending-signup';
 import { emailRules, newPasswordRules } from '../utils/rules';
+import { TermsLabel } from '../components/TermsLabel';
 import { selectedPlan } from '../utils/selected-plan';
 
 interface SignupFormValues {
@@ -151,7 +152,7 @@ export function OrganizationSignupPage() {
           name="terms"
           rules={{ validate: (v) => v || 'Accept the Terms of Service and Privacy Policy' }}
           render={(field) => (
-            <Checkbox {...field} label="I agree to the Terms of Service and Privacy Policy." required />
+            <Checkbox {...field} label={<TermsLabel />} required />
           )}
         />
 

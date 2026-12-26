@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth';
 import { AuthPage, TextLink } from '@/features/auth/components/AuthPage';
 import { authText, newPasswordRules, repeatRules } from '@/features/auth/utils/auth-rules';
 import { useOpenOrganization } from '@/features/organization/hooks/useOpenOrganization';
+import { TermsLabel } from '@/features/organization/components/TermsLabel';
 import { ApiError } from '@/services/api-error';
 import { staffService, type InvitationInfo } from '../services/staff.service';
 
@@ -85,7 +86,7 @@ function AcceptForm({ token, invitation: { businessName, email, roleName, invite
             <FormField control={form.control} name="repeat" rules={repeatRules} render={(field) => <PasswordInput {...field} autoComplete="new-password" label={authText.repeatPassword} required />} />
             <FormField
               control={form.control} name="terms" rules={{ validate: (value) => value || 'Accept the Terms of Service and Privacy Policy' }}
-              render={(field) => <Checkbox {...field} label="I agree to the Terms of Service and Privacy Policy." required />}
+              render={(field) => <Checkbox {...field} label={<TermsLabel />} required />}
             />
           </>
         )}
