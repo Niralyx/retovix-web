@@ -8,7 +8,12 @@ export function setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, 
 /** Gives the browser a CSV file to save. */
 export function downloadCsv(name: string, csv: string) {
   // The mark at the start makes Excel read it as UTF-8.
-  const url = URL.createObjectURL(new Blob([String.fromCharCode(0xfeff), csv], { type: 'text/csv;charset=utf-8' }));
+  saveFile(name, new Blob([String.fromCharCode(0xfeff), csv], { type: 'text/csv;charset=utf-8' }));
+}
+
+/** Puts a file into the downloads of the browser. */
+export function saveFile(name: string, file: Blob) {
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;

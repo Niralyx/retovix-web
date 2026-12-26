@@ -54,6 +54,7 @@ export const ROUTES = {
   stores: '/settings/stores',
   newStore: '/settings/stores/new',
   store: '/settings/stores/:storeId',
+  downloadData: '/settings/download-data',
   subscription: '/settings/business/subscription',
   billingPreferences: '/settings/billing-preferences',
   users: '/settings/users',
