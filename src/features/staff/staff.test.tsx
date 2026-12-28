@@ -7,6 +7,7 @@ import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
 import { AuthContext, type Auth } from '@/features/auth/hooks/auth-context';
 import { organizationService } from '@/features/organization/services/organization.service';
+import type { Subscription } from '@/features/organization/types/organization.types';
 import { ApiError } from '@/services/api-error';
 import { openShop } from '@/test/open-shop';
 import { AcceptInvitePage } from './pages/AcceptInvitePage';
@@ -162,6 +163,13 @@ it('points to larger plans when all places are taken', async () => {
   service.list.mockResolvedValue({ ...staff, places: { used: 2, most: 2, planName: 'Free' } });
   start('/settings/users/invite');
   expect(await screen.findByText(/The Free plan has places for 2 people/)).toBeVisible();
-  expect(await screen.findByRole('link', { name: 'See larger plans' })).toHaveAttribute('href', ROUTES.subscription);
+  expect(await screen.findByRole('link', { name: 'See plans' })).toHaveAttribute('href', ROUTES.subscription);
+  expect(screen.getByRole('button', { name: 'Send Invitations' })).toBeDisabled();
+});
+
+it('invites nobody new after the trial', async () => {
+  openShop(undefined, { subscription: { planName: 'Premium', status: 'trial_ended', features: ['roles'] } as unknown as Subscription });
+  start('/settings/users/invite');
+  expect(await screen.findByText(/Everyone here can go on working/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Send Invitations' })).toBeDisabled();
 });

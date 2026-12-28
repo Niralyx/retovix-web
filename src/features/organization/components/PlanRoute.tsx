@@ -11,12 +11,18 @@ const TEXT: Record<Extract<PlanFeature, 'reports' | 'imports'>, { title: string;
   imports: { title: 'Import is part of the Standard plan', description: 'Bring in many items or stock at once from an Excel or CSV file. You can still add them one by one.' },
 };
 
-/** Pages that not every plan has. Use inside BusinessRoute, which has the plan loaded. */
+const ENDED: Record<keyof typeof TEXT, string> = {
+  reports: 'Reports open again with a paid plan. Nothing of them is lost.',
+  imports: 'Import works again with a paid plan. You can still add items and stock one by one.',
+};
+
+/** Pages that not every plan has, or that wait for a paid plan after the trial. Use inside BusinessRoute, which has the plan loaded. */
 export function PlanRoute({ feature }: { feature: keyof typeof TEXT }) {
   const organization = useCurrentOrganization();
   const navigate = useNavigate();
   if (organization?.subscription.features.includes(feature)) return <Outlet />;
-  const { title, description } = TEXT[feature];
+  const ended = organization?.subscription.status === 'trial_ended';
+  const { title, description } = ended ? { title: 'Your free trial has ended', description: `${ENDED[feature]} Billing, items and stock go on working.` } : TEXT[feature];
   const owner = organization?.permissions.includes('business.manage');
   return (
     <div className="min-h-full bg-surface p-4 md:p-6">

@@ -6,6 +6,7 @@ import { usePermission } from '@/features/auth';
 import { SetupSteps } from '@/features/onboarding/components/SetupSteps';
 import { LowStockToday } from '@/features/inventory/components/LowStockToday';
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization';
+import { TrialNote } from '@/features/organization/components/TrialNote';
 import { RegistersToday } from '@/features/registers/components/RegistersToday';
 import { useRegisters } from '@/features/registers';
 import { DaySlip } from '@/features/reports/components/DaySlip';
@@ -23,6 +24,7 @@ export function HomePage() {
       <PageHeader title="Today" description={[formatIso(todayIso(), 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), organization?.name].filter(Boolean).join(' · ')} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-8">
+          <TrialNote />
           {can('business.manage') && <SetupSteps />}
           {sells && <><RegistersToday /><Waiting /></>}
           {can('stock.manage') && <LowStockToday />}

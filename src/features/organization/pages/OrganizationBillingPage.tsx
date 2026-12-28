@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
 import { SectionLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
+import { env } from '@/config/env';
 import type { BillingCycle } from '../data/options';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
@@ -68,7 +69,10 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
         {current.status === 'trialing' && current.trialEndsAt && ` Your free trial runs until ${formatDay(current.trialEndsAt)}.`}
       </p>
       {current.status === 'trial_ended' && (
-        <Alert variant="warning" className="mt-4">Your free trial has ended. Contact us to continue, or switch to the Free plan.</Alert>
+        <Alert variant="info" title="Your free trial has ended" className="mt-4">
+          Billing, items, stock and customers go on working. Reports, import, new invitations and new stores wait for a paid plan.{' '}
+          <a href={`${env.siteUrl}/contact`} target="_blank" rel="noopener noreferrer" className="underline">Contact us to continue</a>, or switch to the Free plan.
+        </Alert>
       )}
       {change.error && <Alert variant="error" className="mt-4">{getErrorMessage(change.error)}</Alert>}
 

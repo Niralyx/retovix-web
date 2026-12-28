@@ -17,7 +17,7 @@ import { initialsOf } from '@/features/organization/utils/format';
 import { AccessDialog } from '../components/AccessDialog';
 import { asksForStores, storesText } from '../components/access-fields';
 import { useChangeStaff, useStaff } from '../hooks/useStaff';
-import { PlacesLeft } from '../components/PlacesLeft';
+import { PlacesLeft, useTrialEnded } from '../components/PlacesLeft';
 import { staffService, type Member, type Staff, type StaffInvitation } from '../services/staff.service';
 
 const cell = 'px-3 py-3 text-start align-middle';
@@ -27,6 +27,7 @@ export function UsersPage() {
   const navigate = useNavigate();
   const staff = useStaff();
   const [editing, setEditing] = useState<Member | null>(null);
+  const trialEnded = useTrialEnded();
   return (
     <div className="flex min-h-full flex-col bg-surface">
       <title>{`Users · ${appConfig.name}`}</title>
@@ -34,7 +35,7 @@ export function UsersPage() {
       <AsyncView data={staff.data} isLoading={staff.isLoading} error={staff.error && getErrorMessage(staff.error)} onRetry={() => void staff.refetch()}>
         {(data) => (
           <>
-            {data.places.most !== null && <div className="border-b border-line px-4 py-2.5 md:px-6"><PlacesLeft staff={data} /></div>}
+            {(data.places.most !== null || trialEnded) && <div className="border-b border-line px-4 py-2.5 md:px-6"><PlacesLeft staff={data} /></div>}
             <UserTable data={data} onEdit={setEditing} />
             {editing && <AccessDialog member={editing} staff={data} onClose={() => setEditing(null)} />}
           </>

@@ -1,17 +1,20 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { CASHIER, openShop, OWNER } from '@/test/open-shop';
+import { TrialNote } from './components/TrialNote';
 import { PlanRoute } from './components/PlanRoute';
 import type { PlanFeature, Subscription } from './types/organization.types';
+import { organizationService } from './services/organization.service';
 import { planPoints } from './utils/plan-points';
 
 beforeEach(() => vi.restoreAllMocks());
 
-function start(features: PlanFeature[], permissions = OWNER) {
-  openShop(permissions, { subscription: { planName: 'Free', status: 'active', maxStores: 1, maxPeople: 2, features } as Subscription });
-  const router = createMemoryRouter([{ element: <PlanRoute feature="reports" />, children: [{ path: '/', element: <p>The report</p> }] }, { path: '/settings/subscription', element: <p>Plans</p> }]);
+function start(features: PlanFeature[], permissions = OWNER, changes: Partial<Subscription> = {}) {
+  openShop(permissions, { subscription: { planName: 'Free', status: 'active', maxStores: 1, maxPeople: 2, features, ...changes } as Subscription });
+  const router = createMemoryRouter([{ element: <PlanRoute feature="reports" />, children: [{ path: '/', element: <p>The report</p> }] }, { path: '/settings/subscription', element: <p>Plans</p> }, { path: '/today', element: <><TrialNote /><p>Today</p></> }]);
+  if (changes.status) void router.navigate('/today');
   render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>);
 }
 
@@ -31,6 +34,26 @@ it('gives nobody else a button that would not work', async () => {
   start([], CASHIER);
   expect(await screen.findByText(/Ask the owner of the business/)).toBeVisible();
   expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('tells the owner three days before the trial ends, and after it', async () => {
+  start([], OWNER, { status: 'trialing', trialDaysLeft: 3, trialEndsAt: '2026-12-31T10:00:00.000Z' });
+  expect(await screen.findByText('Your free trial ends on 31 Dec 2026')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'See plans' })).toBeVisible();
+  cleanup();
+  start([], OWNER, { status: 'trial_ended', trialDaysLeft: 0, trialEndsAt: null });
+  expect(await screen.findByText('Your free trial has ended')).toBeVisible();
+});
+
+it('says nothing early in the trial, or to staff', async () => {
+  start([], OWNER, { status: 'trialing', trialDaysLeft: 4, trialEndsAt: '2026-12-31T10:00:00.000Z' });
+  expect(await screen.findByText('Today')).toBeVisible();
+  await waitFor(() => expect(vi.mocked(organizationService.list)).toHaveBeenCalled());
+  expect(screen.queryByText(/free trial/)).toBeNull();
+  cleanup();
+  start([], CASHIER, { status: 'trial_ended', trialDaysLeft: 0, trialEndsAt: null });
+  expect(await screen.findByText('Today')).toBeVisible();
+  expect(screen.queryByText(/free trial/)).toBeNull();
 });
 
 it('says in words what a plan gives', () => {

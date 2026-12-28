@@ -12,7 +12,7 @@ import { emailRules } from '@/features/auth/utils/auth-rules';
 import { SetupLink } from '@/features/organization/components/SetupLink';
 import { cn } from '@/lib/cn';
 import { asksForStores, roleOptions, storesField, storesOf, storesText } from '../components/access-fields';
-import { PlacesLeft, placesLeft } from '../components/PlacesLeft';
+import { PlacesLeft, placesLeft, useTrialEnded } from '../components/PlacesLeft';
 import { useChangeStaff, useStaff } from '../hooks/useStaff';
 import { staffService, type Staff } from '../services/staff.service';
 
@@ -42,6 +42,7 @@ function InviteForm({ staff }: { staff: Staff }) {
   const { control } = form;
   const stores = asksForStores(staff);
   const left = placesLeft(staff);
+  const trialEnded = useTrialEnded();
   return (
     <Form
       form={form}
@@ -68,7 +69,7 @@ function InviteForm({ staff }: { staff: Staff }) {
         </FormSection>
       </FormBody>
       <FormFooter>
-        <Button type="submit" isLoading={change.isPending} disabled={left === 0}>Send Invitations</Button>
+        <Button type="submit" isLoading={change.isPending} disabled={left === 0 || trialEnded}>Send Invitations</Button>
         <SetupLink />
       </FormFooter>
     </Form>
