@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@/features/sales/services/sales.service';
 import { api, type ApiAnswer } from '@/services/api';
 
 export interface RegisterRequest {
@@ -51,6 +52,14 @@ export interface Session extends SessionRow {
   returnsCount: number;
   /** Null while the register is open. */
   cashRefunds: number | null;
+  /** Null while the register is open. */
+  closing: {
+    /** Only the methods that were used. `net`: received minus refunded. */
+    payments: { method: PaymentMethod; received: number; refunded: number; net: number }[];
+    total: number;
+    discounts: number;
+    cancelled: number;
+  } | null;
 }
 export interface SessionPage {
   items: SessionRow[];

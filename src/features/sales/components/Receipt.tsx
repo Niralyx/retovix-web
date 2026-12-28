@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { SlipHead } from '@/components/shared/receipt';
 import { useMoney } from '@/features/onboarding';
 import { cn } from '@/lib/cn';
@@ -88,9 +87,4 @@ export function CreditNote({ note, className }: { note: SaleReturn; className?: 
       {refund && <div className={part}><p className={row}><span className="break-all">Paid back by {METHOD_LABELS[refund.method]}{refund.reference && ` (${refund.reference})`}</span><span>{format(refund.amount)}</span></p></div>}
     </Paper>
   );
-}
-
-/** Not on the screen, and the only thing on paper: see `print-area` in base.css. Print it with `window.print()`. */
-export function Printed({ children }: { children: ReactNode }) {
-  return createPortal(<div aria-hidden className="print-area">{children}</div>, document.body);
 }

@@ -25,6 +25,8 @@ interface BillPanelProps {
   bill: ReturnType<typeof useBill>;
   quote: ReturnType<typeof useQuote>;
   tax: PosStart['tax'];
+  /** The most discount this person may give, in percent. Null: no limit. */
+  discountLimit: PosStart['discountLimit'];
   /** The totals belong to what is shown, and everything is in stock. */
   ready: boolean;
   /** While the customer pays, nothing on it changes. */
@@ -40,7 +42,7 @@ interface BillPanelProps {
   className?: string;
 }
 
-export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, setCustomer, remove, clear }, quote, tax, ready, locked, onPay, onCustomer, onHold, held, onBack, className }: BillPanelProps) {
+export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDiscount, setCustomer, remove, clear }, quote, tax, discountLimit, ready, locked, onPay, onCustomer, onHold, held, onBack, className }: BillPanelProps) {
   const { format } = useMoney();
   const { can } = usePermission();
   const canSetTax = can('business.manage');
@@ -92,7 +94,7 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
                 return (
                   <Line
                     key={variantId} line={one} priced={data?.lines.find((priced) => priced.variantId === variantId)} stale={quote.isPlaceholderData} {...(problem && { problem })}
-                    onQuantity={(quantity) => setQuantity(variantId, quantity)} onDiscount={() => setEditing(variantId)} onRemove={() => remove(variantId)}
+                    onQuantity={(quantity) => setQuantity(variantId, quantity)} onDiscount={one.discount || discountLimit !== 0 ? () => setEditing(variantId) : undefined} onRemove={() => remove(variantId)}
                   />
                 );
               })}
@@ -105,7 +107,7 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
           <div aria-busy={quote.isPlaceholderData} className={cn('flex flex-col gap-1.5 text-sm tabular-nums', quote.isPlaceholderData && 'opacity-60')}>
             {data && <p className={row}><span className="text-muted">Subtotal</span><span>{format(data.subtotal)}</span></p>}
             <p className={row}>
-              <button type="button" className={link} onClick={() => setEditing('bill')}>{discount ? `Bill discount (${discountText(discount, format)})` : 'Add bill discount'}</button>
+              {(discount || discountLimit !== 0) ? <button type="button" className={link} onClick={() => setEditing('bill')}>{discount ? `Bill discount (${discountText(discount, format)})` : 'Add bill discount'}</button> : <span className="text-muted">Discount</span>}
               {data && data.discount > 0 && <span><span className="sr-only">All discounts: </span>-{format(data.discount)}</span>}
             </p>
             {data?.taxes.map(({ name, ratePercent, amount }) => <p key={`${name}-${ratePercent}`} className={cn(row, 'text-muted')}><span>{name} {ratePercent}%{data.taxInclusive && ' (included)'}</span><span>{format(amount)}</span></p>)}
@@ -122,8 +124,8 @@ export function BillPanel({ bill: { bill, setQuantity, setLineDiscount, setDisco
           </Button>
         </div>
       )}
-      {editing === 'bill' && <DiscountDialog target="the bill" value={discount} amount={data?.lines.reduce((sum, { net }) => sum + net, 0) ?? 0} onSave={setDiscount} onClose={() => setEditing(null)} />}
-      {line && <DiscountDialog target={line.item.name} value={line.discount} amount={amountOf(line.item.variantId)} onSave={(value) => setLineDiscount(line.item.variantId, value)} onClose={() => setEditing(null)} />}
+      {editing === 'bill' && <DiscountDialog target="the bill" value={discount} amount={data?.lines.reduce((sum, { net }) => sum + net, 0) ?? 0} limit={discountLimit} onSave={setDiscount} onClose={() => setEditing(null)} />}
+      {line && <DiscountDialog target={line.item.name} value={line.discount} amount={amountOf(line.item.variantId)} limit={discountLimit} onSave={(value) => setLineDiscount(line.item.variantId, value)} onClose={() => setEditing(null)} />}
     </section>
   );
 }
@@ -134,7 +136,8 @@ interface LineProps {
   stale: boolean;
   problem?: string;
   onQuantity: (quantity: number | null) => void;
-  onDiscount: () => void;
+  /** Undefined: this person gives none. */
+  onDiscount: (() => void) | undefined;
   onRemove: () => void;
 }
 
@@ -152,7 +155,7 @@ function Line({ line: { item, quantity, discount }, priced, stale, problem, onQu
       </div>
       <div className="flex items-center gap-2">
         <NumberInput label={`Quantity of ${name}`} hideLabel size="sm" value={quantity} onChange={onQuantity} min={0} max={1_000_000} precision={decimals} align="end" className="w-36" />
-        <Button variant="ghost" size="sm" leftIcon={Tag} aria-label={`Discount on ${name}`} onClick={onDiscount}>{discount ? `-${discountText(discount, format)}` : 'Discount'}</Button>
+        {onDiscount && <Button variant="ghost" size="sm" leftIcon={Tag} aria-label={`Discount on ${name}`} onClick={onDiscount}>{discount ? `-${discountText(discount, format)}` : 'Discount'}</Button>}
         <IconButton icon={Trash2} size="sm" label={`Remove ${name}`} className="ms-auto" onClick={onRemove} />
       </div>
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}

@@ -18,9 +18,9 @@ const service = vi.mocked(registersService);
 const branches = [{ id: 'b1', name: 'Main' }];
 const register = (changes: Partial<Register> = {}): Register => ({ id: 'r1', name: 'Counter 1', code: 'C1', branchId: 'b1', branch: 'Main', storeClosed: false, active: true, used: false, session: null, ...changes });
 const open: Session = {
-  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cancelledCount: 0, cashSales: null, returnsCount: 0, cashRefunds: null,
+  id: 's1', registerId: 'r1', register: 'Counter 1', branch: 'Main', status: 'open', openedAt: '2026-12-25T06:00:00Z', openedBy: 'Asha', openingCash: 500, closedAt: null, closedBy: '', expectedCash: null, countedCash: null, difference: null, moves: [], note: '', salesCount: 3, cancelledCount: 0, cashSales: null, returnsCount: 0, cashRefunds: null, closing: null,
 };
-const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, cashSales: 0, cashRefunds: 0, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
+const closed: Session = { ...open, status: 'closed', closedAt: '2026-12-25T15:00:00Z', closedBy: 'Asha', expectedCash: 550, countedCash: 540, difference: -10, cashSales: 0, cashRefunds: 0, cancelledCount: 1, closing: { payments: [{ method: 'card', received: 90, refunded: 0, net: 90 }, { method: 'upi', received: 60, refunded: 45, net: 15 }], total: 105, discounts: 12, cancelled: 175 }, moves: [{ type: 'in', amount: 50, reason: 'Change', at: '2026-12-25T07:00:00Z', by: 'Asha' }] };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -95,7 +95,7 @@ it('opens a register, moves cash and closes it without telling what is expected'
   await user.click(await screen.findByRole('link', { name: 'Billing screen' }));
   expect(await screen.findByRole('heading', { name: 'Counter 1' })).toBeVisible();
   expect(service.open).toHaveBeenCalledWith('r1', 500);
-  expect(screen.queryByText('Expected cash')).toBeNull();
+  for (const text of ['Expected cash', 'Payments', 'Print Closing']) expect(screen.queryByText(text)).toBeNull();
 
   await user.click(screen.getByRole('button', { name: 'Cash Out' }));
   const move = within(await screen.findByRole('dialog', { name: 'Cash Out' }));
@@ -116,7 +116,13 @@ it('opens a register, moves cash and closes it without telling what is expected'
   await user.type(close.getByRole('spinbutton', { name: /Counted Cash/ }), '540');
   await user.click(close.getByRole('button', { name: 'Close Register' }));
   expect(await screen.findByText('₹10.00 missing')).toBeVisible();
-  for (const text of ['₹550.00', '₹540.00', '+₹50.00']) expect(screen.getByText(text)).toBeVisible();
+  const pane = within(screen.getByRole('region', { name: 'Details of the session' }));
+  for (const text of ['₹550.00', '₹540.00', '+₹50.00', '₹90.00', '₹15.00', '₹60.00 received, ₹45.00 paid back', '₹105.00', '1 (₹175.00)', '₹12.00']) expect(pane.getByText(text)).toBeVisible();
+  const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+  await user.click(screen.getByRole('button', { name: 'Print Closing' }));
+  expect(print).toHaveBeenCalledOnce();
+  const paper = document.querySelector('.print-area');
+  for (const text of ['Siva Mart', 'Register closing', 'UPI₹15.00', 'Total₹105.00', 'Cancelled bills1 (₹175.00)', 'Counted cash₹540.00']) expect(paper).toHaveTextContent(text);
   expect(service.close).toHaveBeenCalledWith('s1', { countedCash: 540, note: '' });
   expect(screen.queryByRole('button', { name: 'Close Register' })).toBeNull();
 });

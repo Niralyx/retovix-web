@@ -156,7 +156,7 @@ function Billing({ start }: { start: PosStart }) {
           )}
           {count === 0 && waiting > 0 && <div className="border-t border-line bg-surface p-3 lg:hidden">{heldButton({ size: 'lg', fullWidth: true })}</div>}
         </div>
-        <BillPanel bill={bill} quote={quote} tax={start.tax} ready={ready} locked={paying} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' && !paying ? 'flex' : 'hidden lg:flex'} />
+        <BillPanel bill={bill} quote={quote} tax={start.tax} discountLimit={start.discountLimit} ready={ready} locked={paying} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' && !paying ? 'flex' : 'hidden lg:flex'} />
       </div>
       {asking && <CustomerPicker onChoose={bill.setCustomer} onClose={() => setAsking(false)} />}
       {holding && <HoldDialog name={customer?.name ?? ''} onHold={saveHeld} onClose={() => setHolding(false)} />}

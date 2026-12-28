@@ -1,7 +1,8 @@
-import { ArrowDownToLine, ArrowUpFromLine, LockKeyhole, ScanBarcode } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, LockKeyhole, Printer, ScanBarcode } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { DetailsPane, Facts } from '@/components/layout/split';
+import { Printed } from '@/components/shared/receipt';
 import { AsyncView } from '@/components/shared/states';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,11 +10,13 @@ import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { usePermission } from '@/features/auth';
 import { useMoney } from '@/features/onboarding';
+import { METHOD_LABELS } from '@/features/sales/utils/sales-text';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { useSession } from '../hooks/useRegisters';
 import type { Session } from '../services/registers.service';
 import { CashMoveDialog, CloseRegisterDialog } from './CashDialogs';
+import { ClosingPaper } from './ClosingPaper';
 import { Difference } from './Difference';
 
 /** One session: cash in and out while it is open, and its result once it is closed. */
@@ -24,6 +27,7 @@ export function SessionDetails({ sessionId, onClose }: { sessionId: string; onCl
   const [dialog, setDialog] = useState<'in' | 'out' | 'close' | null>(null);
   const close = () => setDialog(null);
   const { data } = session;
+  const { format } = useMoney();
   return (
     <DetailsPane
       noun="session" list="Sessions" onClose={onClose} counter
@@ -44,10 +48,13 @@ export function SessionDetails({ sessionId, onClose }: { sessionId: string; onCl
                   <Button variant="outline" leftIcon={LockKeyhole} className="col-span-2" onClick={() => setDialog('close')}>Close Register</Button>
                 </div>
               )}
+              {!open && <Button variant="outline" leftIcon={Printer} onClick={() => window.print()}>Print Closing</Button>}
+              {ready.closing && <PaymentsSlip closing={ready.closing} />}
               <CashSlip session={ready} />
               <div className="rounded-md bg-surface px-4 py-1 [&>dl]:border-0">
-                <Facts facts={[['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', salesCount], ['Cancelled bills', cancelledCount || null], ['Returns', returnsCount || null], ['Note', note]]} />
+                <Facts facts={[['Store', branch], ['Opened', `${formatMoment(openedAt)}, ${openedBy}`], ['Closed', closedAt && `${formatMoment(closedAt)}, ${closedBy}`], ['Bills', salesCount], ['Returns', returnsCount || null], ['Cancelled bills', cancelledCount ? `${cancelledCount}${ready.closing ? ` (${format(ready.closing.cancelled)})` : ''}` : null], ['Discounts given', ready.closing?.discounts ? format(ready.closing.discounts) : null], ['Note', note]]} />
               </div>
+              {!open && <Printed><ClosingPaper session={ready} /></Printed>}
               {(dialog === 'in' || dialog === 'out') && <CashMoveDialog sessionId={ready.id} type={dialog} onClose={close} />}
               {dialog === 'close' && <CloseRegisterDialog session={ready} onClose={close} />}
             </div>
@@ -66,6 +73,26 @@ function Row({ label, hint, strong, children }: { label: ReactNode; hint?: strin
       <dt className="min-w-0 break-words">{label}{hint && <span className="block text-xs text-muted">{hint}</span>}</dt>
       <dd className="shrink-0 text-end font-medium">{children}</dd>
     </div>
+  );
+}
+
+/** All that was paid at this register, whatever the way. */
+function PaymentsSlip({ closing: { payments, total } }: { closing: NonNullable<Session['closing']> }) {
+  const { format } = useMoney();
+  return (
+    <section aria-labelledby="paid" className="receipt-edge bg-surface">
+      <div className="px-5 pt-4 pb-6 text-sm tabular-nums">
+        <h3 id="paid" className="font-semibold">Payments</h3>
+        {payments.length > 0 ? (
+          <dl className={part}>
+            {payments.map(({ method, received, refunded, net }) => (
+              <Row key={method} label={METHOD_LABELS[method]} {...(refunded > 0 && { hint: `${format(received)} received, ${format(refunded)} paid back` })}>{format(net)}</Row>
+            ))}
+          </dl>
+        ) : <p className={`${part} text-muted`}>Nothing was billed in this session.</p>}
+        {payments.length > 0 && <dl className={part}><Row label="Total" strong>{format(total)}</Row></dl>}
+      </div>
+    </section>
   );
 }
 

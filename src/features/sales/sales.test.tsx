@@ -43,7 +43,7 @@ beforeEach(() => {
   localStorage.clear();
   toast.dismiss();
   openShop();
-  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food' }], tax: 'charged' });
+  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food' }], tax: 'charged', discountLimit: null });
   service.items.mockResolvedValue({ items: [soap, rice], total: 2, page: 1, pageSize: 24 });
   service.quote.mockImplementation(quote);
   service.held.mockResolvedValue({ items: [] });
@@ -364,13 +364,60 @@ it('cancels a bill with a reason, only for who may do it', async () => {
 });
 
 it('switches the rounding off', async () => {
-  service.settings.mockResolvedValue({ roundTotal: true });
-  service.saveSettings.mockResolvedValue({ roundTotal: false });
+  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null });
+  service.saveSettings.mockResolvedValue({ roundTotal: false, discountLimit: null });
   const user = show('/settings/billing-preferences');
   await user.click(await screen.findByRole('switch', { name: 'Round the total' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: false }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: false, discountLimit: null }));
   expect((await screen.findAllByText('Billing preferences saved.')).length).toBeGreaterThan(0);
+});
+
+it('sets the highest discount of cashiers, and takes it away again', async () => {
+  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null });
+  service.saveSettings.mockImplementation((settings) => Promise.resolve(settings));
+  const user = show('/settings/billing-preferences');
+  const limited = await screen.findByRole('switch', { name: 'Limit the discount of cashiers' });
+  expect(screen.queryByRole('spinbutton')).toBeNull();
+  await user.click(limited);
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Enter 0 to 100 percent')).toBeVisible();
+  expect(service.saveSettings).not.toHaveBeenCalled();
+  await user.type(screen.getByRole('spinbutton', { name: /Highest Discount/ }), '10');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: 10 }));
+  await user.click(limited);
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: null }));
+});
+
+it('keeps a cashier within the discount limit', async () => {
+  const start = { sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [], tax: 'charged' as const };
+  service.start.mockResolvedValue({ ...start, discountLimit: 10 });
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  await user.click(await tile(/^Soap/));
+  await waitFor(async () => expect(await pay()).toBeEnabled());
+  await user.click(screen.getByRole('button', { name: 'Discount on Soap' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Discount on Soap' }));
+  const value = dialog.getByRole('spinbutton', { name: /Discount/ });
+  await user.type(value, '11');
+  await user.click(dialog.getByRole('button', { name: 'Apply' }));
+  expect(await dialog.findByText('You can give at most 10%')).toBeVisible();
+  await user.clear(value);
+  await user.type(value, '10');
+  await user.click(dialog.getByRole('button', { name: 'Apply' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(screen.getByRole('button', { name: 'Discount on Soap' })).toHaveTextContent('-10%');
+
+  cleanup();
+  localStorage.clear();
+  service.start.mockResolvedValue({ ...start, discountLimit: 0 });
+  const other = show();
+  await screen.findByRole('region', { name: 'Items' });
+  await other.click(await tile(/^Soap/));
+  expect(await quantity()).toBeVisible();
+  for (const name of ['Discount on Soap', 'Add bill discount']) expect(screen.queryByRole('button', { name })).toBeNull();
 });
 
 it('bills to a customer, found or added on the way', async () => {

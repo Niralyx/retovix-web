@@ -1,10 +1,11 @@
 import { CircleCheck, Printer } from 'lucide-react';
 import { useRef } from 'react';
+import { Printed } from '@/components/shared/receipt';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { useMoney } from '@/features/onboarding';
 import type { Sale } from '../services/sales.service';
-import { Printed, Receipt } from './Receipt';
+import { Receipt } from './Receipt';
 
 /** The bill is saved. Enter starts the next one. */
 export function SaleDoneDialog({ sale, onClose }: { sale: Sale; onClose: () => void }) {

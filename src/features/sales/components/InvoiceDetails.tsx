@@ -2,6 +2,7 @@ import { Ban, Printer, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { generatePath, Link, useNavigate } from 'react-router-dom';
 import { DetailsPane } from '@/components/layout/split';
+import { Printed } from '@/components/shared/receipt';
 import { AsyncView } from '@/components/shared/states';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { useSale } from '../hooks/useSales';
 import { CancelSaleDialog } from './CancelSaleDialog';
-import { Printed, Receipt } from './Receipt';
+import { Receipt } from './Receipt';
 
 /** One bill, as the customer got it. */
 export function InvoiceDetails({ saleId, onClose }: { saleId: string; onClose: () => void }) {

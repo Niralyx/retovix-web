@@ -31,6 +31,8 @@ export interface PosStart {
   categories: { id: string; name: string }[];
   /** Why a shop in India charges no GST. */
   tax: 'charged' | 'no_gstin' | 'composition';
+  /** The most discount this person may give, in percent. Null: no limit. */
+  discountLimit: number | null;
 }
 export interface PosItemsQuery {
   sessionId: string;
@@ -96,6 +98,8 @@ export interface HoldRequest extends QuoteRequest {
 }
 export interface BillingSettings {
   roundTotal: boolean;
+  /** The most discount a cashier may give, in percent. Null: no limit. */
+  discountLimit: number | null;
 }
 export interface PaymentRequest {
   method: PaymentMethod;

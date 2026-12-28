@@ -1,13 +1,14 @@
 import { Printer, ReceiptText } from 'lucide-react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { DetailsPane } from '@/components/layout/split';
+import { Printed } from '@/components/shared/receipt';
 import { AsyncView } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { getErrorMessage } from '@/services/api-error';
 import { useSaleReturn } from '../hooks/useSales';
-import { CreditNote, Printed } from './Receipt';
+import { CreditNote } from './Receipt';
 
 /** One credit note, as the customer got it. */
 export function ReturnDetails({ returnId, onClose }: { returnId: string; onClose: () => void }) {
