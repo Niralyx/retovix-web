@@ -22,7 +22,9 @@ interface ReportTableProps<T> {
 const SHOWN = { md: 'hidden md:table-cell', lg: 'hidden lg:table-cell' };
 
 export function ReportTable<T>({ title, hint, columns, rows, keyOf, total }: ReportTableProps<T>) {
-  const look = ({ number, from }: ReportColumn<T>) => cn('px-3 py-3 align-top first:ps-4 last:pe-4 first:md:ps-6 last:md:pe-6', number ? 'text-end tabular-nums' : 'text-start', from && SHOWN[from]);
+  /** The one that starts the row when the first is left out. */
+  const second = columns[0]?.from ? columns[1] : undefined;
+  const look = (column: ReportColumn<T>) => cn('px-3 py-3 align-top first:ps-4 last:pe-4 first:md:ps-6 last:md:pe-6', column.number ? 'text-end tabular-nums' : 'text-start', column === second && 'max-md:ps-4', column.from && SHOWN[column.from]);
   return (
     <section className="flex flex-col gap-3">
       <div className="px-4 md:px-6"><h2 className="font-semibold">{title}</h2>{hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}</div>

@@ -1,5 +1,6 @@
-import { CalendarDays, CircleCheck, CircleOff, MoreVertical, Pencil, Plus, Trash2, Waypoints } from 'lucide-react';
+import { CalendarDays, CircleCheck, CircleOff, MoreVertical, Pencil, Plus, ScrollText, Trash2, Waypoints } from 'lucide-react';
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { PageBar } from '@/components/layout/page';
 import { useConfirm } from '@/components/shared/confirm';
 import { AsyncView } from '@/components/shared/states';
@@ -8,6 +9,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
+import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
 import { useMoney } from '@/features/onboarding';
 import { formatDay } from '@/features/organization/utils/format';
@@ -55,6 +57,7 @@ export function AccountsPage() {
 
 function AccountList({ data: { accounts, sales, total }, startDate, onEdit }: { data: Accounts; startDate: string; onEdit: (account: Account) => void }) {
   const { format } = useMoney();
+  const navigate = useNavigate();
   const confirm = useConfirm();
   const change = useChangeAccounts();
   const run = async (action: () => Promise<Accounts>) => {
@@ -74,7 +77,9 @@ function AccountList({ data: { accounts, sales, total }, startDate, onEdit }: { 
     message: active ? 'You can choose it again.' : 'It cannot be chosen any more. Its money and history stay.',
     onConfirm: async () => { await run(() => accountsService.setActive(id, active)); toast.success(active ? `${name} is in use again.` : `${name} is not used any more.`); },
   });
+  const statementOf = ({ id }: Account) => `${ROUTES.statement}?account=${id}`;
   const actions = (account: Account): MenuItem[] => [
+    { label: 'Statement', icon: ScrollText, onSelect: () => void navigate(statementOf(account)) },
     { label: 'Edit', icon: Pencil, onSelect: () => onEdit(account) },
     ...(!account.active ? [{ label: 'Use again', icon: CircleCheck, onSelect: () => setActive(account, true) }] : getsOf(account).length ? [] : [{ label: 'Stop using', icon: CircleOff, onSelect: () => setActive(account, false) }]),
     ...(account.used ? [] : [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(account) }]),
@@ -102,7 +107,7 @@ function AccountList({ data: { accounts, sales, total }, startDate, onEdit }: { 
                     <div className="flex gap-3">
                       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md bg-subtle"><Icon className="size-4" /></span>
                       <div className="min-w-0">
-                        <p className="flex flex-wrap items-center gap-2 font-medium break-words">{name}{!active && <Badge size="sm">Not used</Badge>}</p>
+                        <p className="flex flex-wrap items-center gap-2 font-medium break-words"><Link to={statementOf(account)} className="hover:underline">{name}</Link>{!active && <Badge size="sm">Not used</Badge>}</p>
                         <p className="text-xs text-muted">{last4 ? `${label} ··${last4}` : label}{gets.length > 0 && ` · Gets ${gets.join(' and ')} sales`}</p>
                       </div>
                     </div>

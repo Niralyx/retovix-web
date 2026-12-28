@@ -77,7 +77,7 @@ it('deletes only an account that was never used', async () => {
   const user = show();
   const row = async (name: RegExp) => within(await screen.findByRole('row', { name })).getByRole('button');
   await user.click(await row(/HDFC Bank/));
-  expect(screen.getAllByRole('menuitem').map(({ textContent }) => textContent)).toEqual(['Edit']);
+  expect(screen.getAllByRole('menuitem').map(({ textContent }) => textContent)).toEqual(['Statement', 'Edit']);
   await user.keyboard('{Escape}');
   await user.click(await row(/Paytm/));
   await user.click(screen.getByRole('menuitem', { name: 'Delete' }));

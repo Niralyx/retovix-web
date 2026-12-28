@@ -52,6 +52,8 @@ export const ROUTES = {
   incomeCategories: '/accounts/income-categories',
   transfers: '/accounts/transfers',
   transfer: '/accounts/transfers/:transferId',
+  statement: '/accounts/statement',
+  cashFlow: '/accounts/cash-flow',
   salesReport: '/reports/sales',
   itemReport: '/reports/items',
   taxReport: '/reports/tax',

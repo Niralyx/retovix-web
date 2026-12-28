@@ -13,6 +13,7 @@ import { SearchInput } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
+import { AccountsFirst } from '@/features/accounts/components/AccountsFirst';
 import { useAccounts } from '@/features/accounts/hooks/useAccounts';
 import { useMoney } from '@/features/onboarding';
 import { formatDay } from '@/features/organization/utils/format';
@@ -47,7 +48,7 @@ export function TransfersPage() {
   const failed = [accounts, registers, transfers].find(({ isError }) => isError) ?? transfers;
   const add = <Button leftIcon={Plus} onClick={() => setAdding(true)}>New Transfer</Button>;
   const first = startDate ? <EmptyState icon={ArrowLeftRight} title="No transfers yet" description="Cash that you take to the bank, UPI money that moves to your bank, and your own money that you put in or take out." action={add} />
-    : <EmptyState icon={ArrowLeftRight} title="Accounts come first" description="Enter your cash and bank balance once. Then you can move money between them." action={<Button onClick={() => void navigate(ROUTES.accounts)}>Set Up Accounts</Button>} />;
+    : <AccountsFirst icon={ArrowLeftRight} then="Then you can move money between them." />;
   const dayText = query.from && query.to ? `${query.from} to ${query.to}` : today;
   return (
     <SplitView details={transferId && <TransferDetails key={transferId} transferId={transferId} onReverse={setReversing} onClose={() => void navigate({ pathname: ROUTES.transfers, search: address })} />}>

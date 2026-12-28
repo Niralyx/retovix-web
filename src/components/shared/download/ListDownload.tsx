@@ -8,26 +8,38 @@ import { toast } from '@/components/ui/toast';
 import { getErrorMessage } from '@/services/api-error';
 import { saveFile } from '@/utils/dom';
 
-interface ListDownloadProps<T> {
+interface DownloadProps<T> {
   /** Of the file, without its ending. */
   name: string;
   disabled: boolean;
+  load: () => Promise<T>;
+  /** Import the writer in here, so that the page does not load it. */
+  sheet: (data: T) => Promise<Blob>;
+  paper: (data: T) => ReactNode;
+}
+interface ListDownloadProps<T> extends Omit<DownloadProps<T[]>, 'load'> {
   /** Everything that the filters find, not only the open page. `total` is higher when it is too much for one file. */
   load: () => Promise<{ items: T[]; total: number }>;
-  /** Import the writer in here, so that the page does not load it. */
-  sheet: (items: T[]) => Promise<Blob>;
-  paper: (items: T[]) => ReactNode;
 }
 
 /** A list as an Excel file, on paper or as a PDF file. */
-export function ListDownload<T>({ name, disabled, load, sheet, paper }: ListDownloadProps<T>) {
+export function ListDownload<T>({ load, ...props }: ListDownloadProps<T>) {
+  const loadItems = async () => {
+    const { items, total } = await load();
+    if (total > items.length) toast.warning(`Only the newest ${items.length} of ${total} are in the file. Choose fewer days for the others.`);
+    return items;
+  };
+  return <ReportDownload {...props} load={loadItems} />;
+}
+
+/** The same for one report. */
+export function ReportDownload<T>({ name, disabled, load, sheet, paper }: DownloadProps<T>) {
   const [printed, setPrinted] = useState<ReactNode>(null);
   const download = useMutation({
     mutationFn: async (target: 'excel' | 'paper') => {
-      const { items, total } = await load();
-      if (target === 'excel') saveFile(`${name}.xlsx`, await sheet(items));
-      else setPrinted(paper(items));
-      if (total > items.length) toast.warning(`Only the newest ${items.length} of ${total} are in the file. Choose fewer days for the others.`);
+      const data = await load();
+      if (target === 'excel') saveFile(`${name}.xlsx`, await sheet(data));
+      else setPrinted(paper(data));
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });

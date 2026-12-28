@@ -103,6 +103,10 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.accounts, lazy: async () => ({ Component: (await import('@/features/accounts/pages/AccountsPage')).AccountsPage }) },
         { path: ROUTES.transfers, lazy: async () => ({ Component: (await import('@/features/money-transfers/pages/TransfersPage')).TransfersPage }) },
         { path: ROUTES.transfer, lazy: async () => ({ Component: (await import('@/features/money-transfers/pages/TransfersPage')).TransfersPage }) },
+        onPlan('reports', [
+          { path: ROUTES.statement, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/StatementPage')).StatementPage }) },
+          { path: ROUTES.cashFlow, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/CashFlowPage')).CashFlowPage }) },
+        ]),
       ]),
       needs('sale.return', [
         { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },
