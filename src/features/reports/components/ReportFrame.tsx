@@ -3,7 +3,7 @@ import { BarChart3, Download } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AsyncView, EmptyState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { DateRangePicker, Dropdown } from '@/components/ui/fields';
+import { DatePicker, DateRangePicker, Dropdown } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
@@ -21,20 +21,23 @@ interface ReportFrameProps<T> {
   report: UseQueryResult<T>;
   isEmpty: (data: T) => boolean;
   rows: (data: T) => (string | number)[][];
+  /** The report is about one day, not some. */
+  oneDay?: boolean;
+  emptyTitle?: string;
   /** More to choose from, before the store. */
   extra?: ReactNode;
   children: (data: T, query: ReportQuery) => ReactNode;
 }
 
 /** What every report has: days, store, download, and its states. */
-export function ReportFrame<T>({ title, fileName, filter: { options, query, change }, report, isEmpty, rows, extra, children }: ReportFrameProps<T>) {
+export function ReportFrame<T>({ title, fileName, filter: { options, query, day, change }, report, isEmpty, rows, oneDay = false, emptyTitle = 'No sales on these days', extra, children }: ReportFrameProps<T>) {
   const { data, isPlaceholderData: stale } = report;
   const failed = options.isError ? options : report;
   const { stores = [], today } = options.data ?? {};
   const store = stores.find(({ id }) => id === query?.branchId);
   const download = () => {
     if (!data || !query) return;
-    const name = [fileName, store?.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-'), query.from, query.to].filter(Boolean).join('-');
+    const name = [fileName, store?.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-'), ...(oneDay ? [day] : [query.from, query.to])].filter(Boolean).join('-');
     downloadCsv(`${name}.csv`, toCsv(rows(data)));
   };
   return (
@@ -48,17 +51,19 @@ export function ReportFrame<T>({ title, fileName, filter: { options, query, chan
             {stores.length > 1 && (
               <Dropdown label="Store" hideLabel className="w-full sm:w-48" value={query.branchId ?? ''} options={[{ value: '', label: 'All stores' }, ...stores.map(({ id, name }) => ({ value: id, label: name }))]} onChange={(id) => change({ store: id ?? '' })} />
             )}
-            <DateRangePicker
-              label="Days" hideLabel className="w-full sm:w-72" max={today} presets={presetsOf(today)} value={{ start: query.from, end: query.to }}
-              onChange={({ start, end }) => { if (start && end) change({ from: start, to: end }); }}
-            />
+            {oneDay ? <DatePicker label="On" hideLabel className="w-full sm:w-48" max={today} value={day} onChange={(date) => { if (date) change({ date }); }} /> : (
+              <DateRangePicker
+                label="Days" hideLabel className="w-full sm:w-72" max={today} presets={presetsOf(today)} value={{ start: query.from, end: query.to }}
+                onChange={({ start, end }) => { if (start && end) change({ from: start, to: end }); }}
+              />
+            )}
           </div>
         )}
         <Button variant="outline" leftIcon={Download} disabled={!data || stale || isEmpty(data)} onClick={download}>Download</Button>
       </header>
       <AsyncView
         data={data} isLoading={options.isLoading || report.isLoading} error={failed.error && getErrorMessage(failed.error)} onRetry={() => void failed.refetch()} isEmpty={isEmpty}
-        empty={<div className="p-4 md:p-6"><EmptyState icon={BarChart3} title="No sales on these days" description="Choose other days or another store." /></div>}
+        empty={<div className="p-4 md:p-6"><EmptyState icon={BarChart3} title={emptyTitle} description={oneDay ? 'Choose another day or store.' : 'Choose other days or another store.'} /></div>}
       >
         {(ready) => <div aria-busy={stale} className={cn('flex flex-col gap-8 pt-6 pb-32', stale && 'opacity-60')}>{query && children(ready, query)}</div>}
       </AsyncView>

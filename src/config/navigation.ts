@@ -52,6 +52,9 @@ export const NAV_AREAS: NavArea[] = [
       { id: 'sales-report', permission: 'report.view', label: 'Sales Report', to: ROUTES.salesReport },
       { id: 'item-report', permission: 'report.view', label: 'Best-Selling Items', to: ROUTES.itemReport },
       { id: 'tax-report', permission: 'report.view', label: 'Tax Report', to: ROUTES.taxReport },
+      { id: 'profit-report', permission: 'report.view', label: 'Profit', to: ROUTES.profitReport },
+      { id: 'cashier-report', permission: 'report.view', label: 'Sales by Cashier', to: ROUTES.cashierReport },
+      { id: 'stock-report', permission: 'report.view', label: 'Stock Value', to: ROUTES.stockReport },
     ],
   },
   {

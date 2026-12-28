@@ -7,7 +7,7 @@ import { useCurrentOrganization } from '../hooks/useCurrentOrganization';
 import type { PlanFeature } from '../types/organization.types';
 
 const TEXT: Record<Extract<PlanFeature, 'reports' | 'imports'>, { title: string; description: string }> = {
-  reports: { title: 'Reports are part of the Standard plan', description: 'See your sales, best-selling items, tax, account statements, cash flow and balance sheet for any days.' },
+  reports: { title: 'Reports are part of the Standard plan', description: 'See your sales, profit, best-selling items, cashiers, stock value, tax, account statements, cash flow and balance sheet for any days.' },
   imports: { title: 'Import is part of the Standard plan', description: 'Bring in many items or stock at once from an Excel or CSV file. You can still add them one by one.' },
 };
 

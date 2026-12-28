@@ -18,7 +18,7 @@ export function BalanceSheetPage() {
   const { day } = state;
   const report = useBalanceSheet(day);
   const { format } = useMoney();
-  const amountOf = (amount: number, isBad = amount < 0) => <span className={cn(isBad && 'text-danger')}>{format(amount)}</span>;
+  const amountOf = (amount: number, isBad = amount < 0) => <span className={cn('whitespace-nowrap', isBad && 'text-danger')}>{format(amount)}</span>;
   const table = (title: string, lines: SheetLine[], total: number, { hint, totalText = 'Total' }: { hint?: string; totalText?: string } = {}) => (
     <ReportTable
       title={title} {...(hint && { hint })} rows={lines} keyOf={({ text }) => text} total={[totalText, amountOf(total)]}
