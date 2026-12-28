@@ -23,8 +23,8 @@ vi.mock('./services/sales.service');
 vi.mock('@/features/customers/services/customers.service');
 const service = vi.mocked(salesService);
 
-const soap: PosItem = { variantId: 'v1', name: 'Soap', sku: 'SOAP', unit: 'Piece', decimals: 0, price: 45.5, onHand: 3, thumbnail: null };
-const rice: PosItem = { variantId: 'v2', name: 'Rice', sku: 'RICE', unit: 'Kilogram', decimals: 3, price: 90, onHand: 0, thumbnail: null };
+const soap: PosItem = { variantId: 'v1', name: 'Soap', sku: 'SOAP', unit: 'Piece', decimals: 0, price: 45.5, onHand: 3, thumbnail: null, productId: 'p1', productName: 'Soap', option: '', categoryId: 'c1', low: true };
+const rice: PosItem = { variantId: 'v2', name: 'Rice', sku: 'RICE', unit: 'Kilogram', decimals: 3, price: 90, onHand: 0, thumbnail: null, productId: 'p2', productName: 'Rice', option: '', categoryId: '', low: true };
 const sale: Sale = {
   id: 's1', number: 'C1/26-27/00001', title: 'Tax Invoice', soldAt: '2026-12-25T06:00:00Z', branch: 'Main', register: 'Counter 1', cashier: 'Asha', seller: { name: 'Siva Mart', legalName: 'Siva Foods', address: ['1 Main Road'], phone: '', taxNumber: '33AABCS1429B1ZS' }, customer: null,
   subtotal: 91, discount: 0, taxInclusive: true, taxes: [{ name: 'CGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }, { name: 'SGST', ratePercent: 9, taxable: 77.12, amount: 6.94 }], tax: 13.88, rounding: 0, total: 91,
@@ -43,11 +43,12 @@ beforeEach(() => {
   localStorage.clear();
   toast.dismiss();
   openShop();
-  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food' }], tax: 'charged', discountLimit: null });
+  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food', color: 0 }], popular: false, tax: 'charged', discountLimit: null });
   service.items.mockResolvedValue({ items: [soap, rice], total: 2, page: 1, pageSize: 24 });
   service.quote.mockImplementation(quote);
   service.held.mockResolvedValue({ items: [] });
   service.checkout.mockResolvedValue(sale);
+  service.get.mockResolvedValue(sale);
   service.list.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
   service.returns.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
   service.filters.mockResolvedValue({ stores: [{ id: 'b1', name: 'Main' }, { id: 'b2', name: 'Second' }], cashiers: [{ id: 'u1', name: 'Asha' }, { id: 'u2', name: 'Ravi' }], today: '2026-12-25' });
@@ -68,6 +69,7 @@ function show(path = '/pos/x1') {
 }
 const tile = (name: RegExp) => within(screen.getByRole('region', { name: 'Items' })).findByRole('button', { name });
 const pay = () => screen.findByRole('button', { name: /^Pay/ });
+const total = () => within(screen.getByRole('region', { name: 'Bill' })).getByText('Total').parentElement;
 const quantity = () => screen.findByRole('spinbutton', { name: 'Quantity of Soap' });
 
 it('sells for cash and shows the change', async () => {
@@ -78,7 +80,7 @@ it('sells for cash and shows the change', async () => {
   expect(await tile(/Rice.*Out of stock/)).toBeDisabled();
   expect(await quantity()).toHaveValue('2');
   await waitFor(async () => expect(await pay()).toBeEnabled());
-  expect(await pay()).toHaveTextContent('₹91.00');
+  expect(total()).toHaveTextContent('₹91.00');
   await user.keyboard('{F9}');
   const dialog = within(await screen.findByRole('region', { name: 'Payment' }));
   await user.type(dialog.getByRole('spinbutton', { name: /Cash received/ }), '50');
@@ -96,6 +98,7 @@ it('sells for cash and shows the change', async () => {
   expect(print).toHaveBeenCalledOnce();
   await user.click(done.getByRole('button', { name: 'New Bill' }));
   expect(await screen.findByText('The bill is empty')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Last bill' })).toHaveTextContent('Change given back₹9.00');
 });
 
 it('goes back from the payment to the same bill, which is locked while the customer pays', async () => {
@@ -115,6 +118,91 @@ it('goes back from the payment to the same bill, which is locked while the custo
   expect(screen.getByRole('region', { name: 'Bill' })).not.toHaveAttribute('inert');
   expect(await quantity()).toHaveValue('1');
   expect(service.checkout).not.toHaveBeenCalled();
+});
+
+it('goes full screen and back, and hides the button where that is not possible', async () => {
+  let full: Element | null = null;
+  const change = (element: Element | null) => () => { full = element; document.dispatchEvent(new Event('fullscreenchange')); return Promise.resolve(); };
+  const fake = { fullscreenEnabled: { value: true, configurable: true }, fullscreenElement: { get: () => full, configurable: true }, exitFullscreen: { value: change(null), configurable: true } };
+  Object.defineProperties(document, fake);
+  document.documentElement.requestFullscreen = change(document.documentElement);
+  const user = show();
+  await user.click(await screen.findByRole('button', { name: 'Full screen' }));
+  await user.click(await screen.findByRole('button', { name: 'Leave full screen' }));
+  expect(await screen.findByRole('button', { name: 'Full screen' })).toBeVisible();
+  cleanup();
+  for (const name of Object.keys(fake)) Reflect.deleteProperty(document, name);
+  show();
+  await screen.findByRole('region', { name: 'Items' });
+  expect(screen.queryByRole('button', { name: 'Full screen' })).toBeNull();
+});
+
+it('changes the quantity on the tile, and takes the last one off the bill', async () => {
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  expect(await tile(/^Soap.*Only 3 left/)).toBeVisible();
+  await user.click(await tile(/^Soap/));
+  await user.click(await tile(/^One more Soap/));
+  expect(await quantity()).toHaveValue('2');
+  await user.click(await tile(/^One less Soap/));
+  expect(await quantity()).toHaveValue('1');
+  await user.click(await tile(/^One less Soap/));
+  expect(screen.getByText('The bill is empty')).toBeVisible();
+  expect(await tile(/^Soap/)).toHaveFocus();
+});
+
+it('asks for the size of an item with several', async () => {
+  const cake = (variantId: string, option: string, price: number, onHand: number): PosItem => ({ ...soap, variantId, name: `Plum Cake (${option})`, price, onHand, productId: 'p3', productName: 'Plum Cake', option, low: false });
+  service.items.mockResolvedValue({ items: [cake('c1', '350 g', 260, 0), cake('c2', '700 g', 500, 9), cake('c3', '1 kg', 700, 9)], total: 1, page: 1, pageSize: 24 });
+  const user = show();
+  await screen.findByRole('region', { name: 'Items' });
+  // Not the price of the size that is sold out.
+  await user.click(await tile(/^Plum Cake.*from ₹500.00.*3 options/));
+  const sizes = within(await screen.findByRole('dialog', { name: 'Plum Cake' }));
+  expect(sizes.getByRole('button', { name: /350 g.*Out of stock/ })).toBeDisabled();
+  await user.click(sizes.getByRole('button', { name: /^700 g/ }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(await screen.findByRole('spinbutton', { name: 'Quantity of Plum Cake (700 g)' })).toHaveValue('1');
+  await user.click(await tile(/^Plum Cake.*on the bill:\s*1$/));
+  await user.click(await screen.findByRole('button', { name: 'One more Plum Cake (700 g)' }));
+  expect(screen.getByRole('dialog', { name: 'Plum Cake' })).toBeVisible();
+  expect(service.scan).not.toHaveBeenCalled();
+});
+
+it('starts with the popular items, and searches in all of them', async () => {
+  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [{ id: 'c1', name: 'Food', color: 9 }], popular: true, tax: 'charged', discountLimit: null });
+  const user = show();
+  const popular = await screen.findByRole('button', { name: 'Popular' });
+  expect(popular).toHaveAttribute('aria-pressed', 'true');
+  expect(service.items).toHaveBeenLastCalledWith({ sessionId: 'x1', search: '', page: 1, popular: true }, expect.anything());
+  const field = screen.getByRole('searchbox', { name: 'Search or scan an item' });
+  await user.type(field, 'ric');
+  await waitFor(() => expect(service.items).toHaveBeenLastCalledWith({ sessionId: 'x1', search: 'ric', page: 1 }, expect.anything()));
+  expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+  await user.clear(field);
+  await waitFor(() => expect(popular).toHaveAttribute('aria-pressed', 'true'));
+  await user.click(screen.getByRole('button', { name: 'Food' }));
+  await waitFor(() => expect(service.items).toHaveBeenLastCalledWith({ sessionId: 'x1', search: '', page: 1, categoryId: 'c1' }, expect.anything()));
+});
+
+it('prints the last bill again, also after a reload, but not a cancelled one', async () => {
+  localStorage.setItem('retovix.last-bill.x1', 's1');
+  const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+  const user = show();
+  const last = within(await screen.findByRole('region', { name: 'Last bill' }));
+  expect(last.getByText('₹91.00')).toBeVisible();
+  expect(last.getByText('₹9.00')).toBeVisible();
+  await user.click(last.getByRole('button', { name: 'Print Again' }));
+  expect(print).toHaveBeenCalledOnce();
+  expect(document.querySelectorAll('.print-area')).toHaveLength(1);
+  await user.click(await tile(/^Soap/));
+  expect(screen.queryByRole('region', { name: 'Last bill' })).toBeNull();
+  cleanup();
+  localStorage.removeItem('retovix.bill.x1');
+  service.get.mockResolvedValue({ ...sale, cancelled: { at: '2026-12-25T07:00:00Z', by: 'Asha', reason: 'Wrong item' } });
+  show();
+  await waitFor(() => expect(service.get).toHaveBeenCalledTimes(2));
+  expect(screen.queryByRole('region', { name: 'Last bill' })).toBeNull();
 });
 
 it('adds scanned items, and searches for words', async () => {
@@ -154,7 +242,7 @@ it('stops at the stock, gives a discount, and keeps the bill after a reload', as
   const dialog = within(await screen.findByRole('dialog', { name: 'Discount on the bill' }));
   await user.type(dialog.getByRole('spinbutton', { name: /Discount/ }), '10');
   await user.click(dialog.getByRole('button', { name: 'Apply' }));
-  await waitFor(async () => expect(await pay()).toHaveTextContent('₹81.90'));
+  await waitFor(async () => expect(total()).toHaveTextContent('₹81.90'));
 
   cleanup();
   show();
@@ -425,7 +513,7 @@ it('sets the highest discount of cashiers, and takes it away again', async () =>
 });
 
 it('keeps a cashier within the discount limit', async () => {
-  const start = { sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [], tax: 'charged' as const };
+  const start = { sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [], popular: false, tax: 'charged' as const };
   service.start.mockResolvedValue({ ...start, discountLimit: 10 });
   const user = show();
   await screen.findByRole('region', { name: 'Items' });

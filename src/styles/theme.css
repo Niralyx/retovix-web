@@ -1,7 +1,7 @@
 @theme {
   --font-sans: 'Anek Latin Variable', 'Anek Latin Fallback', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-md: 0.25rem;
+  --radius-md: 0.625rem;
 
   /* White paper on a light shade of the brand colour. */
   --color-page: #f8f5f7;
@@ -39,6 +39,16 @@
   --color-accent: #ff9fce;
   /* The tile of the logo, the same everywhere. */
   --color-brand: #8a1c5c;
+
+  /* One for each category of items, always beside its name. Neighbours stay apart for colour-blind people too. */
+  --color-category-1: #2e7fc4;
+  --color-category-2: #d9663f;
+  --color-category-3: #2a9d8a;
+  --color-category-4: #8b62d0;
+  --color-category-5: #6a9a3a;
+  --color-category-6: #c9548f;
+  --color-category-7: #5a6fd6;
+  --color-category-8: #a8653a;
 
   --color-scrollbar: #95838e;
   --color-scrollbar-hover: #766370;

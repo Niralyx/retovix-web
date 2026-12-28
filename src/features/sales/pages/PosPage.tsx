@@ -1,12 +1,13 @@
-import { ListRestart, Wallet } from 'lucide-react';
+import { ListRestart, Moon, ReceiptText, Sun, Wallet } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { generatePath, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { FullscreenButton } from '@/components/layout/fullscreen';
 import { AppLogo } from '@/components/layout/logo';
 import { filterNav } from '@/components/layout/navigation';
 import { PageContainer, PageHeader } from '@/components/layout/page';
 import { SectionTabs } from '@/components/layout/tabs';
 import { AsyncView, EmptyState, OfflineBanner } from '@/components/shared/states';
-import { Button, type ButtonProps } from '@/components/ui/button';
+import { Button, IconButton, type ButtonProps } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { SELL_AREA } from '@/config/navigation';
@@ -15,16 +16,19 @@ import { usePermission } from '@/features/auth';
 import { CustomerPicker } from '@/features/customers';
 import { useMoney } from '@/features/onboarding';
 import { isUsable, RegistersToday, useRegisters } from '@/features/registers';
+import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
 import { BillPanel } from '../components/BillPanel';
 import { HeldBillsDialog } from '../components/HeldBillsDialog';
 import { HoldDialog } from '../components/HoldDialog';
 import { ItemPicker } from '../components/ItemPicker';
+import { LastBill } from '../components/LastBill';
 import { PaymentPanel } from '../components/PaymentPanel';
 import { SaleDoneDialog } from '../components/SaleDoneDialog';
 import { useBill } from '../hooks/useBill';
 import { useFunctionKey } from '../hooks/useFunctionKey';
+import { useLastBill } from '../hooks/useLastBill';
 import { useCheckout, useHeldBills, useHoldBill, usePosStart, useQuote } from '../hooks/useSales';
 import type { PaymentRequest, PosStart, Sale } from '../services/sales.service';
 
@@ -48,6 +52,7 @@ export function PosEntryPage() {
 export function PosPage() {
   const { sessionId = '' } = useParams();
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
   const start = usePosStart(sessionId);
   const { data, error } = start;
   const [sell] = filterNav([SELL_AREA], usePermission().can);
@@ -56,16 +61,21 @@ export function PosPage() {
     <div className="flex h-dvh flex-col overflow-hidden bg-page">
       <title>{`Billing · ${appConfig.name}`}</title>
       <OfflineBanner />
-      <header className="flex h-header shrink-0 items-center gap-4 border-b border-line bg-surface px-3 md:gap-6 md:px-4">
+      <header className="flex h-header shrink-0 items-center gap-3 border-b border-line bg-surface px-3 md:gap-5 md:px-4">
         <Link to={ROUTES.home} aria-label="Leave billing" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"><AppLogo compact /></Link>
         <SectionTabs label="Pages of Sell" items={sell?.items ?? []} className="self-stretch max-md:hidden *:h-full" />
-        <div className="flex min-w-0 items-center gap-3 md:ms-auto">
+        <div className="flex min-w-0 items-center gap-2 md:ms-auto">
+          {data && <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />}
           <div className="min-w-0 text-sm leading-tight md:text-end">
             <h1 className="truncate font-semibold">{data?.register ?? 'Billing'}</h1>
-            {data && <p className="truncate text-muted">{data.branch}</p>}
+            {data && <p className="truncate text-xs text-muted">{data.branch}</p>}
           </div>
         </div>
-        {data && <Button variant="outline" size="sm" leftIcon={Wallet} className="max-md:ms-auto" onClick={() => void navigate(generatePath(ROUTES.session, { sessionId }))}>Cash &amp; Closing</Button>}
+        <div className="flex shrink-0 items-center gap-2 max-md:ms-auto">
+          <FullscreenButton size="sm" className="max-md:hidden" />
+          <IconButton icon={theme === 'dark' ? Sun : Moon} size="sm" label={theme === 'dark' ? 'Switch to light look' : 'Switch to dark look'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+          {data && <Button variant="outline" size="sm" leftIcon={Wallet} onClick={() => void navigate(generatePath(ROUTES.session, { sessionId }))}>Cash &amp; Closing</Button>}
+        </div>
       </header>
       <SectionTabs label="Pages of Sell" items={sell?.items ?? []} className="shrink-0 border-b border-line bg-surface px-3 md:hidden" />
       {closed ? (
@@ -93,6 +103,7 @@ function Billing({ start }: { start: PosStart }) {
   const holdBill = useHoldBill();
   const [done, setDone] = useState<Sale | null>(null);
   const checkout = useCheckout();
+  const last = useLastBill(sessionId);
 
   const { id, lines, discount, customer } = bill.bill;
   const customerId = customer?.id ?? null;
@@ -119,6 +130,7 @@ function Billing({ start }: { start: PosStart }) {
     try {
       const sale = await checkout.mutateAsync({ request: { ...request, customerId, payments, expectedTotal: data.total }, billId: id });
       setDone(sale);
+      last.keep(sale.id);
       setPaying(false);
       setSide('items');
       bill.clear();
@@ -148,15 +160,20 @@ function Billing({ start }: { start: PosStart }) {
       <div className="flex min-h-0 flex-1">
         {paying && data && <PaymentPanel total={data.total} busy={checkout.isPending} onPay={save} onClose={backToBill} />}
         <div className={cn('min-w-0 flex-1 flex-col', paying ? 'hidden' : side === 'items' ? 'flex' : 'hidden lg:flex')}>
-          <ItemPicker start={start} counts={counts} paused={paying} onPick={bill.add} />
+          <ItemPicker start={start} counts={counts} paused={paying} onPick={bill.add} onLess={bill.less} />
           {count > 0 && (
             <div className="border-t border-line bg-surface p-3 lg:hidden">
               <Button size="lg" fullWidth className="tabular-nums" onClick={() => setSide('bill')}>View Bill ({count}){data && ` · ${format(data.total)}`}</Button>
             </div>
           )}
-          {count === 0 && waiting > 0 && <div className="border-t border-line bg-surface p-3 lg:hidden">{heldButton({ size: 'lg', fullWidth: true })}</div>}
+          {count === 0 && (waiting > 0 || last.id) && (
+            <div className="flex gap-2 border-t border-line bg-surface p-3 lg:hidden">
+              {heldButton({ size: 'lg', fullWidth: true })}
+              {last.id && <Button variant="outline" size="lg" fullWidth leftIcon={ReceiptText} onClick={() => setSide('bill')}>Last Bill</Button>}
+            </div>
+          )}
         </div>
-        <BillPanel bill={bill} quote={quote} tax={start.tax} discountLimit={start.discountLimit} ready={ready} locked={paying} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} onBack={() => setSide('items')} className={side === 'bill' && !paying ? 'flex' : 'hidden lg:flex'} />
+        <BillPanel bill={bill} quote={quote} tax={start.tax} discountLimit={start.discountLimit} ready={ready} locked={paying} onPay={pay} onCustomer={chooseCustomer} onHold={canHold ? hold : undefined} held={heldButton({ size: 'sm' })} last={last.id && !done && <LastBill id={last.id} />} onBack={() => setSide('items')} className={side === 'bill' && !paying ? 'flex' : 'hidden lg:flex'} />
       </div>
       {asking && <CustomerPicker onChoose={bill.setCustomer} onClose={() => setAsking(false)} />}
       {holding && <HoldDialog name={customer?.name ?? ''} onHold={saveHeld} onClose={() => setHolding(false)} />}

@@ -6,7 +6,8 @@ export interface Discount {
   value: number;
 }
 
-export interface PosItem {
+/** What the bill keeps of an item. */
+export interface BillItem {
   variantId: string;
   name: string;
   sku: string;
@@ -14,9 +15,19 @@ export interface PosItem {
   /** Digits after the point that its quantity may have. */
   decimals: number;
   price: number | null;
+}
+export interface PosItem extends BillItem {
   /** Null: its stock is not counted. */
   onHand: number | null;
   thumbnail: string | null;
+  /** Variants of one item share it. */
+  productId: string;
+  productName: string;
+  /** Like "500 g". Empty for an item without variants. */
+  option: string;
+  /** Empty without one. */
+  categoryId: string;
+  low: boolean;
 }
 export interface PosItemPage {
   items: PosItem[];
@@ -28,7 +39,10 @@ export interface PosStart {
   sessionId: string;
   register: string;
   branch: string;
-  categories: { id: string; name: string }[];
+  /** `color` counts up from 0 and stays with the category. */
+  categories: { id: string; name: string; color: number }[];
+  /** There are sales to know the popular items from. */
+  popular: boolean;
   /** Why a shop in India charges no GST. */
   tax: 'charged' | 'no_gstin' | 'composition';
   /** The most discount this person may give, in percent. Null: no limit. */
@@ -38,6 +52,7 @@ export interface PosItemsQuery {
   sessionId: string;
   search: string;
   categoryId?: string;
+  popular?: true;
   page: number;
 }
 
@@ -87,7 +102,7 @@ export interface SaleCustomer {
   address: string;
 }
 export interface HeldBill {
-  lines: (Omit<PosItem, 'thumbnail' | 'onHand' | 'price'> & { price: number; quantity: number; discount: Discount | null })[];
+  lines: (Omit<BillItem, 'price'> & { price: number; quantity: number; discount: Discount | null })[];
   discount: Discount | null;
   /** Null also when it was deleted since. */
   customer: BillCustomer | null;

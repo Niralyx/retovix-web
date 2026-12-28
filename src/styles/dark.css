@@ -30,6 +30,15 @@
     --color-backdrop: rgb(0 0 0 / 0.65);
     --color-banner: #45203a;
 
+    --color-category-1: #4a94d8;
+    --color-category-2: #dd7148;
+    --color-category-3: #2fa592;
+    --color-category-4: #9a78dc;
+    --color-category-5: #76a647;
+    --color-category-6: #d4659c;
+    --color-category-7: #7285e4;
+    --color-category-8: #b97548;
+
     --color-scrollbar: #6b5a64;
     --color-scrollbar-hover: #8a7682;
   }

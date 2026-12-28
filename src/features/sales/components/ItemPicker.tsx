@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/fields';
 import { toast } from '@/components/ui/toast';
 import { ROUTES } from '@/config/routes';
-import { TileFace } from '@/features/inventory/components/TileFace';
-import { useMoney } from '@/features/onboarding';
 import { usePermission } from '@/features/auth';
 import { cn } from '@/lib/cn';
 import { ApiError, getErrorMessage } from '@/services/api-error';
@@ -16,9 +14,13 @@ import { setNativeValue } from '@/utils/dom';
 import { dialogIsOpen, useFunctionKey } from '../hooks/useFunctionKey';
 import { usePosItems } from '../hooks/useSales';
 import { salesService, type PosItem, type PosStart } from '../services/sales.service';
-import { formatQuantity } from '../utils/sales-text';
+import { categoryColor, categoryColorVar } from '../utils/category-color';
+import { CategoryRow } from './CategoryRow';
+import { ItemTile, OptionsTile } from './ItemTiles';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+const POPULAR = 'popular';
 
 /** Search, scanner, categories and the items to tap. */
 interface ItemPickerProps {
@@ -28,13 +30,25 @@ interface ItemPickerProps {
   /** While the customer pays. After it, the next scan can start at once. */
   paused: boolean;
   onPick: (item: PosItem) => void;
+  /** One less of it. */
+  onLess: (variantId: string) => void;
 }
-export function ItemPicker({ start: { sessionId, categories }, counts, paused, onPick }: ItemPickerProps) {
+
+/** The variants of an item, which the server sends one after the other, become one tile. */
+function byProduct(items: PosItem[]) {
+  const products = new Map<string, PosItem[]>();
+  for (const item of items) products.set(item.productId, [...(products.get(item.productId) ?? []), item]);
+  return [...products.values()];
+}
+
+export function ItemPicker({ start: { sessionId, categories, popular }, counts, paused, onPick, onLess }: ItemPickerProps) {
   const field = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const canAdd = usePermission().can('item.manage');
-  const [{ search, categoryId, page }, setQuery] = useState({ search: '', categoryId: '', page: 1 });
-  const items = usePosItems({ sessionId, search, page, ...(categoryId && { categoryId }) });
+  const [{ search, tab, page }, setQuery] = useState({ search: '', tab: popular ? POPULAR : '', page: 1 });
+  // Who searches wants every item. Without the words, the popular ones are back.
+  const shown = tab === POPULAR && search ? '' : tab;
+  const items = usePosItems({ sessionId, search, page, ...(shown === POPULAR ? { popular: true } : shown && { categoryId: shown }) });
 
   // Scanners type into the field. A phone would open its keyboard, so not there.
   useEffect(() => {
@@ -71,33 +85,41 @@ export function ItemPicker({ start: { sessionId, categories }, counts, paused, o
     }
   };
 
-  const chip = (id: string, name: string) => (
+  const categoryColors = new Map(categories.map(({ id, color }) => [id, categoryColorVar(color)]));
+  const chip = (id: string, name: string, color?: string) => (
     <button
-      key={id} type="button" aria-pressed={categoryId === id} onClick={() => setQuery({ search, categoryId: id, page: 1 })}
-      className={cn('min-h-9 shrink-0 rounded-md border px-3 text-sm whitespace-nowrap', focus, categoryId === id ? 'border-foreground bg-foreground font-medium text-surface' : 'border-control-line bg-surface hover:bg-subtle')}
+      key={id} type="button" aria-pressed={shown === id} onClick={() => setQuery({ search, tab: id, page: 1 })}
+      className={cn('flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors', focus, shown === id ? 'border-foreground bg-foreground font-medium text-surface' : 'border-line bg-surface text-foreground hover:border-control-line hover:bg-subtle')}
     >
+      {color && <span aria-hidden className={cn('size-2 rounded-full', color, shown === id && 'ring-1 ring-surface')} />}
       {name}
     </button>
   );
   return (
     <section aria-label="Items" className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-col gap-3 border-b border-line bg-surface p-3 md:px-4">
+      <div className="flex flex-col gap-2.5 border-b border-line bg-surface p-3 md:px-4">
         <SearchInput
-          ref={field} label="Search or scan an item" hideLabel placeholder="Search or scan: name, SKU or barcode (F2)" maxLength={100}
+          ref={field} label="Search or scan an item" hideLabel placeholder="Search or scan: name, SKU or barcode" maxLength={100}
+          suffix={<kbd className="hidden rounded border border-line bg-subtle px-1.5 py-0.5 font-sans text-xs font-medium text-muted lg:inline-block">F2</kbd>}
           onSearch={(text) => setQuery((old) => (old.search === text.trim() ? old : { ...old, search: text.trim(), page: 1 }))}
           onKeyDown={(event) => { if (event.key === 'Enter') void scan(event.currentTarget); }}
         />
-        {categories.length > 0 && <div role="group" aria-label="Categories" className="-mx-1 scrollbar-slim flex gap-2 overflow-x-auto p-1">{chip('', 'All')}{categories.map(({ id, name }) => chip(id, name))}</div>}
+        {(categories.length > 0 || popular) && <CategoryRow>{popular && chip(POPULAR, 'Popular')}{chip('', 'All')}{categories.map(({ id, name, color }) => chip(id, name, categoryColor(color)))}</CategoryRow>}
       </div>
       <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto p-3 md:p-4">
         <AsyncView
           data={items.data} isLoading={items.isLoading} error={items.error && getErrorMessage(items.error)} onRetry={() => void items.refetch()} isEmpty={({ total }) => total === 0}
-          empty={search || categoryId ? <NoResults /> : <EmptyState icon={ScanBarcode} title="No items for sale yet" description="Add the products and services you sell. Then they show up here." {...(canAdd && { action: <Button onClick={() => void navigate(ROUTES.newItem)}>New Item</Button> })} />}
+          empty={search || shown ? <NoResults /> : <EmptyState icon={ScanBarcode} title="No items for sale yet" description="Add the products and services you sell. Then they show up here." {...(canAdd && { action: <Button onClick={() => void navigate(ROUTES.newItem)}>New Item</Button> })} />}
         >
           {({ items: found, total, pageSize }) => (
             <>
-              <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
-                {found.map((item) => <li key={item.variantId}><Tile item={item} count={counts.get(item.variantId) ?? 0} onPick={onPick} /></li>)}
+              <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+                {byProduct(found).map(([item, ...others]) => item && (
+                  <li key={item.productId}>
+                    {others.length ? <OptionsTile options={[item, ...others]} counts={counts} colorVar={categoryColors.get(item.categoryId)} onPick={onPick} onLess={onLess} />
+                      : <ItemTile item={item} count={counts.get(item.variantId) ?? 0} colorVar={categoryColors.get(item.categoryId)} onPick={onPick} onLess={onLess} />}
+                  </li>
+                ))}
               </ul>
               {total > pageSize && <PageNav page={page} pageSize={pageSize} total={total} count={Math.min(pageSize, total - (page - 1) * pageSize)} onPage={(next) => setQuery((old) => ({ ...old, page: next }))} />}
             </>
@@ -105,24 +127,5 @@ export function ItemPicker({ start: { sessionId, categories }, counts, paused, o
         </AsyncView>
       </div>
     </section>
-  );
-}
-
-function Tile({ item, count, onPick }: { item: PosItem; count: number; onPick: (item: PosItem) => void }) {
-  const { format } = useMoney();
-  const { name, price, onHand, unit, thumbnail } = item;
-  const gone = onHand !== null && onHand <= 0;
-  return (
-    <button
-      type="button" disabled={gone || price === null} onClick={() => onPick(item)}
-      className={cn('relative flex h-full w-full flex-col overflow-hidden rounded-md border bg-surface text-start enabled:hover:border-foreground enabled:active:bg-primary-subtle disabled:cursor-not-allowed disabled:bg-subtle', count ? 'border-foreground' : 'border-line', focus)}
-    >
-      <TileFace
-        name={name} price={price === null ? 'No price' : format(price)} className={count > 0 && !thumbnail ? 'pe-12' : undefined}
-        picture={thumbnail && <img src={thumbnail} alt="" className="size-full object-contain" />}
-        note={onHand !== null && <span className={cn('text-xs', gone ? 'text-danger' : 'text-muted')}>{gone ? 'Out of stock' : `${formatQuantity(onHand)} ${unit} in stock`}</span>}
-      />
-      {count > 0 && <span className="absolute end-2 top-2 min-w-7 rounded-md bg-primary px-1.5 py-0.5 text-center text-sm font-semibold text-on-primary tabular-nums"><span className="sr-only">, on the bill: </span>{formatQuantity(count)}</span>}
-    </button>
   );
 }

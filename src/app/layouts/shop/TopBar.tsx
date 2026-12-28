@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { FullscreenButton } from '@/components/layout/fullscreen';
 import { AppLogo } from '@/components/layout/logo';
 import { SectionTabs } from '@/components/layout/tabs';
 import { firstPage, pagesOf, SELL_AREA, type NavArea } from '@/config/navigation';
@@ -46,6 +47,7 @@ export function TopBar({ areas, current, onFind }: TopBarProps) {
           <button type="button" onClick={onFind} aria-label="Find or do" className={cn('flex h-control shrink-0 items-center gap-2 text-sm text-muted hover:text-foreground max-xl:size-control max-xl:justify-center xl:h-control-sm xl:w-60 xl:border xl:border-control-line xl:px-3 xl:pointer-coarse:h-control', focus)}>
             <Search aria-hidden className="size-4" /><span className="hidden xl:inline">Find or do</span><kbd className="ms-auto hidden font-sans text-xs xl:inline">Ctrl+K</kbd>
           </button>
+          <FullscreenButton size="sm" className="max-md:hidden" />
           <WhatsNewLink />
           <AccountMenu />
         </div>

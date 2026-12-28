@@ -6,6 +6,7 @@ import { appConfig } from '@/config/app.config';
 import type { TaxRates } from '@/features/taxes/services/taxes.service';
 import type { ItemFormValues } from '../types/item.types';
 import { variantNames } from '../utils/variants';
+import { itemInitials } from '@/features/sales/utils/category-color';
 import { SavedPicture } from './SavedPicture';
 import { TileFace } from './TileFace';
 
@@ -23,10 +24,11 @@ export function ItemPreview({ control, currency, taxes }: { control: Control<Ite
   return (
     <>
       <Preview title="On the Sell page">
-        <div className="flex w-44 flex-col overflow-hidden rounded-md border border-line bg-surface">
+        <div className="relative flex w-44 flex-col overflow-hidden rounded-md border border-line bg-surface">
           <TileFace
-            name={title} price={format(price)} note={variants > 1 && <span className="text-xs text-muted">{variants} variants</span>}
-            picture={picture && (picture instanceof File ? <FilePreview file={picture} alt="" className="size-full object-contain" /> : <SavedPicture id={picture.id} alt="" />)}
+            name={title} price={format(price)} note={variants > 1 && <span className="text-xs text-muted">{variants} options</span>}
+            monogram={!picture ? { letters: itemInitials(title) } : undefined}
+            picture={picture && (picture instanceof File ? <FilePreview file={picture} alt="" className="size-full object-cover" /> : <SavedPicture id={picture.id} alt="" className="object-cover" />)}
           />
         </div>
       </Preview>

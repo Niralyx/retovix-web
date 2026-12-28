@@ -31,7 +31,8 @@ export function useCheckout() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ request, billId }: { request: CheckoutRequest; billId: string }) => salesService.checkout(request, billId),
-    onSuccess: () => {
+    onSuccess: (sale) => {
+      client.setQueryData(['sales', 'one', sale.id], sale);
       for (const queryKey of [['pos', 'items'], ['sales'], ['customers'], ['registers'], ['stock'], ['items']]) void client.invalidateQueries({ queryKey });
     },
     // A price or the stock is different now.

@@ -15,7 +15,7 @@ import { toItemRequest, toItemValues } from '../utils/item-request';
 import { shrinkImage } from '../utils/shrink-image';
 
 async function upload(file: File) {
-  const [image, thumbnail] = await Promise.all([shrinkImage(file, 1600, 0.85), shrinkImage(file, 96, 0.7)]);
+  const [image, thumbnail] = await Promise.all([shrinkImage(file, 1600, 0.85), shrinkImage(file, 320, 0.78)]);
   // A small picture can grow when it is written again.
   return itemsService.addImage(image && image.size < file.size ? image : file, thumbnail);
 }
