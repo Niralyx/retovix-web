@@ -42,6 +42,8 @@ export const organizationService = {
   plans: (signal?: AbortSignal) => data(api.get<ApiAnswer<Plan[]>>('/organization/plans', { signal, ...open })),
   changePlan: (id: string, plan: Pick<Subscription, 'plan' | 'billing'>) =>
     data(api.patch<ApiAnswer<Subscription>>(`/organizations/${id}/subscription`, plan)),
+  askForPlan: (id: string, wish: Pick<Subscription, 'plan' | 'billing'> & { phone: string; note: string }) => data(api.post<ApiAnswer<Subscription>>(`/organizations/${id}/plan-request`, wish)),
+  cancelPlanRequest: (id: string) => data(api.delete<ApiAnswer<Subscription>>(`/organizations/${id}/plan-request`)),
 };
 
 export const organizationKeys = {

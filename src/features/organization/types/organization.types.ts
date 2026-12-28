@@ -66,6 +66,10 @@ export interface Subscription extends PlanLimits {
   status: 'active' | 'trialing' | 'trial_ended';
   trialEndsAt: string | null;
   trialDaysLeft: number;
+  /** The free trial was used up: paid plans are arranged with our team from then on. */
+  trialUsed: boolean;
+  /** The plan that the owner asked our team for. */
+  request: { plan: PlanCode; planName: string; billing: BillingCycle; at: string } | null;
   locations: number;
   currency: string;
   perMonthMinor: number;

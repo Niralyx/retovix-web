@@ -6,6 +6,7 @@ import { EmailInput, Input, PhoneInput, phoneRule } from '@/components/ui/fields
 import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { MyDevices } from '../components/MyDevices';
 import { useAuth } from '../hooks/auth-context';
 import { accountService } from '../services/account.service';
 
@@ -18,6 +19,7 @@ export function ProfilePage() {
       <div className="max-w-5xl divide-y divide-line px-4 pb-10 md:px-6">
         <Section title="Personal details" hint="Your name is printed on the bills you make."><DetailsForm /></Section>
         <Section title="Password" hint="Your other devices are signed out after a change."><ChangePasswordForm /></Section>
+        <Section title="My devices" hint="Where you are signed in. If you do not know a device, sign it out and change your password."><MyDevices /></Section>
       </div>
     </div>
   );

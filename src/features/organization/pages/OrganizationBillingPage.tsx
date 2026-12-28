@@ -8,10 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
 import { SectionLoader } from '@/components/ui/loader';
 import { toast } from '@/components/ui/toast';
-import { env } from '@/config/env';
 import type { BillingCycle } from '../data/options';
 import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
+import { AskForPlanDialog } from '../components/AskForPlanDialog';
 import { OrganizationPageFrame } from '../components/OrganizationPageFrame';
 import { SubscriptionBadge } from '../components/SubscriptionBadge';
 import { organizationKeys, organizationService } from '../services/organization.service';
@@ -48,6 +48,10 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
   const client = useQueryClient();
   const { subscription: current, tenantId, name, status } = organization;
   const [billing, setBilling] = useState<BillingCycle>(current.billing);
+  const [wanted, setWanted] = useState<Plan | null>(null);
+  const { request } = current;
+  const isPaid = current.status === 'active' && current.plan !== 'free';
+  const cancel = useMutation({ mutationFn: () => organizationService.cancelPlanRequest(tenantId), onSuccess: () => client.invalidateQueries({ queryKey: organizationKeys.list }) });
   const change = useMutation({
     mutationFn: (plan: Plan) => organizationService.changePlan(tenantId, { plan: plan.code, billing }),
     onSuccess: async (saved) => {
@@ -70,15 +74,25 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
       </p>
       {current.status === 'trial_ended' && (
         <Alert variant="info" title="Your free trial has ended" className="mt-4">
-          Billing, items, stock and customers go on working. Reports, import, new invitations and new stores wait for a paid plan.{' '}
-          <a href={`${env.siteUrl}/contact`} target="_blank" rel="noopener noreferrer" className="underline">Contact us to continue</a>, or switch to the Free plan.
+          Billing, items, stock and customers go on working. Reports, import, new invitations and new stores wait for a paid plan. Ask for a plan below, or switch to Free.
         </Alert>
       )}
+      {request && (
+        <Alert variant="success" title={`You asked for ${request.planName}${request.plan === 'free' ? '' : `, billed ${request.billing}`}`} className="mt-4"
+          action={<Button size="sm" variant="outline" isLoading={cancel.isPending} onClick={() => cancel.mutate()}>Cancel Request</Button>}>
+          {`Sent on ${formatDay(request.at)}. We write or call you. Until then nothing changes.`}
+        </Alert>
+      )}
+      {cancel.error && <Alert variant="error" className="mt-4">{getErrorMessage(cancel.error)}</Alert>}
       {change.error && <Alert variant="error" className="mt-4">{getErrorMessage(change.error)}</Alert>}
 
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => {
           const isCurrent = plan.code === current.plan && (billing === current.billing || plan.monthlyMinor === 0);
+          const costs = plan.monthlyMinor > 0;
+          const isAsked = request?.plan === plan.code && (request.billing === billing || !costs);
+          // In the trial every plan can be tried. To keep one, or once money is involved, our team arranges it.
+          const asks = costs ? isPaid ? !isCurrent : isCurrent || current.trialUsed : isPaid;
           return (
             <li key={plan.code}
               className={cn('flex flex-col gap-3 rounded-md border p-4', isCurrent ? 'border-primary bg-primary-subtle' : 'border-line')}>
@@ -95,16 +109,23 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
               <ul className="flex flex-col gap-1.5 text-sm">
                 {planPoints(plan).map((point) => <li key={point} className="flex items-start gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{point}</li>)}
               </ul>
-              <Button variant="outline" size="sm" className="mt-auto" disabled={isCurrent || status !== 'active' || change.isPending}
-                isLoading={change.isPending && change.variables.code === plan.code} onClick={() => change.mutate(plan)}
-                aria-label={`Switch to ${plan.name}`}>
-                Switch
-              </Button>
+              {asks ? (
+                <Button variant={isCurrent ? 'primary' : 'outline'} size="sm" className="mt-auto" disabled={isAsked || status !== 'active'} onClick={() => setWanted(plan)} aria-label={isAsked ? `Asked for ${plan.name}` : `Ask for ${plan.name}`}>
+                  {isAsked ? 'Asked' : 'Ask for This Plan'}
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" className="mt-auto" disabled={isCurrent || status !== 'active' || change.isPending}
+                  isLoading={change.isPending && change.variables.code === plan.code} onClick={() => change.mutate(plan)}
+                  aria-label={`Switch to ${plan.name}`}>
+                  Switch
+                </Button>
+              )}
             </li>
           );
         })}
       </ul>
       <p className="mt-4 text-xs text-muted">Changing the plan is free during the trial. You can download your data on every plan. Tax is added to these prices.</p>
+      {wanted && <AskForPlanDialog organization={organization} plan={wanted} billing={billing} onClose={() => setWanted(null)} />}
     </section>
   );
 }

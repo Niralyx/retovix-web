@@ -1,8 +1,9 @@
-import { Building2, CreditCard, LogOut, Megaphone, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import { Building2, CircleHelp, CreditCard, LogOut, Megaphone, Settings, UserRound, type LucideIcon } from 'lucide-react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { filterNav } from '@/components/layout/navigation';
 import { Avatar } from '@/components/ui/avatar';
 import { DropdownMenu, type MenuItem } from '@/components/ui/dropdown-menu';
+import { env } from '@/config/env';
 import { firstPage, SETTINGS_AREA } from '@/config/navigation';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
@@ -20,6 +21,7 @@ export function AccountMenu() {
   if (!user) return null;
   const [settings] = filterNav([SETTINGS_AREA], can);
   const go = (label: string, icon: LucideIcon, to: string, description?: string): MenuItem => ({ label, icon, href: to, onSelect: () => void navigate(to), ...(description && { description }) });
+  const help = `${env.siteUrl}/contact`;
   const plan = () => {
     if (!organization || !can('business.manage')) return [];
     const { planName, status, trialDaysLeft } = organization.subscription;
@@ -34,6 +36,7 @@ export function AccountMenu() {
         ...(settings ? [go(SETTINGS_AREA.label, Settings, firstPage(settings))] : []),
         ...plan(),
         go("What's New", Megaphone, ROUTES.versions),
+        { label: 'Help', icon: CircleHelp, href: help, description: 'Opens our website', onSelect: () => void window.open(help, '_blank', 'noopener') },
         { kind: 'separator' },
         go('My profile', UserRound, ROUTES.profile),
         go('My organizations', Building2, ROUTES.organizations),
