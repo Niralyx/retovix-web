@@ -7,31 +7,33 @@ import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
 import { ApiError } from '@/services/api-error';
 import * as dom from '@/utils/dom';
-import { ExpenseCategoriesPage } from './pages/ExpenseCategoriesPage';
-import { ExpensesPage } from './pages/ExpensesPage';
-import { expensesService, type Expense, type ExpenseOptions } from './services/expenses.service';
+import { ExpenseCategoriesPage, ExpensesPage, IncomeCategoriesPage, IncomePage } from './pages/KindPages';
+import { expensesService, incomeService, type MoneyRecord, type RecordOptions } from './services/money-records.service';
 
 vi.setConfig({ testTimeout: 30_000 });
-const expense = (changes: Partial<Expense> = {}): Expense => ({
+const expense = (changes: Partial<MoneyRecord> = {}): MoneyRecord => ({
   id: 'e1', number: 'EXP-00001', date: '2026-12-20', name: 'Shop rent', note: 'December', categoryId: 'c1', category: 'Rent', stock: false, amount: 25_000, branchId: 'b1', branch: 'Main', accountId: 'a2', account: 'HDFC Bank', sessionId: null, register: '',
   status: 'approved', createdBy: 'Prakash', createdAt: '2026-12-20T05:00:00.000Z', approvedBy: 'Lakshmi', approvedAt: '2026-12-21T05:00:00.000Z', reversal: null, ...changes,
 });
 const tea = expense({ id: 'e2', number: 'EXP-00002', name: 'Tea', note: '', category: 'Tea and Snacks', categoryId: 'c2', amount: 40, accountId: 'a1', account: 'Cash', sessionId: 's1', register: 'Counter 1', status: 'pending', approvedBy: '', approvedAt: null });
-const options: ExpenseOptions = {
+const options: RecordOptions = {
   ready: true, today: '2026-12-28', stores: [{ id: 'b1', name: 'Main' }], registers: [{ sessionId: 's1', name: 'Counter 1', branchId: 'b1', branch: 'Main' }],
   categories: [{ id: 'c1', name: 'Rent', stock: false, active: true }, { id: 'c2', name: 'Tea and Snacks', stock: false, active: true }, { id: 'c3', name: 'Old', stock: false, active: false }, { id: 'c4', name: 'Stock Purchase', stock: true, active: true }],
   accounts: [{ id: 'a1', name: 'Cash', kind: 'cash', last4: '', openedOn: '2026-12-01' }, { id: 'a2', name: 'HDFC Bank', kind: 'bank', last4: '4821', openedOn: '2026-12-01' }],
 };
 const page = { items: [tea, expense()], total: 2, page: 1, pageSize: 25, approvedAmount: 25_000, pendingAmount: 40 };
-let permissions = ['expense.add', 'expense.approve', 'account.manage'];
+const ALL = ['expense.add', 'expense.approve', 'income.add', 'income.approve', 'account.manage'];
+let permissions = ALL;
 vi.mock('@/features/auth', () => ({ usePermission: () => ({ can: (one: string) => permissions.includes(one) }) }));
 const service = vi.mocked(expensesService);
-vi.mock('./services/expenses.service', () => ({
-  expensesService: Object.fromEntries(['options', 'list', 'file', 'one', 'add', 'update', 'approve', 'reverse', 'remove', 'categories', 'addCategory', 'updateCategory', 'removeCategory'].map((name) => [name, vi.fn()])),
-}));
+const income = vi.mocked(incomeService);
+vi.mock('./services/money-records.service', () => {
+  const fake = () => Object.fromEntries(['options', 'list', 'file', 'one', 'add', 'update', 'approve', 'reverse', 'remove', 'categories', 'addCategory', 'updateCategory', 'removeCategory'].map((name) => [name, vi.fn()]));
+  return { expensesService: fake(), incomeService: fake() };
+});
 beforeEach(() => {
   vi.clearAllMocks();
-  permissions = ['expense.add', 'expense.approve', 'account.manage'];
+  permissions = ALL;
   service.options.mockResolvedValue(options);
   service.list.mockResolvedValue(page);
   service.file.mockResolvedValue(page);
@@ -45,7 +47,10 @@ function show(path: string = ROUTES.expenses) {
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ConfirmProvider>
         <MemoryRouter initialEntries={[path]}>
-          <Routes><Route path={ROUTES.expenses} element={<ExpensesPage />} /><Route path={ROUTES.expense} element={<ExpensesPage />} /><Route path={ROUTES.expenseCategories} element={<ExpenseCategoriesPage />} /></Routes>
+          <Routes>
+            <Route path={ROUTES.expenses} element={<ExpensesPage />} /><Route path={ROUTES.expense} element={<ExpensesPage />} /><Route path={ROUTES.expenseCategories} element={<ExpenseCategoriesPage />} />
+            <Route path={ROUTES.income} element={<IncomePage />} /><Route path={ROUTES.incomeCategories} element={<IncomeCategoriesPage />} />
+          </Routes>
         </MemoryRouter>
       </ConfirmProvider>
     </QueryClientProvider>,
@@ -193,4 +198,58 @@ it('keeps categories: only unused ones can be deleted, and the one for goods is 
   await user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Gas');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(service.addCategory).toHaveBeenCalledWith({ name: 'Gas', description: '', active: true }));
+});
+
+it('has the same pages for income, with its own words', async () => {
+  const commission = expense({ id: 'i1', number: 'INC-00001', name: 'Commission', category: 'Commission', amount: 500, status: 'pending', approvedBy: '', approvedAt: null, accountId: 'a1', account: 'Cash', sessionId: 's1', register: 'Counter 1' });
+  income.options.mockResolvedValue({ ...options, categories: [{ id: 'k1', name: 'Commission', stock: false, active: true }] });
+  income.list.mockResolvedValue({ ...page, items: [commission], total: 1 });
+  income.add.mockResolvedValue(commission);
+  income.approve.mockResolvedValue(commission);
+  const save = vi.spyOn(dom, 'saveFile').mockImplementation(() => undefined);
+  income.file.mockResolvedValue({ items: [commission], total: 1 });
+  const user = show(ROUTES.income);
+  expect(await screen.findByRole('columnheader', { name: 'Received in' })).toBeInTheDocument();
+  await menu(user, 'INC-00001', 'Approve');
+  expect(await screen.findByText(/₹500.00 into Cash · Counter 1/)).toBeVisible();
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Approve' }));
+  await waitFor(() => expect(income.approve).toHaveBeenCalledWith('i1'));
+  await menu(user, 'INC-00001', 'Delete');
+  expect(await screen.findByText('If Counter 1 is still open, take ₹500.00 out of its drawer.')).toBeVisible();
+  await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }));
+
+  await user.click(screen.getByRole('button', { name: 'New Income' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'New Income' }));
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect(await dialog.findByText('Choose where the money went')).toBeVisible();
+  await user.type(dialog.getByRole('textbox', { name: /^Name/ }), 'Recharges');
+  await user.type(dialog.getByRole('spinbutton', { name: /Amount/ }), '120');
+  await choose(user, /Category/, 'Commission');
+  await choose(user, /Received In/, 'Counter 1');
+  expect(dialog.getByText('Put this cash into the register now.')).toBeVisible();
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(income.add).toHaveBeenCalledWith(expect.objectContaining({ name: 'Recharges', sessionId: 's1', accountId: null }), expect.any(String)));
+  expect(service.add).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await user.click(screen.getByRole('button', { name: 'Download' }));
+  await user.click(screen.getByRole('menuitem', { name: 'Excel file' }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith('Income 2026-12-28.xlsx', expect.any(Blob)));
+});
+
+it('needs its own right to approve income', async () => {
+  permissions = ['expense.add', 'expense.approve', 'income.add'];
+  income.options.mockResolvedValue(options);
+  income.list.mockResolvedValue({ ...page, items: [expense({ number: 'INC-00002', status: 'pending' })], total: 1 });
+  const user = show(ROUTES.income);
+  await user.click(await screen.findByRole('button', { name: 'Actions for INC-00002' }));
+  expect(screen.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+  expect(screen.queryByRole('menuitem', { name: 'Approve' })).not.toBeInTheDocument();
+});
+
+it('keeps income categories apart', async () => {
+  income.categories.mockResolvedValue([{ id: 'k1', name: 'Commission', description: '', active: true, stock: false, records: 0 }]);
+  show(ROUTES.incomeCategories);
+  expect(await screen.findByRole('heading', { name: 'Income Categories' })).toBeVisible();
+  expect(await screen.findByRole('row', { name: /Commission/ })).toHaveTextContent('Active');
+  expect(service.categories).not.toHaveBeenCalled();
 });

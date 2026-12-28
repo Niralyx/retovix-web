@@ -11,19 +11,21 @@ import { appConfig } from '@/config/app.config';
 import { uiText } from '@/constants/ui-text';
 import { getErrorMessage } from '@/services/api-error';
 import { CategoryDialog } from '../components/CategoryDialog';
-import { useChangeExpenses, useExpenseCategories } from '../hooks/useExpenses';
-import { expensesService, type ExpenseCategory } from '../services/expenses.service';
+import { useChangeRecords, useCategories } from '../hooks/useRecords';
+import { useRecordKind } from '../hooks/useRecordKind';
+import type { MoneyCategory } from '../services/money-records.service';
 
 const cell = 'px-3 py-3 text-start align-top';
 
 /** The usual ones are there from the start. */
-export function ExpenseCategoriesPage() {
-  const categories = useExpenseCategories();
-  const [editing, setEditing] = useState<ExpenseCategory | 'new' | null>(null);
+export function CategoriesPage() {
+  const { one } = useRecordKind();
+  const categories = useCategories();
+  const [editing, setEditing] = useState<MoneyCategory | 'new' | null>(null);
   return (
     <div className="flex min-h-full flex-col bg-surface">
-      <title>{`Expense Categories · ${appConfig.name}`}</title>
-      <PageBar title="Expense Categories"><Button leftIcon={Plus} onClick={() => setEditing('new')}>New Category</Button></PageBar>
+      <title>{`${one} Categories · ${appConfig.name}`}</title>
+      <PageBar title={`${one} Categories`}><Button leftIcon={Plus} onClick={() => setEditing('new')}>New Category</Button></PageBar>
       <AsyncView data={categories.data} isLoading={categories.isLoading} error={categories.error && getErrorMessage(categories.error)} onRetry={() => void categories.refetch()}>
         {(all) => <CategoryTable categories={all} onEdit={setEditing} />}
       </AsyncView>
@@ -32,9 +34,10 @@ export function ExpenseCategoriesPage() {
   );
 }
 
-function CategoryTable({ categories, onEdit }: { categories: ExpenseCategory[]; onEdit: (category: ExpenseCategory) => void }) {
+function CategoryTable({ categories, onEdit }: { categories: MoneyCategory[]; onEdit: (category: MoneyCategory) => void }) {
+  const { many, service } = useRecordKind();
   const confirm = useConfirm();
-  const change = useChangeExpenses();
+  const change = useChangeRecords();
   const run = async (action: () => Promise<unknown>, done: string) => {
     try {
       await change.mutateAsync(action);
@@ -43,12 +46,12 @@ function CategoryTable({ categories, onEdit }: { categories: ExpenseCategory[]; 
       throw new Error(getErrorMessage(error), { cause: error });
     }
   };
-  const setActive = ({ id, name, description }: ExpenseCategory, active: boolean) => void confirm({
-    title: active ? `Use ${name} again?` : `Stop using ${name}?`, confirmLabel: active ? 'Use Again' : 'Stop Using', message: active ? 'You can choose it again.' : 'It cannot be chosen any more. Its expenses stay.',
-    onConfirm: () => run(() => expensesService.updateCategory(id, { name, description, active }), active ? `${name} is in use again.` : `${name} is not used any more.`),
+  const setActive = ({ id, name, description }: MoneyCategory, active: boolean) => void confirm({
+    title: active ? `Use ${name} again?` : `Stop using ${name}?`, confirmLabel: active ? 'Use Again' : 'Stop Using', message: active ? 'You can choose it again.' : 'It cannot be chosen any more. What uses it stays.',
+    onConfirm: () => run(() => service.updateCategory(id, { name, description, active }), active ? `${name} is in use again.` : `${name} is not used any more.`),
   });
-  const remove = ({ id, name }: ExpenseCategory) => void confirm({ title: `Delete ${name}?`, message: 'No expense uses it.', confirmLabel: 'Delete', variant: 'danger', onConfirm: () => run(() => expensesService.removeCategory(id), `${name} is deleted.`) });
-  const actions = (category: ExpenseCategory): MenuItem[] => [
+  const remove = ({ id, name }: MoneyCategory) => void confirm({ title: `Delete ${name}?`, message: 'Nothing uses it.', confirmLabel: 'Delete', variant: 'danger', onConfirm: () => run(() => service.removeCategory(id), `${name} is deleted.`) });
+  const actions = (category: MoneyCategory): MenuItem[] => [
     { label: 'Edit', icon: Pencil, onSelect: () => onEdit(category) },
     category.active ? { label: 'Stop using', icon: CircleOff, onSelect: () => setActive(category, false) } : { label: 'Use again', icon: CircleCheck, onSelect: () => setActive(category, true) },
     ...(category.records ? [] : [{ label: 'Delete', icon: Trash2, danger: true, onSelect: () => remove(category) }]),
@@ -58,7 +61,7 @@ function CategoryTable({ categories, onEdit }: { categories: ExpenseCategory[]; 
       <table className="w-full text-sm">
         <thead className="border-b border-line text-xs text-muted">
           <tr>
-            <th scope="col" className={`${cell} ps-4 md:ps-6`}>Category</th><th scope="col" className={`${cell} hidden @2xl:table-cell`}>Description</th><th scope="col" className="px-3 py-3 text-end">Expenses</th><th scope="col" className={cell}>Status</th>
+            <th scope="col" className={`${cell} ps-4 md:ps-6`}>Category</th><th scope="col" className={`${cell} hidden @2xl:table-cell`}>Description</th><th scope="col" className="px-3 py-3 text-end">{many}</th><th scope="col" className={cell}>Status</th>
             <th scope="col" className="w-14 pe-4 md:pe-6"><span className="sr-only">{uiText.actions}</span></th>
           </tr>
         </thead>

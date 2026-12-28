@@ -36,7 +36,7 @@ export interface Account extends NewAccountRequest {
   moneyOut: number;
   balance: number;
   active: boolean;
-  /** Bills or expenses used it at some time, so it cannot be deleted. */
+  /** Bills, expenses or income used it at some time, so it cannot be deleted. */
   used: boolean;
 }
 export interface Accounts {

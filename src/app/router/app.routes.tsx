@@ -90,9 +90,14 @@ export const appRoutes: RouteObject[] = [
         ]),
       ]),
       needs('expense.add', [
-        { path: ROUTES.expenses, lazy: async () => ({ Component: (await import('@/features/expenses/pages/ExpensesPage')).ExpensesPage }) },
-        { path: ROUTES.expense, lazy: async () => ({ Component: (await import('@/features/expenses/pages/ExpensesPage')).ExpensesPage }) },
-        { path: ROUTES.expenseCategories, lazy: async () => ({ Component: (await import('@/features/expenses/pages/ExpenseCategoriesPage')).ExpenseCategoriesPage }) },
+        { path: ROUTES.expenses, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).ExpensesPage }) },
+        { path: ROUTES.expense, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).ExpensesPage }) },
+        { path: ROUTES.expenseCategories, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).ExpenseCategoriesPage }) },
+      ]),
+      needs('income.add', [
+        { path: ROUTES.income, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).IncomePage }) },
+        { path: ROUTES.incomeOne, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).IncomePage }) },
+        { path: ROUTES.incomeCategories, lazy: async () => ({ Component: (await import('@/features/money-records/pages/KindPages')).IncomeCategoriesPage }) },
       ]),
       needs('account.manage', [{ path: ROUTES.accounts, lazy: async () => ({ Component: (await import('@/features/accounts/pages/AccountsPage')).AccountsPage }) }]),
       needs('sale.return', [
