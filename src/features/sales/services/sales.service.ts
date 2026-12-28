@@ -1,3 +1,4 @@
+import type { ReceiptSettings } from '@/features/organization/types/organization.types';
 import { api, type ApiAnswer } from '@/services/api';
 
 export type PaymentMethod = 'cash' | 'card' | 'upi';
@@ -111,7 +112,7 @@ export interface HoldRequest extends QuoteRequest {
   name: string;
   customerId: string | null;
 }
-export interface BillingSettings {
+export interface BillingSettings extends ReceiptSettings {
   roundTotal: boolean;
   /** The most discount a cashier may give, in percent. Null: no limit. */
   discountLimit: number | null;

@@ -1,9 +1,10 @@
-import { Plus, UserRound } from 'lucide-react';
+import { Download, History, MoreVertical, Plus, UserRound } from 'lucide-react';
 import { generatePath, Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { rowLink, SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
+import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { SearchInput } from '@/components/ui/fields';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
@@ -26,7 +27,10 @@ export function CustomersPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get('search') ?? '';
   const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
-  const canAdd = usePermission().can('customer.add');
+  const { can } = usePermission();
+  const canAdd = can('customer.add');
+  const canImport = can('customer.manage');
+  const startImport = () => void navigate(ROUTES.importCustomers);
   const customers = useCustomers({ search, page });
   const { currency, format } = useMoney();
   const listOf = (text: string, next: number) => ({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) });
@@ -41,10 +45,17 @@ export function CustomersPage() {
         <h1 className="me-auto text-lg font-semibold">Customers</h1>
         <SearchInput label="Search customers" hideLabel placeholder="Name, phone or GSTIN" maxLength={100} className="w-full max-md:order-last md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
         {canAdd && add}
+        {canImport && (
+          <DropdownMenu
+            placement="bottom-end"
+            items={[{ label: 'Import Customers', icon: Download, onSelect: startImport }, { label: 'Import History', icon: History, onSelect: () => void navigate(ROUTES.customerImportHistory) }]}
+            trigger={(props) => <IconButton {...props} icon={MoreVertical} label="More" variant="outline" />}
+          />
+        )}
       </header>
       <AsyncView
         data={customers.data} isLoading={customers.isLoading} error={customers.error && getErrorMessage(customers.error)} onRetry={() => void customers.refetch()} isEmpty={({ total }) => total === 0}
-        empty={<div className="p-4 md:p-6">{search ? <NoResults /> : <EmptyState icon={UserRound} title="No customers yet" description="Add them here, or while billing. Then you see what each one bought." {...(canAdd && { action: add })} />}</div>}
+        empty={<div className="p-4 md:p-6">{search ? <NoResults /> : <EmptyState icon={UserRound} title="No customers yet" description="Add them here, from a file, or while billing. Then you see what each one bought." {...(canAdd && { action: <div className="flex flex-wrap justify-center gap-2">{add}{canImport && <Button variant="outline" onClick={startImport}>Import Customers</Button>}</div> })} />}</div>}
       >
         {({ items, total, pageSize }) => (
           <>

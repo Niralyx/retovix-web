@@ -72,6 +72,12 @@ export interface Subscription extends PlanLimits {
   perPeriodMinor: number;
 }
 
+export interface ReceiptSettings {
+  /** Width of the paper in millimetres. */
+  paper: 58 | 80;
+  /** Below the bill. Empty: nothing. */
+  lastLine: string;
+}
 export interface Organization {
   id: string;
   tenantId: string;
@@ -85,6 +91,8 @@ export interface Organization {
   /** They may use every store. */
   allBranches: boolean;
   currency: string;
+  /** How the shop prints. */
+  receipt: ReceiptSettings;
   isDefault: boolean;
   onboardingCompleted: boolean;
   country: string;

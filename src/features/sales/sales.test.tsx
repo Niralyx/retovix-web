@@ -484,18 +484,19 @@ it('cancels a bill with a reason, only for who may do it', async () => {
   expect(screen.queryByRole('button', { name: 'Cancel Bill' })).toBeNull();
 });
 
+const receipt = { paper: 80, lastLine: 'Thank you. Please visit again.' } as const;
 it('switches the rounding off', async () => {
-  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null });
-  service.saveSettings.mockResolvedValue({ roundTotal: false, discountLimit: null });
+  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null, ...receipt });
+  service.saveSettings.mockResolvedValue({ roundTotal: false, discountLimit: null, ...receipt });
   const user = show('/settings/billing-preferences');
   await user.click(await screen.findByRole('switch', { name: 'Round the total' }));
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: false, discountLimit: null }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: false, discountLimit: null, ...receipt }));
   expect((await screen.findAllByText('Billing preferences saved.')).length).toBeGreaterThan(0);
 });
 
 it('sets the highest discount of cashiers, and takes it away again', async () => {
-  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null });
+  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null, ...receipt });
   service.saveSettings.mockImplementation((settings) => Promise.resolve(settings));
   const user = show('/settings/billing-preferences');
   const limited = await screen.findByRole('switch', { name: 'Limit the discount of cashiers' });
@@ -506,10 +507,38 @@ it('sets the highest discount of cashiers, and takes it away again', async () =>
   expect(service.saveSettings).not.toHaveBeenCalled();
   await user.type(screen.getByRole('spinbutton', { name: /Highest Discount/ }), '10');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: 10 }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: 10, ...receipt }));
   await user.click(limited);
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: null }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenLastCalledWith({ roundTotal: true, discountLimit: null, ...receipt }));
+});
+
+it('prints on narrow paper with the last line of the shop', async () => {
+  openShop(CASHIER, { receipt: { paper: 58, lastLine: 'No exchange without this bill.' } });
+  localStorage.setItem('retovix.last-bill.x1', 's1');
+  show();
+  await screen.findByRole('region', { name: 'Last bill' });
+  const paper = document.querySelector('.print-area article');
+  expect(paper).toHaveClass('w-[48mm]');
+  expect(paper).toHaveTextContent(/No exchange without this bill\.$/);
+  cleanup();
+  openShop(CASHIER, { receipt: { paper: 80, lastLine: '' } });
+  show();
+  await screen.findByRole('region', { name: 'Last bill' });
+  expect(document.querySelector('.print-area article')).toHaveClass('w-[72mm]');
+  expect(document.querySelector('.print-area')).not.toHaveTextContent('Thank you');
+});
+
+it('chooses the paper and writes the last line', async () => {
+  service.settings.mockResolvedValue({ roundTotal: true, discountLimit: null, ...receipt });
+  service.saveSettings.mockImplementation((settings) => Promise.resolve(settings));
+  const user = show('/settings/billing-preferences');
+  await user.click(await screen.findByRole('radio', { name: '58 mm' }));
+  const line = screen.getByRole('textbox', { name: /^Last Line/ });
+  await user.clear(line);
+  await user.type(line, ' See you soon ');
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(service.saveSettings).toHaveBeenCalledWith({ roundTotal: true, discountLimit: null, paper: 58, lastLine: 'See you soon' }));
 });
 
 it('keeps a cashier within the discount limit', async () => {

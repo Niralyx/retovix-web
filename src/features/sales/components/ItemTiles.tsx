@@ -16,16 +16,10 @@ const isGone = ({ onHand }: PosItem) => onHand !== null && onHand <= 0;
 const pictureOf = (thumbnail: string | null) => (
   thumbnail && <img src={thumbnail} alt="" className="size-full object-cover transition-transform duration-200 group-enabled:group-hover:scale-105" />
 );
-const quickAddChip = (
-  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-subtle text-muted transition-colors group-enabled:group-hover:border-primary group-enabled:group-hover:bg-primary group-enabled:group-hover:text-on-primary">
-    <Plus className="size-3.5" />
-  </span>
-);
-const optionsChip = (
-  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-subtle text-muted transition-colors group-enabled:group-hover:border-primary/40 group-enabled:group-hover:text-primary">
-    <Layers className="size-3.5" />
-  </span>
-);
+const round = 'grid size-7 shrink-0 place-items-center rounded-full bg-subtle text-foreground';
+const addSign = <span aria-hidden className={cn(round, 'group-hover:bg-secondary')}><Plus className="size-4" /></span>;
+const choose = <span aria-hidden className={cn(round, 'group-hover:bg-secondary')}><Layers className="size-4" /></span>;
+const selected = (count: number) => (count ? 'border-success' : 'border-line hover:border-control-line');
 
 interface ItemTileProps {
   item: PosItem;
@@ -33,7 +27,8 @@ interface ItemTileProps {
   name?: string;
   /** Omit the media block in compact variant-choice dialogs. */
   showMedia?: boolean;
-  /** Category CSS color variable for items without photos and category cue. */
+  category?: string | undefined;
+  /** Colour of the category, for the box of an item without a picture. */
   colorVar?: string | undefined;
   /** How many are on the bill. */
   count: number;
@@ -42,7 +37,7 @@ interface ItemTileProps {
 }
 
 /** A tap puts one on the bill. From then on it can be changed here. */
-export function ItemTile({ item, name = item.name, showMedia = true, colorVar, count, onPick, onLess }: ItemTileProps) {
+export function ItemTile({ item, name = item.name, showMedia = true, category, colorVar, count, onPick, onLess }: ItemTileProps) {
   const { format } = useMoney();
   const face = useRef<HTMLButtonElement>(null);
   const { variantId, price, onHand, unit, decimals, thumbnail, low } = item;
@@ -54,36 +49,35 @@ export function ItemTile({ item, name = item.name, showMedia = true, colorVar, c
     onLess(variantId);
   };
   return (
-    <div className={cn(frame, count ? 'border-primary bg-primary-subtle/30 ring-1 ring-primary' : 'border-line hover:border-control-line')}>
+    <div className={cn(frame, selected(count))}>
       <button ref={face} type="button" disabled={!canTap} onClick={() => onPick(item)} className={press}>
         <TileFace
-          name={name} price={price === null ? 'No price' : format(price)} counted={count > 0}
-          categoryColorVar={colorVar}
+          name={name} price={price === null ? 'No price' : format(price)} chosen={count > 0} category={category}
           picture={showMedia ? pictureOf(thumbnail) : undefined}
           monogram={showMedia && !thumbnail ? { letters: itemInitials(name), colorVar } : undefined}
-          trailing={canTap ? quickAddChip : undefined}
+          trailing={canTap && addSign}
           note={gone ? <Badge size="sm" variant="danger" className="bg-surface">Out of stock</Badge> : low && onHand !== null && <Badge size="sm" variant="warning" className="bg-surface">Only {formatQuantity(onHand)}{decimals > 0 && ` ${unit}`} left</Badge>}
         />
         {count > 0 && <span className="sr-only">, on the bill: {formatQuantity(count)}</span>}
       </button>
       {count > 0 && (
-        <div className="absolute end-2 bottom-2 flex h-8 items-center gap-0.5 rounded-full bg-primary px-1 text-on-primary">
-          <IconButton icon={Minus} size="sm" label={`One less ${item.name}`} className="size-6 rounded-full text-on-primary hover:bg-primary-hover" onClick={less} />
-          <span aria-hidden className="min-w-4 px-1 text-center text-xs font-bold tabular-nums">{formatQuantity(count)}</span>
-          <IconButton icon={Plus} size="sm" label={`One more ${item.name}`} className="size-6 rounded-full text-on-primary hover:bg-primary-hover" onClick={() => onPick(item)} />
+        <div className="absolute end-2 bottom-2 flex items-center">
+          <IconButton icon={Minus} label={`One less ${item.name}`} className={cn(round, 'p-0 hover:bg-secondary')} onClick={less} />
+          <span aria-hidden className="min-w-6 text-center text-sm font-medium tabular-nums">{formatQuantity(count)}</span>
+          <IconButton icon={Plus} label={`One more ${item.name}`} className={cn(round, 'p-0 hover:bg-secondary')} onClick={() => onPick(item)} />
         </div>
       )}
     </div>
   );
 }
 
-interface OptionsTileProps extends Pick<ItemTileProps, 'onPick' | 'onLess' | 'colorVar'> {
+interface OptionsTileProps extends Pick<ItemTileProps, 'onPick' | 'onLess' | 'category' | 'colorVar'> {
   options: [PosItem, ...PosItem[]];
   counts: Map<string, number>;
 }
 
 /** One tile for all sizes, colours and so on of an item. A tap asks which one. */
-export function OptionsTile({ options, counts, colorVar, onPick, onLess }: OptionsTileProps) {
+export function OptionsTile({ options, counts, category, colorVar, onPick, onLess }: OptionsTileProps) {
   const { format } = useMoney();
   const [open, setOpen] = useState(false);
   const [{ productName, thumbnail }] = options;
@@ -93,20 +87,20 @@ export function OptionsTile({ options, counts, colorVar, onPick, onLess }: Optio
   const prices = (there.length ? there : options).flatMap(({ price }) => (price === null ? [] : [price]));
   const lowest = Math.min(...prices);
   return (
-    <div className={cn(frame, count ? 'border-primary bg-primary-subtle/30 ring-1 ring-primary' : 'border-line hover:border-control-line')}>
+    <div className={cn(frame, selected(count))}>
       <button type="button" aria-haspopup="dialog" disabled={(gone && !count) || !prices.length} onClick={() => setOpen(true)} className={press}>
         <TileFace
           name={productName} price={prices.length ? `${prices.some((price) => price > lowest) ? 'from ' : ''}${format(lowest)}` : 'No price'}
-          categoryColorVar={colorVar}
+          chosen={count > 0} narrow category={category}
           picture={pictureOf(thumbnail)}
           monogram={!thumbnail ? { letters: itemInitials(productName), colorVar } : undefined}
-          trailing={!(gone && !count) && prices.length ? optionsChip : undefined}
+          trailing={!gone && prices.length > 0 && choose}
           note={gone ? <Badge size="sm" variant="danger" className="bg-surface">Out of stock</Badge> : <Badge size="sm" variant="neutral" className="bg-surface">{options.length} options</Badge>}
         />
         {count > 0 && <span className="sr-only">, on the bill: {formatQuantity(count)}</span>}
       </button>
       {count > 0 && (
-        <span aria-hidden className="pointer-events-none absolute end-3 top-3 z-1 min-w-6 rounded-full bg-primary px-2 py-0.5 text-center text-xs font-bold text-on-primary tabular-nums">{formatQuantity(count)}</span>
+        <span aria-hidden className="pointer-events-none absolute end-2 bottom-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-subtle px-1.5 text-sm font-medium tabular-nums">{formatQuantity(count)}</span>
       )}
       {open && (
         <Modal open onClose={() => setOpen(false)} title={productName}>

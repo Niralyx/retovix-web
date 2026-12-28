@@ -28,6 +28,8 @@ export interface ImportField {
   maxLength?: number;
   min?: number;
   max?: number;
+  /** Writes a text the usual way, such as a phone number, before it is checked and compared. */
+  read?: (text: string) => string;
   validate?: (value: ImportValue) => string | undefined;
   /** In the sample file. */
   sample?: string;

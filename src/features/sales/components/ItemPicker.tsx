@@ -85,13 +85,13 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
     }
   };
 
-  const categoryColors = new Map(categories.map(({ id, color }) => [id, categoryColorVar(color)]));
+  const categoryOf = new Map(categories.map(({ id, name, color }) => [id, { category: name, colorVar: categoryColorVar(color) }]));
   const chip = (id: string, name: string, color?: string) => (
     <button
       key={id} type="button" aria-pressed={shown === id} onClick={() => setQuery({ search, tab: id, page: 1 })}
       className={cn('flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors', focus, shown === id ? 'border-foreground bg-foreground font-medium text-surface' : 'border-line bg-surface text-foreground hover:border-control-line hover:bg-subtle')}
     >
-      {color && <span aria-hidden className={cn('size-2 rounded-full', color, shown === id && 'ring-1 ring-surface')} />}
+      {color && <span aria-hidden className={cn('size-2 rounded-full', color)} />}
       {name}
     </button>
   );
@@ -100,7 +100,7 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
       <div className="flex flex-col gap-2.5 border-b border-line bg-surface p-3 md:px-4">
         <SearchInput
           ref={field} label="Search or scan an item" hideLabel placeholder="Search or scan: name, SKU or barcode" maxLength={100}
-          suffix={<kbd className="hidden rounded border border-line bg-subtle px-1.5 py-0.5 font-sans text-xs font-medium text-muted lg:inline-block">F2</kbd>}
+          suffix={<kbd className="hidden rounded-md border border-line bg-subtle px-1.5 py-0.5 font-sans text-xs font-medium text-muted lg:inline-block">F2</kbd>}
           onSearch={(text) => setQuery((old) => (old.search === text.trim() ? old : { ...old, search: text.trim(), page: 1 }))}
           onKeyDown={(event) => { if (event.key === 'Enter') void scan(event.currentTarget); }}
         />
@@ -116,8 +116,8 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
               <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
                 {byProduct(found).map(([item, ...others]) => item && (
                   <li key={item.productId}>
-                    {others.length ? <OptionsTile options={[item, ...others]} counts={counts} colorVar={categoryColors.get(item.categoryId)} onPick={onPick} onLess={onLess} />
-                      : <ItemTile item={item} count={counts.get(item.variantId) ?? 0} colorVar={categoryColors.get(item.categoryId)} onPick={onPick} onLess={onLess} />}
+                    {others.length ? <OptionsTile options={[item, ...others]} counts={counts} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />
+                      : <ItemTile item={item} count={counts.get(item.variantId) ?? 0} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />}
                   </li>
                 ))}
               </ul>

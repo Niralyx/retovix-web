@@ -71,6 +71,13 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.sessions, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
         { path: ROUTES.session, lazy: async () => ({ Component: (await import('@/features/registers/pages/SessionsPage')).SessionsPage }) },
       ]),
+      needs('customer.manage', [
+        onPlan('imports', [
+          { path: ROUTES.importCustomers, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomerImportPages')).ImportCustomersPage }) },
+        ]),
+        { path: ROUTES.customerImportHistory, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomerImportPages')).CustomerImportHistoryPage }) },
+        { path: ROUTES.customerImport, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomerImportPages')).CustomerImportResultPage }) },
+      ]),
       needs('customer.view', [
         { path: ROUTES.customers, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },
         { path: ROUTES.customer, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },

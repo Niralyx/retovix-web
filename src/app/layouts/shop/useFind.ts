@@ -43,6 +43,7 @@ export function useFind(typed: string, search: string) {
     ...registers.flatMap(({ name, session }): Found[] => (session ? [{ group: 'Do', label: `Close register ${name}`, detail: 'Count the cash', to: generatePath(ROUTES.session, { sessionId: session.id }) }] : [])),
     ...pages.flatMap(({ add }): Found[] => (add ? [{ group: 'Do', label: add.label, to: add.to }] : [])),
     ...(can('item.manage') ? [{ group: 'Do', label: 'Import items', to: ROUTES.importItems } as const] : []),
+    ...(can('customer.manage') ? [{ group: 'Do', label: 'Import customers', to: ROUTES.importCustomers } as const] : []),
     ...pages.map(({ label, to = ROUTES.home }): Found => ({ group: 'Go to', label, to })),
     { group: 'Go to', label: 'My profile', to: ROUTES.profile },
     { group: 'Go to', label: 'My organizations', to: ROUTES.organizations },

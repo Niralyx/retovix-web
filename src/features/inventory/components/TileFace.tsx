@@ -1,67 +1,52 @@
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 interface TileFaceProps {
-  /** Fills its inset studio frame. */
+  /** Fills its box. */
   picture?: ReactNode;
-  /** Shown in the media header when the item has no uploaded picture. */
+  /** In the box of an item without a picture. */
   monogram?: { letters: string; colorVar?: string | undefined };
-  /** Category color CSS variable for the subtle dot beside the price. */
-  categoryColorVar?: string | undefined;
-  /** Right-side visual indicator (for example, quick-add circle on idle cards). */
-  trailing?: ReactNode;
+  category?: string | undefined;
   name: string;
   price: string;
+  /** On the picture, or beside the price when there is none. */
   note?: ReactNode;
-  /** Leaves room at the bottom-right for the inline quantity stepper. */
-  counted?: boolean;
-  className?: string | undefined;
+  /** At the end of the price line, while nothing is chosen. */
+  trailing?: ReactNode;
+  /** On the bill: a tick, and room for the quantity at the end of the price line. */
+  chosen?: boolean;
+  /** Only a number is there, not the buttons to change it. */
+  narrow?: boolean;
 }
 
-/** Framed studio card face with inset media canvas, category cue, bold price, and floating status badge. */
-export function TileFace({ picture, monogram, categoryColorVar, trailing, name, price, note, counted, className }: TileFaceProps) {
-  const hasMedia = Boolean(picture || monogram);
+/** Picture, category and name of an item, and below a dashed line its price. Goes into a bordered column. */
+export function TileFace({ picture, monogram, category, name, price, note, trailing, chosen, narrow }: TileFaceProps) {
+  const tint = monogram?.colorVar;
+  const hasBox = Boolean(picture || monogram);
   return (
     <>
-      {hasMedia && (
+      {hasBox && (
         <span
-          aria-hidden
-          className="relative m-1.5 mb-0 flex aspect-[3/2] w-[calc(100%-0.75rem)] items-center justify-center overflow-hidden rounded-md bg-subtle"
-          style={
-            !picture && monogram
-              ? {
-                  backgroundColor: monogram.colorVar
-                    ? `color-mix(in srgb, var(${monogram.colorVar}) 14%, var(--color-surface))`
-                    : 'var(--color-primary-subtle)',
-                  color: monogram.colorVar ? `var(${monogram.colorVar})` : 'var(--color-primary)',
-                }
-              : undefined
-          }
+          className={cn('relative mx-2 mt-2 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-md', picture ? 'bg-page' : 'bg-primary-subtle text-primary')}
+          {...(!picture && tint && { style: { backgroundColor: `color-mix(in srgb, var(${tint}) 14%, var(--color-surface))`, color: `var(${tint})` } })}
         >
-          {picture ?? (
-            <span className="select-none text-2xl font-bold tracking-wide">
-              {monogram?.letters}
-            </span>
-          )}
+          {picture ?? <span aria-hidden className="text-2xl font-bold tracking-wide select-none">{monogram?.letters}</span>}
         </span>
       )}
-      <span className={cn('flex w-full flex-1 flex-col justify-between gap-0.5 px-2.5 pt-1.5 pb-2', !hasMedia && 'min-h-20 pt-2.5', className)}>
-        <span className="line-clamp-2 text-sm font-semibold leading-snug tracking-tight break-words text-foreground">{name}</span>
-        <span className={cn('flex min-h-8 items-center justify-between gap-2', counted && 'pe-18')}>
-          <span className="inline-flex min-w-0 items-center gap-1.5">
-            {categoryColorVar && !counted && (
-              <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: `var(${categoryColorVar})` }} />
-            )}
-            <span className={cn('font-bold leading-tight whitespace-nowrap text-foreground tabular-nums', counted ? 'text-sm' : 'text-base')}>{price}</span>
-          </span>
-          {!counted && !hasMedia ? note : !counted && trailing}
+      <span className={cn('flex w-full flex-1 flex-col px-2.5 pb-2', hasBox ? 'pt-2' : 'pt-3')}>
+        <span className="line-clamp-2 text-sm leading-snug font-semibold break-words">{name}</span>
+        {/* Read after the name, seen above it. */}
+        {category && <span className="order-first truncate text-xs text-muted">{category}</span>}
+        <span className={cn('mt-auto flex min-h-10 items-end justify-between gap-1', chosen && (narrow ? 'pe-7' : 'pe-19'))}>
+          <span className={cn('min-w-0 truncate leading-7 font-bold tabular-nums', chosen && !narrow && price.length > 7 && 'text-xs leading-7')}>{price}</span>
+          {!chosen && (hasBox || !note ? trailing : note)}
         </span>
       </span>
-      {!counted && hasMedia && note && (
-        <span className="pointer-events-none absolute start-3 top-3 z-1 max-w-[calc(100%-2.5rem)]">
-          {note}
-        </span>
-      )}
+      {hasBox && note && <span className="pointer-events-none absolute start-3 top-3 flex">{note}</span>}
+      {chosen && <span aria-hidden className="absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-success text-surface"><Check className="size-3" strokeWidth={3} /></span>}
+      {/* Between the name and the price. */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-2.5 bottom-11 border-t border-dashed border-line" />
     </>
   );
 }

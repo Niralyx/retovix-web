@@ -12,7 +12,7 @@ import { TileFace } from './TileFace';
 
 /** The item as the cashier and the customer will see it. */
 export function ItemPreview({ control, currency, taxes }: { control: Control<ItemFormValues>; currency: string; taxes: TaxRates | null }) {
-  const { name, kind, unit, images: { front, others }, forSale, sellingPrice, mrp, taxRateId, hsnCode, structure, attributes } = useWatch({ control }) as ItemFormValues;
+  const { name, kind, category, unit, images: { front, others }, forSale, sellingPrice, mrp, taxRateId, hsnCode, structure, attributes } = useWatch({ control }) as ItemFormValues;
   if (!forSale) return <p className="text-sm text-muted">This item is only bought, so it does not show up on the Sell page.</p>;
   const format = (amount: number) => new Intl.NumberFormat(appConfig.locale, { style: 'currency', currency }).format(amount);
   const title = name.trim() || 'Name of the item';
@@ -26,7 +26,7 @@ export function ItemPreview({ control, currency, taxes }: { control: Control<Ite
       <Preview title="On the Sell page">
         <div className="relative flex w-44 flex-col overflow-hidden rounded-md border border-line bg-surface">
           <TileFace
-            name={title} price={format(price)} note={variants > 1 && <span className="text-xs text-muted">{variants} options</span>}
+            category={category ?? undefined} name={title} price={format(price)} note={variants > 1 && <span className="text-xs text-muted">{variants} options</span>}
             monogram={!picture ? { letters: itemInitials(title) } : undefined}
             picture={picture && (picture instanceof File ? <FilePreview file={picture} alt="" className="size-full object-cover" /> : <SavedPicture id={picture.id} alt="" className="object-cover" />)}
           />

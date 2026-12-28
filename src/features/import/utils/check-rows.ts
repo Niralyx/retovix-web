@@ -33,8 +33,9 @@ const NO = new Set(['no', 'n', 'false', '0', 'off']);
 
 /** The value for the record, or what is wrong with the cell. */
 function readCell(field: ImportField, cell: FileCell, decimal: DecimalMark): { value: ImportValue } | { problem: string } {
-  const { label, type = 'text', choices = [], anyChoice, maxLength, min, max, validate } = field;
-  const text = String(cell).trim();
+  const { label, type = 'text', choices = [], anyChoice, maxLength, min, max, read, validate } = field;
+  const written = String(cell).trim();
+  const text = read?.(written) ?? written;
   let value: ImportValue = text;
   if (type === 'number') {
     const number = readNumber(cell, decimal);

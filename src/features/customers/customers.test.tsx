@@ -7,6 +7,8 @@ import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
 import { salesService } from '@/features/sales/services/sales.service';
 import { CASHIER, openShop } from '@/test/open-shop';
+import { checkRows, guessMapping } from '@/features/import/utils/check-rows';
+import { customerImport } from './data/customer-import';
 import { CustomersPage } from './pages/CustomersPage';
 import { customersService, type Customer } from './services/customers.service';
 
@@ -36,6 +38,28 @@ function show(path: string) {
   );
   return userEvent.setup();
 }
+
+it('offers the import to who may manage customers', async () => {
+  const user = show('/customers');
+  await user.click(await screen.findByRole('button', { name: 'More' }));
+  expect(await screen.findByRole('menuitem', { name: 'Import Customers' })).toBeVisible();
+  expect(screen.getByRole('menuitem', { name: 'Import History' })).toBeVisible();
+  cleanup();
+  openShop(CASHIER);
+  show('/customers');
+  expect(await screen.findByRole('button', { name: 'New Customer' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+});
+
+it('reads customer files of other programs', () => {
+  const headings = ['Name', 'Mobile No', 'GST No', 'Billing Address'];
+  const cells = [['Meena', '98401 12233', '33aabcm1429b1zs', 'Bazaar'], ['Arun', 9840112244, '', ''], ['Same', "'+91 98401-12233", '', ''], ['Short', '12', '', ''], ['Tax', '', '33ABC', ''], ['', '9840112255', '', ''], ['Zoya', '+14155552671', '', '']];
+  const config = customerImport('IN');
+  const rows = checkRows(config, { headings, rows: cells.map((one, i) => ({ row: i + 2, cells: one })) }, guessMapping(config, headings), '.');
+  expect(rows[0]?.record).toEqual({ name: 'Meena', phone: '+919840112233', taxNumber: '33AABCM1429B1ZS', address: 'Bazaar' });
+  expect(rows[1]?.record).toEqual({ name: 'Arun', phone: '+919840112244' });
+  expect(rows.map(({ problems }) => problems[0])).toEqual([undefined, undefined, 'Phone +919840112233 is already in row 2', 'Phone: "12" is not a valid number', 'Enter a valid 15 digit GSTIN number', 'Customer Name is missing', undefined]);
+});
 
 it('lists customers, searches and adds one', async () => {
   service.list.mockResolvedValueOnce(page([]));

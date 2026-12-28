@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SlipHead } from '@/components/shared/receipt';
 import { useMoney } from '@/features/onboarding';
+import { useReceipt } from '@/features/organization/hooks/useReceipt';
 import { cn } from '@/lib/cn';
 import { formatMoment } from '@/utils/date';
 import type { Sale, SaleReturn, SoldLine, Totals } from '../services/sales.service';
@@ -21,13 +22,14 @@ interface PaperProps {
   className?: string | undefined;
 }
 
-/** What a bill and a credit note share, for paper that is 80 mm wide. */
+/** What a bill and a credit note share, as wide as the paper of the shop. */
 function Paper({ document: { seller, customer, title, number, register, cashier, lines, subtotal, discount, taxInclusive, taxes, rounding, total }, label, facts, totalLabel, cancelled, children, className }: PaperProps) {
   const { currency, format } = useMoney();
+  const { width } = useReceipt();
   const taxRows = taxes.map(({ name, ratePercent, taxable, amount }) => <p key={`${name}-${ratePercent}`} className={row}><span>{name} {ratePercent}% on {format(taxable)}</span><span>{format(amount)}</span></p>);
   const buyer = customer ? [['Customer', customer.name], ['Phone', customer.phone], [currency === 'INR' ? 'GSTIN' : 'Tax number', customer.taxNumber], ['Address', customer.address]].filter(([, text]) => text) : [];
   return (
-    <article aria-label={label} className={cn('w-[72mm] max-w-full bg-surface text-xs text-foreground', className)}>
+    <article aria-label={label} className={cn(width, 'max-w-full bg-surface text-xs text-foreground', className)}>
       <header className="text-center">
         <SlipHead seller={seller} />
         <p className="mt-2 border-y border-dashed border-foreground py-1 font-semibold uppercase">{title}</p>
@@ -63,6 +65,7 @@ function Paper({ document: { seller, customer, title, number, register, cashier,
 
 export function Receipt({ sale, className }: { sale: Sale; className?: string }) {
   const { format } = useMoney();
+  const { lastLine } = useReceipt();
   const { number, soldAt, payments, received, change, cancelled } = sale;
   return (
     <Paper document={sale} label={`Bill ${number}`} facts={[['Date', formatMoment(soldAt)]]} totalLabel="Total" cancelled={Boolean(cancelled)} className={className}>
@@ -70,7 +73,7 @@ export function Receipt({ sale, className }: { sale: Sale; className?: string })
         {payments.map(({ method, amount, reference }) => <p key={method} className={row}><span className="break-all">{METHOD_LABELS[method]}{reference && ` (${reference})`}</span><span>{format(amount)}</span></p>)}
         {change > 0 && <><p className={row}><span>Received</span><span>{format(received)}</span></p><p className={row}><span>Change</span><span>{format(change)}</span></p></>}
       </div>
-      {!cancelled && <p className="border-t border-dashed border-foreground pt-2 text-center">Thank you. Please visit again.</p>}
+      {!cancelled && lastLine && <p className="border-t border-dashed border-foreground pt-2 text-center break-words">{lastLine}</p>}
     </Paper>
   );
 }

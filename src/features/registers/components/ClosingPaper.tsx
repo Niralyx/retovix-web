@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useMoney } from '@/features/onboarding';
+import { useReceipt } from '@/features/organization/hooks/useReceipt';
 import { useCurrentOrganization } from '@/features/organization/hooks/useCurrentOrganization';
 import { METHOD_LABELS } from '@/features/sales/utils/sales-text';
 import { formatMoment } from '@/utils/date';
@@ -9,13 +10,14 @@ const row = 'flex justify-between gap-3';
 const part = 'border-t border-dashed border-foreground py-2 tabular-nums';
 const Row = ({ name, children }: { name: string; children: ReactNode }) => <p className={row}><span className="min-w-0 break-words">{name}</span><span className="min-w-0 text-end break-words">{children}</span></p>;
 
-/** A closed session for the files of the shop, on paper that is 80 mm wide. */
+/** A closed session for the files of the shop, as wide as its paper. */
 export function ClosingPaper({ session }: { session: Session }) {
   const { format } = useMoney();
   const shop = useCurrentOrganization()?.name;
+  const { width } = useReceipt();
   const { register, branch, openedAt, openedBy, closedAt, closedBy, openingCash, moves, cashSales, cashRefunds, expectedCash, countedCash, difference, salesCount, cancelledCount, returnsCount, closing, note } = session;
   return (
-    <article aria-label={`Closing of ${register}`} className="w-[72mm] max-w-full bg-surface text-xs text-foreground">
+    <article aria-label={`Closing of ${register}`} className={`${width} max-w-full bg-surface text-xs text-foreground`}>
       <header className="pb-2 text-center">
         <p className="text-base font-semibold break-words">{shop}</p>
         <p className="break-words">{branch}</p>
