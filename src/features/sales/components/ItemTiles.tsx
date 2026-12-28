@@ -104,7 +104,7 @@ export function OptionsTile({ options, counts, category, colorVar, onPick, onLes
       )}
       {open && (
         <Modal open onClose={() => setOpen(false)} title={productName}>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {options.map((item) => (
               <li key={item.variantId}>
                 <ItemTile

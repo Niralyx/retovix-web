@@ -48,6 +48,7 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
   const [{ search, tab, page }, setQuery] = useState({ search: '', tab: popular ? POPULAR : '', page: 1 });
   // Who searches wants every item. Without the words, the popular ones are back.
   const shown = tab === POPULAR && search ? '' : tab;
+  const list = useRef<HTMLDivElement>(null);
   const items = usePosItems({ sessionId, search, page, ...(shown === POPULAR ? { popular: true } : shown && { categoryId: shown }) });
 
   // Scanners type into the field. A phone would open its keyboard, so not there.
@@ -85,10 +86,11 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
     }
   };
 
+  const toTop = () => { if (list.current) list.current.scrollTop = 0; };
   const categoryOf = new Map(categories.map(({ id, name, color }) => [id, { category: name, colorVar: categoryColorVar(color) }]));
   const chip = (id: string, name: string, color?: string) => (
     <button
-      key={id} type="button" aria-pressed={shown === id} onClick={() => setQuery({ search, tab: id, page: 1 })}
+      key={id} type="button" aria-pressed={shown === id} onClick={() => { setQuery({ search, tab: id, page: 1 }); toTop(); }}
       className={cn('flex min-h-8 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm whitespace-nowrap transition-colors', focus, shown === id ? 'border-foreground bg-foreground font-medium text-surface' : 'border-line bg-surface text-foreground hover:border-control-line hover:bg-subtle')}
     >
       {color && <span aria-hidden className={cn('size-2 rounded-full', color)} />}
@@ -106,26 +108,33 @@ export function ItemPicker({ start: { sessionId, categories, popular }, counts, 
         />
         {(categories.length > 0 || popular) && <CategoryRow>{popular && chip(POPULAR, 'Popular')}{chip('', 'All')}{categories.map(({ id, name, color }) => chip(id, name, categoryColor(color)))}</CategoryRow>}
       </div>
-      <div className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto p-3 md:p-4">
+      <div ref={list} className="relative min-h-0 scrollbar-slim flex-1 overflow-y-auto p-3 md:p-4">
         <AsyncView
           data={items.data} isLoading={items.isLoading} error={items.error && getErrorMessage(items.error)} onRetry={() => void items.refetch()} isEmpty={({ total }) => total === 0}
           empty={search || shown ? <NoResults /> : <EmptyState icon={ScanBarcode} title="No items for sale yet" description="Add the products and services you sell. Then they show up here." {...(canAdd && { action: <Button onClick={() => void navigate(ROUTES.newItem)}>New Item</Button> })} />}
         >
-          {({ items: found, total, pageSize }) => (
-            <>
-              <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
-                {byProduct(found).map(([item, ...others]) => item && (
-                  <li key={item.productId}>
-                    {others.length ? <OptionsTile options={[item, ...others]} counts={counts} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />
-                      : <ItemTile item={item} count={counts.get(item.variantId) ?? 0} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />}
-                  </li>
-                ))}
-              </ul>
-              {total > pageSize && <PageNav page={page} pageSize={pageSize} total={total} count={Math.min(pageSize, total - (page - 1) * pageSize)} onPage={(next) => setQuery((old) => ({ ...old, page: next }))} />}
-            </>
+          {({ items: found }) => (
+            <ul aria-busy={items.isPlaceholderData} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))]">
+              {byProduct(found).map(([item, ...others]) => item && (
+                <li key={item.productId}>
+                  {others.length ? <OptionsTile options={[item, ...others]} counts={counts} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />
+                    : <ItemTile item={item} count={counts.get(item.variantId) ?? 0} {...categoryOf.get(item.categoryId)} onPick={onPick} onLess={onLess} />}
+                </li>
+              ))}
+            </ul>
           )}
         </AsyncView>
       </div>
+      {items.data && items.data.total > 0 && (
+        <div className="flex min-h-14 shrink-0 items-center justify-end border-t border-line bg-surface">
+          {shown === POPULAR ? (
+            <div className="flex flex-1 items-center justify-between gap-3 px-4 text-sm">
+              <p className="text-muted">Best sellers of the last 30 days</p>
+              <Button variant="outline" size="sm" onClick={() => { setQuery({ search, tab: '', page: 1 }); toTop(); }}>See All Items</Button>
+            </div>
+          ) : <PageNav page={items.data.page} pageSize={items.data.pageSize} total={items.data.total} count={Math.min(items.data.pageSize, items.data.total - (items.data.page - 1) * items.data.pageSize)} onPage={(next) => { setQuery((old) => ({ ...old, page: next })); toTop(); }} />}
+        </div>
+      )}
     </section>
   );
 }

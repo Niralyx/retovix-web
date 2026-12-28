@@ -10,7 +10,7 @@ interface TileFaceProps {
   category?: string | undefined;
   name: string;
   price: string;
-  /** On the picture, or beside the price when there is none. */
+  /** On the picture, or below the name when there is none. */
   note?: ReactNode;
   /** At the end of the price line, while nothing is chosen. */
   trailing?: ReactNode;
@@ -36,11 +36,12 @@ export function TileFace({ picture, monogram, category, name, price, note, trail
       )}
       <span className={cn('flex w-full flex-1 flex-col px-2.5 pb-2', hasBox ? 'pt-2' : 'pt-3')}>
         <span className="line-clamp-2 text-sm leading-snug font-semibold break-words">{name}</span>
+        {!hasBox && note && <span className="flex pt-1 pb-0.5">{note}</span>}
         {/* Read after the name, seen above it. */}
         {category && <span className="order-first truncate text-xs text-muted">{category}</span>}
         <span className={cn('mt-auto flex min-h-10 items-end justify-between gap-1', chosen && (narrow ? 'pe-7' : 'pe-19'))}>
-          <span className={cn('min-w-0 truncate leading-7 font-bold tabular-nums', chosen && !narrow && price.length > 7 && 'text-xs leading-7')}>{price}</span>
-          {!chosen && (hasBox || !note ? trailing : note)}
+          <span className={cn('min-w-0 truncate leading-7 font-bold tabular-nums', (chosen && !narrow ? price.length > 7 : price.length > 13) && 'text-xs leading-7')}>{price}</span>
+          {!chosen && trailing}
         </span>
       </span>
       {hasBox && note && <span className="pointer-events-none absolute start-3 top-3 flex">{note}</span>}

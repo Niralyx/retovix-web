@@ -185,6 +185,21 @@ it('starts with the popular items, and searches in all of them', async () => {
   await waitFor(() => expect(service.items).toHaveBeenLastCalledWith({ sessionId: 'x1', search: '', page: 1, categoryId: 'c1' }, expect.anything()));
 });
 
+it('leads from the popular items to the pages of all items', async () => {
+  service.start.mockResolvedValue({ sessionId: 'x1', register: 'Counter 1', branch: 'Main', categories: [], popular: true, tax: 'charged', discountLimit: null });
+  service.items.mockImplementation(({ page = 1 }) => Promise.resolve({ items: [soap, rice], total: 53, page, pageSize: 24 }));
+  const user = show();
+  const all = await screen.findByRole('button', { name: 'See All Items' });
+  expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument();
+  await user.click(all);
+  expect(await screen.findByText('1 - 24 of 53')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Next page' }));
+  expect(await screen.findByText('25 - 48 of 53')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Next page' }));
+  expect(await screen.findByText('49 - 53 of 53')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+});
+
 it('prints the last bill again, also after a reload, but not a cancelled one', async () => {
   localStorage.setItem('retovix.last-bill.x1', 's1');
   const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
