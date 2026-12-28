@@ -62,6 +62,7 @@ export const NAV_AREAS: NavArea[] = [
       { id: 'expense-categories', permission: 'expense.add', label: 'Expense Categories', to: ROUTES.expenseCategories },
       { id: 'income', permission: 'income.add', label: 'Income', to: ROUTES.income, add: { to: `${ROUTES.income}?new=1`, label: 'New income' } },
       { id: 'income-categories', permission: 'income.add', label: 'Income Categories', to: ROUTES.incomeCategories },
+      { id: 'transfers', permission: 'account.manage', label: 'Money Transfer', to: ROUTES.transfers, add: { to: `${ROUTES.transfers}?new=1`, label: 'New transfer' } },
     ],
   },
 ];

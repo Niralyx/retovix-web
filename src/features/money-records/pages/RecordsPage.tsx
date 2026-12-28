@@ -20,7 +20,7 @@ import { RecordDetails } from '../components/RecordDetails';
 import { RecordDialog } from '../components/RecordDialog';
 import { RecordDownload } from '../components/RecordDownload';
 import { RecordFilters } from '../components/RecordFilters';
-import { ReverseDialog } from '../components/ReverseDialog';
+import { ReverseRecordDialog } from '../components/ReverseRecordDialog';
 import { useRecordActions } from '../hooks/useRecordActions';
 import { useRecordFilter } from '../hooks/useRecordFilter';
 import { useRecordKind } from '../hooks/useRecordKind';
@@ -112,7 +112,7 @@ export function RecordsPage() {
       </AsyncView>
       {ready && options.data && adding && <RecordDialog record={null} options={options.data} onClose={() => setAdding(false)} />}
       {options.data && dialog?.type === 'edit' && <RecordDialog record={dialog.record} options={options.data} onClose={() => setDialog(null)} />}
-      {dialog?.type === 'reverse' && <ReverseDialog record={dialog.record} onClose={() => setDialog(null)} />}
+      {dialog?.type === 'reverse' && <ReverseRecordDialog record={dialog.record} onClose={() => setDialog(null)} />}
     </SplitView>
   );
 }
