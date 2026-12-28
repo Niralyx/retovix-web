@@ -54,7 +54,14 @@ export const NAV_AREAS: NavArea[] = [
       { id: 'tax-report', permission: 'report.view', label: 'Tax Report', to: ROUTES.taxReport },
     ],
   },
-  { id: 'accounts', label: 'Accounts', icon: Landmark, items: [{ id: 'account-list', permission: 'account.manage', label: 'Accounts', to: ROUTES.accounts }] },
+  {
+    id: 'accounts', label: 'Accounts', icon: Landmark,
+    items: [
+      { id: 'account-list', permission: 'account.manage', label: 'Accounts', to: ROUTES.accounts, exact: true },
+      { id: 'expenses', permission: 'expense.add', label: 'Expenses', to: ROUTES.expenses, add: { to: `${ROUTES.expenses}?new=1`, label: 'New expense' } },
+      { id: 'expense-categories', permission: 'expense.add', label: 'Expense Categories', to: ROUTES.expenseCategories },
+    ],
+  },
 ];
 
 /** Opens from the account menu. */

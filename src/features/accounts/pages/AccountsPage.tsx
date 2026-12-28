@@ -66,7 +66,7 @@ function AccountList({ data: { accounts, sales, total }, startDate, onEdit }: { 
   };
   const getsOf = ({ id }: Account) => (sales ? ([['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card']] as const).filter(([method]) => sales[method] === id).map(([, label]) => label) : []);
   const remove = ({ id, name }: Account) => void confirm({
-    title: `Delete ${name}?`, confirmLabel: 'Delete', variant: 'danger', message: 'No money of bills went to this account. Its start balance goes away too.',
+    title: `Delete ${name}?`, confirmLabel: 'Delete', variant: 'danger', message: 'No bill or expense used this account. Its start balance goes away too.',
     onConfirm: async () => { await run(() => accountsService.remove(id)); toast.success(`${name} is deleted.`); },
   });
   const setActive = ({ id, name }: Account, active: boolean) => void confirm({
@@ -81,7 +81,7 @@ function AccountList({ data: { accounts, sales, total }, startDate, onEdit }: { 
   ];
   return (
     <>
-      <p className="border-b border-line px-4 py-2.5 text-sm text-muted md:px-6">Bills, refunds and register closings since {formatDay(startDate)} are counted on their own.</p>
+      <p className="border-b border-line px-4 py-2.5 text-sm text-muted md:px-6">Bills, refunds, approved expenses and register closings since {formatDay(startDate)} are counted on their own.</p>
       <div className="@container">
         <table className="w-full text-sm">
           <thead className="border-b border-line text-xs text-muted">
