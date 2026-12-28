@@ -1,4 +1,4 @@
-import { BarChart3, Building2, FileText, Megaphone, Package, Percent, ScanBarcode, Settings, Store, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BarChart3, Building2, FileText, Landmark, Megaphone, Package, Percent, ScanBarcode, Settings, Store, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { isActive, type NavItem } from '@/components/layout/navigation';
 import { ROUTES } from './routes';
 
@@ -54,6 +54,7 @@ export const NAV_AREAS: NavArea[] = [
       { id: 'tax-report', permission: 'report.view', label: 'Tax Report', to: ROUTES.taxReport },
     ],
   },
+  { id: 'accounts', label: 'Accounts', icon: Landmark, items: [{ id: 'account-list', permission: 'account.manage', label: 'Accounts', to: ROUTES.accounts }] },
 ];
 
 /** Opens from the account menu. */

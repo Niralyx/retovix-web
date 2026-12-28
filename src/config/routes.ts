@@ -43,6 +43,7 @@ export const ROUTES = {
   customerImportHistory: '/customers/import/history',
   customerImport: '/customers/import/history/:importId',
   return: '/sales/returns/:returnId',
+  accounts: '/accounts',
   salesReport: '/reports/sales',
   itemReport: '/reports/items',
   taxReport: '/reports/tax',
