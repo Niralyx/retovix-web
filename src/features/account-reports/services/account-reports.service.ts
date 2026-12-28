@@ -70,8 +70,42 @@ export interface CashFlow extends Days {
   days: { date: string; moneyIn: number; moneyOut: number; closing: number }[];
 }
 
+export interface TrialBalance {
+  startDate: string;
+  date: string;
+  rows: {
+    row: 'account' | 'stock_start' | 'purchases' | 'goods_unpaid' | 'tax' | 'sales' | 'returns' | 'income' | 'expense' | 'rounding' | 'cash_difference' | 'owner_start' | 'owner_in' | 'owner_out';
+    /** Of an account, or of a category. */
+    name: string;
+    debit: number;
+    credit: number;
+  }[];
+  /** Of debit, and of credit. */
+  total: number;
+  /** On that day, at cost. Not in the rows. */
+  stock: number;
+}
+export interface BalanceSheet {
+  startDate: string;
+  date: string;
+  /** `name` is of the account. `tax`: more was paid than collected. */
+  has: { row: 'account' | 'stock' | 'tax'; name: string; amount: number }[];
+  /** The same as `owesTotal` and `shareTotal` together. */
+  hasTotal: number;
+  /** `account`: it is below 0. `goods_unpaid`: received as stock, without an expense for it. */
+  owes: { row: 'account' | 'goods_unpaid' | 'tax'; name: string; amount: number }[];
+  owesTotal: number;
+  /** A loss is less than 0. */
+  share: { start: number; putIn: number; tookOut: number; profit: number };
+  shareTotal: number;
+  /** Since the start date. Sales and returns are without tax. */
+  profit: { sales: number; returns: number; goodsCost: number; stockStart: number; purchases: number; stockNow: number; income: number; expenses: number; differences: number };
+}
+
 export const accountReportsService = {
   /** Without a page: all lines, for a file. */
   statement: async (accountId: string, query: Days & { page?: number }, signal?: AbortSignal) => (await api.get<ApiAnswer<Statement>>(`/tenant/accounts/${accountId}/statement`, { query: { ...query }, signal })).data,
+  trialBalance: async (date: string, signal?: AbortSignal) => (await api.get<ApiAnswer<TrialBalance>>('/tenant/accounts/trial-balance', { query: { date }, signal })).data,
+  balanceSheet: async (date: string, signal?: AbortSignal) => (await api.get<ApiAnswer<BalanceSheet>>('/tenant/accounts/balance-sheet', { query: { date }, signal })).data,
   cashFlow: async (days: Days, signal?: AbortSignal) => (await api.get<ApiAnswer<CashFlow>>('/tenant/accounts/cash-flow', { query: { ...days }, signal })).data,
 };

@@ -67,14 +67,14 @@ function CategoryTable({ categories, onEdit }: { categories: MoneyCategory[]; on
         </thead>
         <tbody>
           {categories.map((category) => {
-            const { id, name, description, active, stock, records } = category;
+            const { id, name, description, active, stock, tax, records } = category;
             const text = stock ? `${description}. They become a cost when they are sold.` : description;
             return (
               <tr key={id} className="border-b border-line hover:bg-page">
                 <td className={`${cell} ps-4 md:ps-6`}><p className="font-medium break-words">{name}</p>{text && <p className="mt-0.5 text-xs text-muted @2xl:hidden">{text}</p>}</td>
                 <td className={`${cell} hidden text-muted @2xl:table-cell`}>{text}</td><td className="px-3 py-3 text-end align-top tabular-nums">{records}</td>
                 <td className={cell}><Badge size="sm" variant={active ? 'success' : 'neutral'}>{active ? 'Active' : 'Inactive'}</Badge></td>
-                <td className="py-1.5 pe-4 text-end align-top md:pe-6">{!stock && <DropdownMenu placement="bottom-end" items={actions(category)} trigger={(props) => <IconButton {...props} icon={MoreVertical} label={uiText.actionsFor(name)} variant="ghost" />} />}</td>
+                <td className="py-1.5 pe-4 text-end align-top md:pe-6">{!stock && !tax && <DropdownMenu placement="bottom-end" items={actions(category)} trigger={(props) => <IconButton {...props} icon={MoreVertical} label={uiText.actionsFor(name)} variant="ghost" />} />}</td>
               </tr>
             );
           })}

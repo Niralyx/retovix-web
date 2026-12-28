@@ -10,7 +10,7 @@ import { flowText, lineNote, lineText } from '../utils/report-text';
 const cell = 'border-b border-line py-1.5 pe-3 text-start align-top';
 const amount = 'border-b border-line py-1.5 ps-3 text-end align-top tabular-nums whitespace-nowrap';
 
-function Paper({ title, days, children }: { title: string; days: Days; children: ReactNode }) {
+export function Paper({ title, days, children }: { title: string; days: Days; children: ReactNode }) {
   const shop = useCurrentOrganization()?.name;
   return (
     <article aria-label={title} className="flex flex-col gap-4 p-6 text-xs text-foreground">
@@ -21,7 +21,7 @@ function Paper({ title, days, children }: { title: string; days: Days; children:
 }
 
 /** Texts at the left, numbers at the right. */
-function PaperTable({ head, rows, texts = 1 }: { head: string[]; rows: { key: string; cells: ReactNode[]; strong?: boolean }[]; texts?: number }) {
+export function PaperTable({ head, rows, texts = 1 }: { head: string[]; rows: { key: string; cells: ReactNode[]; strong?: boolean }[]; texts?: number }) {
   const look = (i: number) => (i < texts ? cell : amount);
   return (
     <table className="w-full">

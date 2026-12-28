@@ -54,6 +54,8 @@ export const ROUTES = {
   transfer: '/accounts/transfers/:transferId',
   statement: '/accounts/statement',
   cashFlow: '/accounts/cash-flow',
+  trialBalance: '/accounts/trial-balance',
+  balanceSheet: '/accounts/balance-sheet',
   salesReport: '/reports/sales',
   itemReport: '/reports/items',
   taxReport: '/reports/tax',

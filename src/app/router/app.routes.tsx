@@ -106,6 +106,8 @@ export const appRoutes: RouteObject[] = [
         onPlan('reports', [
           { path: ROUTES.statement, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/StatementPage')).StatementPage }) },
           { path: ROUTES.cashFlow, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/CashFlowPage')).CashFlowPage }) },
+          { path: ROUTES.trialBalance, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/TrialBalancePage')).TrialBalancePage }) },
+          { path: ROUTES.balanceSheet, lazy: async () => ({ Component: (await import('@/features/account-reports/pages/BalanceSheetPage')).BalanceSheetPage }) },
         ]),
       ]),
       needs('sale.return', [

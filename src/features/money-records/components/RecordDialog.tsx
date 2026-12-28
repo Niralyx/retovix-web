@@ -49,6 +49,7 @@ export function RecordDialog({ record, options: { today, stores, categories, acc
   const paid = Boolean(record?.sessionId);
   const register = registers.find(({ sessionId }) => source === REGISTER + sessionId);
   const account = accounts.find(({ id }) => id === source);
+  const category = categories.find(({ id }) => id === categoryId);
   const sources = [
     ...accounts.map((one) => ({ value: one.id, label: nameOf(one), icon: ACCOUNT_KINDS[one.kind].icon, group: 'Accounts' })),
     ...(record && !accounts.some(({ id }) => id === record.accountId) ? [{ value: record.accountId, label: record.account, group: 'Accounts' }] : []),
@@ -75,7 +76,7 @@ export function RecordDialog({ record, options: { today, stores, categories, acc
             render={(field) => (
               <Dropdown
                 {...field} label="Category" placeholder="Choose a category" options={categories.filter(({ id, active }) => active || id === record?.categoryId).map(({ id, name }) => ({ value: id, label: name }))} searchable required
-                {...(categories.find(({ id }) => id === categoryId)?.stock && { helperText: 'Goods to sell. They become a cost when they are sold.' })}
+                {...(category?.stock ? { helperText: 'Goods to sell. They become a cost when they are sold.' } : category?.tax && { helperText: 'GST that you got with your bills. Paying it is not a cost.' })}
               />
             )}
           />

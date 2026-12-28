@@ -6,6 +6,7 @@ import { nameOf } from '@/features/accounts/components/account-kinds';
 import { useMoney } from '@/features/onboarding';
 import { formatDay } from '@/features/organization/utils/format';
 import { ReportAnswer, ReportTable } from '@/features/reports/components/ReportTable';
+import { AccountDaysField } from '../components/AccountDaysField';
 import { AccountReportFrame } from '../components/AccountReportFrame';
 import { CashFlowPaper } from '../components/ReportPapers';
 import { useAccountDays } from '../hooks/useAccountDays';
@@ -27,7 +28,7 @@ export function CashFlowPage() {
   );
   return (
     <AccountReportFrame
-      title="Cash Flow" icon={ArrowDownUp} then="Then you see here where your money comes from and goes to." state={state} report={report}
+      title="Cash Flow" icon={ArrowDownUp} then="Then you see here where your money comes from and goes to." state={state} report={report} filters={<AccountDaysField state={state} />}
       download={days && (
         <ReportDownload
           name={`Cash flow ${days.from} to ${days.to}`} disabled={!report.data} load={() => accountReportsService.cashFlow(days)}

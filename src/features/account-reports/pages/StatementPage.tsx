@@ -9,6 +9,7 @@ import { useMoney } from '@/features/onboarding';
 import { formatDay } from '@/features/organization/utils/format';
 import { ReportAnswer, ReportTable } from '@/features/reports/components/ReportTable';
 import { cn } from '@/lib/cn';
+import { AccountDaysField } from '../components/AccountDaysField';
 import { AccountReportFrame } from '../components/AccountReportFrame';
 import { StatementPaper } from '../components/ReportPapers';
 import { useAccountDays } from '../hooks/useAccountDays';
@@ -27,7 +28,7 @@ export function StatementPage() {
   return (
     <AccountReportFrame
       title="Account Statement" icon={ScrollText} then="Then you see here what came in and went out." state={state} report={report}
-      extra={<Dropdown label="Account" hideLabel placeholder="Choose an account" className="w-full sm:w-56" value={account?.id ?? null} options={all.map((one) => ({ value: one.id, label: nameOf(one), icon: ACCOUNT_KINDS[one.kind].icon }))} onChange={(id) => change({ account: id ?? '' })} />}
+      filters={<><Dropdown label="Account" hideLabel placeholder="Choose an account" className="w-full sm:w-56" value={account?.id ?? null} options={all.map((one) => ({ value: one.id, label: nameOf(one), icon: ACCOUNT_KINDS[one.kind].icon }))} onChange={(id) => change({ account: id ?? '' })} /><AccountDaysField state={state} /></>}
       download={account && days && (
         <ReportDownload
           name={`Statement ${account.name.replace(/[\\/:*?"<>|]+/g, ' ')} ${days.from} to ${days.to}`} disabled={!report.data} load={() => accountReportsService.statement(account.id, days)}

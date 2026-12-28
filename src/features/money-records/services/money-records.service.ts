@@ -59,7 +59,7 @@ export interface RecordOptions {
   ready: boolean;
   today: string;
   stores: { id: string; name: string }[];
-  categories: { id: string; name: string; stock: boolean; active: boolean }[];
+  categories: { id: string; name: string; stock: boolean; tax: boolean; active: boolean }[];
   accounts: { id: string; name: string; kind: AccountKind; last4: string; openedOn: string }[];
   /** Open now. */
   registers: { sessionId: string; name: string; branchId: string; branch: string }[];
@@ -73,6 +73,8 @@ export interface MoneyCategory extends CategoryRequest {
   id: string;
   /** Goods to sell. It belongs to the app and cannot change. */
   stock: boolean;
+  /** Paying the GST of bills. It cannot change either. */
+  tax: boolean;
   /** How many use it. */
   records: number;
 }

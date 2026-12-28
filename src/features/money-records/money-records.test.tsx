@@ -18,7 +18,7 @@ const expense = (changes: Partial<MoneyRecord> = {}): MoneyRecord => ({
 const tea = expense({ id: 'e2', number: 'EXP-00002', name: 'Tea', note: '', category: 'Tea and Snacks', categoryId: 'c2', amount: 40, accountId: 'a1', account: 'Cash', sessionId: 's1', register: 'Counter 1', status: 'pending', approvedBy: '', approvedAt: null });
 const options: RecordOptions = {
   ready: true, today: '2026-12-28', stores: [{ id: 'b1', name: 'Main' }], registers: [{ sessionId: 's1', name: 'Counter 1', branchId: 'b1', branch: 'Main' }],
-  categories: [{ id: 'c1', name: 'Rent', stock: false, active: true }, { id: 'c2', name: 'Tea and Snacks', stock: false, active: true }, { id: 'c3', name: 'Old', stock: false, active: false }, { id: 'c4', name: 'Stock Purchase', stock: true, active: true }],
+  categories: [{ id: 'c1', name: 'Rent', stock: false, tax: false, active: true }, { id: 'c2', name: 'Tea and Snacks', stock: false, tax: false, active: true }, { id: 'c3', name: 'Old', stock: false, tax: false, active: false }, { id: 'c4', name: 'Stock Purchase', stock: true, tax: false, active: true }],
   accounts: [{ id: 'a1', name: 'Cash', kind: 'cash', last4: '', openedOn: '2026-12-01' }, { id: 'a2', name: 'HDFC Bank', kind: 'bank', last4: '4821', openedOn: '2026-12-01' }],
 };
 const page = { items: [tea, expense()], total: 2, page: 1, pageSize: 25, approvedAmount: 25_000, pendingAmount: 40 };
@@ -39,7 +39,7 @@ beforeEach(() => {
   service.file.mockResolvedValue(page);
   service.one.mockImplementation((id) => Promise.resolve(id === 'e2' ? tea : expense()));
   for (const change of [service.add, service.update, service.approve, service.reverse]) change.mockResolvedValue(expense());
-  service.categories.mockResolvedValue([{ id: 'c1', name: 'Rent', description: 'Shop', active: true, stock: false, records: 3 }, { id: 'c5', name: 'Pooja', description: '', active: true, stock: false, records: 0 }, { id: 'c4', name: 'Stock Purchase', description: 'Goods that you buy to sell', active: true, stock: true, records: 0 }]);
+  service.categories.mockResolvedValue([{ id: 'c1', name: 'Rent', description: 'Shop', active: true, stock: false, tax: false, records: 3 }, { id: 'c5', name: 'Pooja', description: '', active: true, stock: false, tax: false, records: 0 }, { id: 'c4', name: 'Stock Purchase', description: 'Goods that you buy to sell', active: true, stock: true, tax: false, records: 0 }]);
 });
 
 function show(path: string = ROUTES.expenses) {
@@ -202,7 +202,7 @@ it('keeps categories: only unused ones can be deleted, and the one for goods is 
 
 it('has the same pages for income, with its own words', async () => {
   const commission = expense({ id: 'i1', number: 'INC-00001', name: 'Commission', category: 'Commission', amount: 500, status: 'pending', approvedBy: '', approvedAt: null, accountId: 'a1', account: 'Cash', sessionId: 's1', register: 'Counter 1' });
-  income.options.mockResolvedValue({ ...options, categories: [{ id: 'k1', name: 'Commission', stock: false, active: true }] });
+  income.options.mockResolvedValue({ ...options, categories: [{ id: 'k1', name: 'Commission', stock: false, tax: false, active: true }] });
   income.list.mockResolvedValue({ ...page, items: [commission], total: 1 });
   income.add.mockResolvedValue(commission);
   income.approve.mockResolvedValue(commission);
@@ -247,7 +247,7 @@ it('needs its own right to approve income', async () => {
 });
 
 it('keeps income categories apart', async () => {
-  income.categories.mockResolvedValue([{ id: 'k1', name: 'Commission', description: '', active: true, stock: false, records: 0 }]);
+  income.categories.mockResolvedValue([{ id: 'k1', name: 'Commission', description: '', active: true, stock: false, tax: false, records: 0 }]);
   show(ROUTES.incomeCategories);
   expect(await screen.findByRole('heading', { name: 'Income Categories' })).toBeVisible();
   expect(await screen.findByRole('row', { name: /Commission/ })).toHaveTextContent('Active');

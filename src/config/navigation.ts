@@ -65,6 +65,8 @@ export const NAV_AREAS: NavArea[] = [
       { id: 'transfers', permission: 'account.manage', label: 'Money Transfer', to: ROUTES.transfers, add: { to: `${ROUTES.transfers}?new=1`, label: 'New transfer' } },
       { id: 'statement', permission: 'account.manage', label: 'Account Statement', to: ROUTES.statement },
       { id: 'cash-flow', permission: 'account.manage', label: 'Cash Flow', to: ROUTES.cashFlow },
+      { id: 'trial-balance', permission: 'account.manage', label: 'Trial Balance', to: ROUTES.trialBalance },
+      { id: 'balance-sheet', permission: 'account.manage', label: 'Balance Sheet', to: ROUTES.balanceSheet },
     ],
   },
 ];
