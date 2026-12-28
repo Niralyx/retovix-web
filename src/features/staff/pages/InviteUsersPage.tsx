@@ -12,6 +12,7 @@ import { emailRules } from '@/features/auth/utils/auth-rules';
 import { SetupLink } from '@/features/organization/components/SetupLink';
 import { cn } from '@/lib/cn';
 import { asksForStores, roleOptions, storesField, storesOf, storesText } from '../components/access-fields';
+import { PlacesLeft, placesLeft } from '../components/PlacesLeft';
 import { useChangeStaff, useStaff } from '../hooks/useStaff';
 import { staffService, type Staff } from '../services/staff.service';
 
@@ -40,6 +41,7 @@ function InviteForm({ staff }: { staff: Staff }) {
   const form = useForm<InviteValues>({ defaultValues: { invites: [person] } });
   const { control } = form;
   const stores = asksForStores(staff);
+  const left = placesLeft(staff);
   return (
     <Form
       form={form}
@@ -52,8 +54,9 @@ function InviteForm({ staff }: { staff: Staff }) {
     >
       <FormBody preview={<Access control={control} staff={staff} />}>
         <FormSection title="Who works with you?" description="Each person gets an email with a link that works for 7 days. There they set their own password.">
+        <PlacesLeft staff={staff} />
         <RepeatableFields
-          control={control} name="invites" label="Team members" itemLabel="Person" newItem={person} min={1} max={20}
+          control={control} name="invites" label="Team members" itemLabel="Person" newItem={person} min={1} max={Math.max(1, Math.min(20, left ?? 20))}
           render={(index) => (
             <div className={cn('grid gap-3 @xl:grid-cols-2', stores && '@3xl:grid-cols-3')}>
               <FormField control={control} name={`invites.${index}.email`} rules={{ ...emailRules, required: 'Enter the email' }} render={(field) => <EmailInput {...field} label="Email" required />} />
@@ -65,7 +68,7 @@ function InviteForm({ staff }: { staff: Staff }) {
         </FormSection>
       </FormBody>
       <FormFooter>
-        <Button type="submit" isLoading={change.isPending}>Send Invitations</Button>
+        <Button type="submit" isLoading={change.isPending} disabled={left === 0}>Send Invitations</Button>
         <SetupLink />
       </FormFooter>
     </Form>

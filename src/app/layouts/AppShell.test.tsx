@@ -30,7 +30,7 @@ const state = { tenantName: 'Siva Mart', currentStep: 3, completedSteps: [1, 2],
 const organization = {
   id: 'm1', tenantId: 't1', slug: 'siva-mart', name: 'Siva Mart', status: 'active',
   permissions: OWNER, allBranches: true, currency: 'INR', onboardingCompleted: true,
-  subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9 },
+  subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9, maxStores: null, maxPeople: null, features: ['reports', 'imports', 'roles', 'support'] },
 } as unknown as Organization;
 
 beforeEach(() => {

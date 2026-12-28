@@ -15,7 +15,7 @@ const store = (changes: Partial<Store> = {}): Store => ({
   id: 's1', name: 'Main Branch', code: 'MAIN', phone: '+919840112233', street: '42 Anna Salai', line2: '', city: 'Chennai', state: 'Tamil Nadu', postalCode: '600002', taxNumber: '33AABCS1429B1ZS',
   openTime: '09:00', closeTime: '21:00', workingDays: ['mon'], active: true, itemsInStock: 0, wrongGstin: false, ...changes,
 });
-const price: StorePrice = { planName: 'Professional', billing: 'monthly', status: 'active', trialEndsAt: null, currency: 'INR', nowMinor: 159_900, oneMoreMinor: 319_800, oneLessMinor: 0 };
+const price: StorePrice = { maxStores: 5, planName: 'Professional', billing: 'monthly', status: 'active', trialEndsAt: null, currency: 'INR', nowMinor: 159_900, oneMoreMinor: 319_800, oneLessMinor: 0 };
 const answer = (stores: Store[], changes: Partial<StorePrice> = {}): Stores => ({ stores, country: 'IN', taxNumber: '33AABCS1429B1ZS', price: { ...price, ...changes } });
 const list = vi.spyOn(storesService, 'list');
 const add = vi.spyOn(storesService, 'add');

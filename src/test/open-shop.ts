@@ -12,7 +12,7 @@ export function openShop(permissions = OWNER, changes: Partial<Organization> = {
   session.setBusiness({ id: 't1', slug: 'siva-mart' });
   const shop = {
     id: 'm1', tenantId: 't1', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: permissions === OWNER ? 'Owner' : 'Cashier', permissions, allBranches: true, currency: 'INR', onboardingCompleted: true,
-    subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9 }, ...changes,
+    subscription: { planName: 'Premium', status: 'trialing', trialDaysLeft: 9, maxStores: null, maxPeople: null, features: ['reports', 'imports', 'roles'] }, ...changes,
   } as Organization;
   vi.spyOn(organizationService, 'list').mockResolvedValue([shop]);
 }

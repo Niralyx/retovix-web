@@ -26,6 +26,8 @@ export interface Store extends StoreRequest {
 }
 /** Amounts in paise for the whole month or year, without tax. */
 export interface StorePrice {
+  /** Most open stores of the plan. Null: no limit. */
+  maxStores: number | null;
   planName: string;
   billing: 'monthly' | 'yearly';
   status: 'active' | 'trialing' | 'trial_ended';

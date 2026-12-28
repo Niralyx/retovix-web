@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -15,6 +16,7 @@ import { SubscriptionBadge } from '../components/SubscriptionBadge';
 import { organizationKeys, organizationService } from '../services/organization.service';
 import type { Organization, Plan } from '../types/organization.types';
 import { formatDay, formatMinor } from '../utils/format';
+import { planPoints } from '../utils/plan-points';
 
 export function OrganizationBillingPage() {
   const { organizationId } = useParams();
@@ -86,6 +88,9 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
                 </span>{' '}
                 per location and month
               </p>
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {planPoints(plan).map((point) => <li key={point} className="flex items-start gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{point}</li>)}
+              </ul>
               <Button variant="outline" size="sm" className="mt-auto" disabled={isCurrent || status !== 'active' || change.isPending}
                 isLoading={change.isPending && change.variables.code === plan.code} onClick={() => change.mutate(plan)}
                 aria-label={`Switch to ${plan.name}`}>
@@ -95,7 +100,7 @@ function PlanChooser({ organization, plans }: { organization: Organization; plan
           );
         })}
       </ul>
-      <p className="mt-4 text-xs text-muted">Changing the plan is free during the trial. Tax is added to these prices.</p>
+      <p className="mt-4 text-xs text-muted">Changing the plan is free during the trial. You can download your data on every plan. Tax is added to these prices.</p>
     </section>
   );
 }

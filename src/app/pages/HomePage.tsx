@@ -17,7 +17,7 @@ export function HomePage() {
   const { can } = usePermission();
   const organization = useCurrentOrganization();
   const sells = can('pos.use');
-  const sees = can('report.view');
+  const sees = can('report.view') && organization?.subscription.features.includes('reports');
   return (
     <PageContainer className="mx-auto max-w-7xl">
       <PageHeader title="Today" description={[formatIso(todayIso(), 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }), organization?.name].filter(Boolean).join(' · ')} />

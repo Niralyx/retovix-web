@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/shared/confirm';
+import { ROUTES } from '@/config/routes';
 import { AuthContext, type Auth } from '@/features/auth/hooks/auth-context';
 import { organizationService } from '@/features/organization/services/organization.service';
 import { ApiError } from '@/services/api-error';
@@ -28,7 +29,7 @@ const staff: Staff = {
   ],
   invitations: [{ id: 'i1', email: 'new@siva.in', ...access, invitedBy: 'Asha', expiresAt: '2026-12-30T10:00:00.000Z', expired: false }],
   roles: [{ code: 'manager', name: 'Manager', description: 'Runs the store' }, { code: 'cashier', name: 'Cashier', description: 'Bills' }],
-  branches: [{ id: 'b1', name: 'Main' }, { id: 'b2', name: 'Second' }], allBranches: true,
+  branches: [{ id: 'b1', name: 'Main' }, { id: 'b2', name: 'Second' }], allBranches: true, places: { used: 3, most: null, planName: 'Premium' },
 };
 const signedInAs = vi.fn();
 
@@ -102,7 +103,7 @@ it('someone with one store of two gives only that one', async () => {
 });
 
 it('shows what each role may do', async () => {
-  service.roles.mockResolvedValue({ permissions: [{ code: 'pos.use', name: 'Bill' }], roles: [{ code: 'cashier', name: 'Cashier', description: 'Bills', permissions: ['pos.use'] }, { code: 'accountant', name: 'Accountant', description: 'Reads', permissions: [] }] });
+  service.roles.mockResolvedValue({ permissions: [{ code: 'pos.use', name: 'Bill' }], roles: [{ code: 'cashier', name: 'Cashier', description: 'Bills', permissions: ['pos.use'], included: true }, { code: 'accountant', name: 'Accountant', description: 'Reads', permissions: [], included: false }] });
   start('/settings/roles');
   expect(await screen.findByRole('row', { name: 'Bill Yes No' })).toBeVisible();
 });
@@ -149,4 +150,18 @@ it('explains a link that does not work', async () => {
   service.invitation.mockRejectedValue(new ApiError('No', { kind: 'http', status: 400 }));
   start('/invitations/accept?token=old');
   expect(await screen.findByRole('heading', { name: 'This invitation does not work' })).toBeVisible();
+});
+
+it('shows how many places the plan has left, and invites nobody without one', async () => {
+  service.list.mockResolvedValue({ ...staff, places: { used: 3, most: 5, planName: 'Standard' } });
+  start('/settings/users');
+  expect(await screen.findByText('3 of 5 places of the Standard plan are taken, with open invitations.')).toBeVisible();
+});
+
+it('points to larger plans when all places are taken', async () => {
+  service.list.mockResolvedValue({ ...staff, places: { used: 2, most: 2, planName: 'Free' } });
+  start('/settings/users/invite');
+  expect(await screen.findByText(/The Free plan has places for 2 people/)).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'See larger plans' })).toHaveAttribute('href', ROUTES.subscription);
+  expect(screen.getByRole('button', { name: 'Send Invitations' })).toBeDisabled();
 });

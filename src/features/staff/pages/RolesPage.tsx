@@ -16,7 +16,7 @@ export function RolesPage() {
         {(data) => (
           <div className="flex flex-col gap-6 px-4 pt-5 pb-32 md:px-6">
             <dl className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
-              {data.roles.map(({ code, name, description }) => <div key={code} className="rounded-md bg-page p-4"><dt className="text-base font-semibold">{name}</dt><dd className="mt-0.5 text-muted">{description}</dd></div>)}
+              {data.roles.map(({ code, name, description, included }) => <div key={code} className="rounded-md bg-page p-4"><dt className="text-base font-semibold">{name}</dt><dd className="mt-0.5 text-muted">{description}</dd>{!included && <dd className="mt-2 text-primary">From the Professional plan on</dd>}</div>)}
             </dl>
             {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the only way to scroll this page with the keyboard */}
             <div role="region" tabIndex={0} aria-label="What each role may do" className="relative scrollbar-slim overflow-x-auto rounded-md border border-line focus-visible:outline-2 focus-visible:outline-focus">

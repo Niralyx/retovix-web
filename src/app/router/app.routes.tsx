@@ -4,10 +4,14 @@ import { NotFoundPage } from '@/app/pages/StatusPages';
 import { ROUTES } from '@/config/routes';
 import type { Permission } from '@/config/permissions';
 import { BusinessRoute, PermissionRoute } from '@/features/auth';
+import { PlanRoute } from '@/features/organization/components/PlanRoute';
 import { onboardingRoutes } from './onboarding.routes';
 
 /** Pages that only some roles may open. */
 const needs = (permission: Permission, children: RouteObject[]): RouteObject => ({ element: <PermissionRoute permission={permission} />, children });
+
+/** Pages that not every plan has. */
+const onPlan = (feature: 'reports' | 'imports', children: RouteObject[]): RouteObject => ({ element: <PlanRoute feature={feature} />, children });
 
 /** The billing screen fills the window, without the sidebar. */
 export const posRoutes: RouteObject[] = [
@@ -37,7 +41,9 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.editItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
         { path: ROUTES.itemSetup, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemSetupPage')).ItemSetupPage }) },
         { path: ROUTES.itemSetupList, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemSetupPage')).ItemSetupPage }) },
-        { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
+        onPlan('imports', [
+          { path: ROUTES.importItems, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ImportItemsPage')).ImportItemsPage }) },
+        ]),
         { path: ROUTES.itemImportHistory, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportHistoryPage }) },
         { path: ROUTES.itemImport, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemImportPages')).ItemImportResultPage }) },
       ]),
@@ -47,7 +53,9 @@ export const appRoutes: RouteObject[] = [
       ]),
       needs('stock.manage', [
         { path: ROUTES.newAdjustment, lazy: async () => ({ Component: (await import('@/features/stock/pages/AdjustmentFormPage')).AdjustmentFormPage }) },
-        { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
+        onPlan('imports', [
+          { path: ROUTES.importOpeningStock, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).ImportOpeningStockPage }) },
+        ]),
         { path: ROUTES.openingStockImportHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportHistoryPage }) },
         { path: ROUTES.openingStockImport, lazy: async () => ({ Component: (await import('@/features/stock/pages/OpeningStockImportPages')).OpeningStockImportResultPage }) },
       ]),
@@ -65,9 +73,11 @@ export const appRoutes: RouteObject[] = [
         { path: ROUTES.customer, lazy: async () => ({ Component: (await import('@/features/customers/pages/CustomersPage')).CustomersPage }) },
       ]),
       needs('report.view', [
-        { path: ROUTES.salesReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/SalesReportPage')).SalesReportPage }) },
-        { path: ROUTES.itemReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/ItemReportPage')).ItemReportPage }) },
-        { path: ROUTES.taxReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/TaxReportPage')).TaxReportPage }) },
+        onPlan('reports', [
+          { path: ROUTES.salesReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/SalesReportPage')).SalesReportPage }) },
+          { path: ROUTES.itemReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/ItemReportPage')).ItemReportPage }) },
+          { path: ROUTES.taxReport, lazy: async () => ({ Component: (await import('@/features/reports/pages/TaxReportPage')).TaxReportPage }) },
+        ]),
       ]),
       needs('sale.return', [
         { path: ROUTES.newReturn, lazy: async () => ({ Component: (await import('@/features/sales/pages/ReturnFormPage')).ReturnFormPage }) },

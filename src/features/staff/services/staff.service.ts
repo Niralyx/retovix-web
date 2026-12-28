@@ -29,10 +29,12 @@ export interface Staff {
   roles: { code: string; name: string; description: string }[];
   branches: { id: string; name: string }[];
   allBranches: boolean;
+  /** People and open invitations. `most` is null without a limit. */
+  places: { used: number; most: number | null; planName: string };
 }
 export interface Roles {
   permissions: { code: string; name: string }[];
-  roles: { code: string; name: string; description: string; permissions: string[] }[];
+  roles: { code: string; name: string; description: string; permissions: string[]; included: boolean }[];
 }
 export interface InvitationInfo {
   businessName: string;

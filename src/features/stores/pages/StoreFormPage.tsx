@@ -13,9 +13,10 @@ import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { INDIAN_STATES } from '@/features/organization/data/options';
 import { formatDay, formatMinor } from '@/features/organization/utils/format';
+import { PlanFull } from '@/features/organization/components/PlanFull';
 import { gstinRule } from '@/features/organization/utils/rules';
 import { getErrorMessage } from '@/services/api-error';
-import { oneMoreText } from '../components/price-text';
+import { oneMoreText, storesFullText } from '../components/price-text';
 import { useChangeStores, useStores } from '../hooks/useStores';
 import { storesService, type Store, type StorePrice, type StoreRequest, type Stores } from '../services/stores.service';
 
@@ -58,6 +59,7 @@ function StoreForm({ data: { stores, country, taxNumber: businessGstin, price },
   /** Its place is the one of the business, and changes there. */
   const only = Boolean(store) && stores.length === 1;
   const ended = !store && price.status === 'trial_ended';
+  const full = store ? null : storesFullText(price, stores.filter(({ active }) => active).length);
   const form = useForm<Values>({
     defaultValues: store ? valuesOf(store) : {
       name: '', code: nextCode(stores), phone: '', street: '', line2: '', city: '', state: stores[0]?.state ?? null, postalCode: '', taxNumber: '', openTime: '09:00', closeTime: '21:00', workingDays: DAYS.map(({ value }) => value),
@@ -80,8 +82,9 @@ function StoreForm({ data: { stores, country, taxNumber: businessGstin, price },
 
   return (
     <Form form={form} onSubmit={submit} className="flex-1 gap-0">
-      <FormBody {...(!store && price.oneMoreMinor > 0 && { preview: <PlanPrice price={price} open={stores.filter(({ active }) => active).length} /> })}>
-        {ended && <Alert variant="warning">Your free trial has ended, so no store can be added. Contact us to continue with a paid plan.</Alert>}
+      <FormBody {...(!store && !full && price.oneMoreMinor > 0 && { preview: <PlanPrice price={price} open={stores.filter(({ active }) => active).length} /> })}>
+        {ended && <Alert variant="warning" className="mt-5">Your free trial has ended, so no store can be added. Contact us to continue with a paid plan.</Alert>}
+        {full && !ended && <div className="pt-5"><PlanFull text={full} /></div>}
         <FormSection title="Store">
           <FormGrid>
             <FormField control={control} name="name" rules={{ validate: (value) => Boolean(value.trim()) || 'Enter the store name' }} render={(field) => <Input {...field} label="Store Name" placeholder="e.g. Anna Nagar" maxLength={100} required />} />
@@ -130,7 +133,7 @@ function StoreForm({ data: { stores, country, taxNumber: businessGstin, price },
         </FormSection>
       </FormBody>
       <FormFooter>
-        <Button type="submit" isLoading={change.isPending} disabled={ended}>{store ? 'Save' : 'Add Store'}</Button>
+        <Button type="submit" isLoading={change.isPending} disabled={ended || Boolean(full)}>{store ? 'Save' : 'Add Store'}</Button>
         <Button variant="outline" onClick={() => void navigate(ROUTES.stores)}>Cancel</Button>
       </FormFooter>
     </Form>

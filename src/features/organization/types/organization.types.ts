@@ -48,7 +48,18 @@ export interface Provisioning {
   dashboardUrl: string | null;
 }
 
-export interface Subscription {
+/** Parts of the app that not every plan has. */
+export type PlanFeature = 'reports' | 'imports' | 'roles' | 'support';
+
+/** Null: no limit. */
+export interface PlanLimits {
+  maxStores: number | null;
+  /** With the owner and open invitations. */
+  maxPeople: number | null;
+  features: PlanFeature[];
+}
+
+export interface Subscription extends PlanLimits {
   plan: PlanCode;
   planName: string;
   billing: BillingCycle;
@@ -112,7 +123,7 @@ export interface BusinessProfile {
 export type BusinessProfileInput = Omit<BusinessProfile, 'tenantId' | 'orgId' | 'vertical' | 'email' | 'logo' | 'country' | 'gstin' | 'timezone' | 'currency'>;
 export type RegionalInput = Pick<BusinessProfile, 'timezone' | 'currency'>;
 
-export interface Plan {
+export interface Plan extends PlanLimits {
   code: PlanCode;
   name: string;
   currency: string;

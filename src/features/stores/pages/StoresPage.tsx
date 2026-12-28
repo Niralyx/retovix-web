@@ -10,9 +10,10 @@ import { toast } from '@/components/ui/toast';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
 import { uiText } from '@/constants/ui-text';
+import { PlanFull } from '@/features/organization/components/PlanFull';
 import { addressLines } from '@/features/organization/utils/format';
 import { getErrorMessage } from '@/services/api-error';
-import { oneMoreText, priceText } from '../components/price-text';
+import { oneMoreText, priceText, storesFullText } from '../components/price-text';
 import { useChangeStores, useStores } from '../hooks/useStores';
 import { storesService, type Store, type Stores } from '../services/stores.service';
 
@@ -38,6 +39,7 @@ function StoreList({ data: { stores, price } }: { data: Stores }) {
   const confirm = useConfirm();
   const change = useChangeStores();
   const open = stores.filter(({ active }) => active).length;
+  const full = storesFullText(price, open);
 
   const run = async (action: () => Promise<Stores>) => {
     try {
@@ -61,13 +63,14 @@ function StoreList({ data: { stores, price } }: { data: Stores }) {
   });
   const actions = (store: Store): MenuItem[] => [
     { label: 'Edit', icon: Pencil, onSelect: () => void navigate(generatePath(ROUTES.store, { storeId: store.id })) },
-    ...(!store.active ? [{ label: 'Open again', icon: CircleCheck, onSelect: () => reopen(store) }] : open > 1 ? [{ label: 'Close store', icon: CircleOff, danger: true, onSelect: () => close(store) }] : []),
+    ...(!store.active ? full ? [] : [{ label: 'Open again', icon: CircleCheck, onSelect: () => reopen(store) }] : open > 1 ? [{ label: 'Close store', icon: CircleOff, danger: true, onSelect: () => close(store) }] : []),
   ];
   return (
     <>
       <p className="border-b border-line px-4 py-2.5 text-sm text-muted md:px-6">
         {`${open} open ${open === 1 ? 'store' : 'stores'} on the ${price.planName} plan: ${priceText(price.nowMinor, price)}.`} <Link to={ROUTES.subscription} className={`text-primary underline ${focus}`}>See the plan</Link>
       </p>
+      {full && <div className="px-4 py-3 md:px-6"><PlanFull text={full} /></div>}
       <ul className="divide-y divide-line border-b border-line">
         {stores.map((store) => {
           const { id, name, code, phone, active, taxNumber, wrongGstin } = store;

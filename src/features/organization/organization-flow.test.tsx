@@ -19,7 +19,7 @@ const account = {
 };
 const subscription = {
   plan: 'professional', planName: 'Professional', billing: 'yearly', status: 'trialing', trialEndsAt: '2027-01-08T00:00:00.000Z',
-  trialDaysLeft: 15, locations: 1, currency: 'INR', perMonthMinor: 129_900, perPeriodMinor: 1_558_800,
+  trialDaysLeft: 15, locations: 1, currency: 'INR', perMonthMinor: 129_900, perPeriodMinor: 1_558_800, maxStores: 5, maxPeople: 25, features: ['reports', 'imports', 'roles'],
 };
 const organization = {
   id: 'm1', tenantId: 't1', orgId: '60148273915', slug: 'siva-mart', name: 'Siva Mart', status: 'active', role: 'Owner', permissions: ['business.manage'], allBranches: true, currency: 'INR', isDefault: true, onboardingCompleted: false,
@@ -39,7 +39,7 @@ const signedIn = { 'POST /organization/auth/refresh': { data: { accessToken: 'to
 beforeEach(() => {
   answers = {
     'POST /organization/auth/refresh': signedOut,
-    'GET /organization/plans': { data: [{ code: 'professional', name: 'Professional', currency: 'INR', monthlyMinor: 159_900, yearlyMinor: 129_900, trialDays: 15 }] },
+    'GET /organization/plans': { data: [{ code: 'professional', name: 'Professional', currency: 'INR', monthlyMinor: 159_900, yearlyMinor: 129_900, trialDays: 15, maxStores: 5, maxPeople: 25, features: ['reports'] }] },
     'POST /organization/auth/select-tenant': { data: { accessToken: 'token-t1', tenant: { id: 't1', slug: 'siva-mart' } } },
   };
   calls = [];
@@ -204,7 +204,7 @@ it('leads signed-in people from a plan straight to a new business', async () => 
 });
 
 it('changes the plan and shows why it cannot', async () => {
-  const plan = (code: string, name: string, monthlyMinor: number, yearlyMinor: number) => ({ code, name, currency: 'INR', monthlyMinor, yearlyMinor, trialDays: 15 });
+  const plan = (code: string, name: string, monthlyMinor: number, yearlyMinor: number) => ({ code, name, currency: 'INR', monthlyMinor, yearlyMinor, trialDays: 15, maxStores: 1, maxPeople: 5, features: [] });
   Object.assign(answers, signedIn, {
     'GET /organizations': { data: { tenants: [organization] } },
     'GET /organization/plans': { data: [plan('professional', 'Professional', 159_900, 129_900), plan('premium', 'Premium', 259_900, 209_900)] },
