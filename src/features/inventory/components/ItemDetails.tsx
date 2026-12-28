@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react';
+import { History, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { DetailsPane, Facts } from '@/components/layout/split';
@@ -41,7 +41,9 @@ export function ItemDetails({ id, onHand, list, onClose }: ItemDetailsProps) {
 
 function Details({ item, onHand }: { item: Item; onHand: number | null | undefined }) {
   const { format } = useMoney();
-  const { name, active, kind, images, sellingPrice, mrp, costPrice, reorderPoint, unit, sku, category, brand, manufacturer, hsnCode, identifiers, description, attributes, variants } = item;
+  const navigate = useNavigate();
+  const canSeeStock = usePermission().can('stock.view');
+  const { name, active, kind, images, sellingPrice, mrp, costPrice, reorderPoint, unit, sku, category, brand, manufacturer, hsnCode, identifiers, description, attributes, variants, tracked } = item;
   const facts: [string, ReactNode][] = [
     ['In stock', onHand ?? null], ['Reorder at', reorderPoint], ['MRP', mrp !== null && format(mrp)], ['Cost price', costPrice !== null && format(costPrice)], ['SKU', sku], ['Category', category], ['Unit', unit], ['Brand', brand], ['Manufacturer', manufacturer],
     ['HSN code', hsnCode], ['EAN', identifiers.ean], ['UPC', identifiers.upc], ['ISBN', identifiers.isbn], ['MPN', identifiers.mpn],
@@ -56,6 +58,7 @@ function Details({ item, onHand }: { item: Item; onHand: number | null | undefin
         {description && <p className="mt-2 text-sm break-words whitespace-pre-line text-muted">{description}</p>}
       </div>
       <Facts facts={facts} />
+      {tracked && canSeeStock && <Button variant="outline" leftIcon={History} onClick={() => void navigate(generatePath(ROUTES.stockHistory, { itemId: item.id }))}>Stock History</Button>}
       {variants.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold">Variants by {attributes.map((attribute) => attribute.name).join(' and ')}</h3>

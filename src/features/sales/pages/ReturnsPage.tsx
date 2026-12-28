@@ -1,5 +1,5 @@
 import { Undo2 } from 'lucide-react';
-import { generatePath, Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { generatePath, Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { rowLink, SplitView } from '@/components/layout/split';
 import { PageNav } from '@/components/shared/pagination';
 import { AsyncView, EmptyState, NoResults } from '@/components/shared/states';
@@ -12,6 +12,8 @@ import { cn } from '@/lib/cn';
 import { getErrorMessage } from '@/services/api-error';
 import { formatMoment } from '@/utils/date';
 import { ReturnDetails } from '../components/ReturnDetails';
+import { SaleFilters } from '../components/SaleFilters';
+import { useSaleFilter } from '../hooks/useSaleFilter';
 import { useSaleReturns } from '../hooks/useSales';
 import { METHOD_LABELS } from '../utils/sales-text';
 
@@ -24,24 +26,24 @@ export function ReturnsPage() {
   const navigate = useNavigate();
   const { returnId } = useParams();
   const address = useLocation().search;
-  const [params, setParams] = useSearchParams();
-  const search = params.get('search') ?? '';
-  const page = Math.max(1, Math.trunc(Number(params.get('page'))) || 1);
-  const returns = useSaleReturns({ search, page });
+  const filter = useSaleFilter();
+  const { query, change, count, clearAll, cleared } = filter;
+  const { search, page } = query;
+  const returns = useSaleReturns(query);
   const { format } = useMoney();
-  const show = (text: string, next: number) => setParams({ ...(text && { search: text }), ...(next > 1 && { page: String(next) }) }, { replace: true });
   const start = <Button onClick={() => void navigate(ROUTES.invoices)}>Find the bill</Button>;
   return (
     <SplitView details={returnId && <ReturnDetails key={returnId} returnId={returnId} onClose={() => void navigate({ pathname: ROUTES.returns, search: address })} />}>
       {!returnId && <title>{`Returns · ${appConfig.name}`}</title>}
       <header className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 md:px-6">
         <h1 className="text-lg font-semibold">Returns</h1>
-        <SearchInput label="Search returns" hideLabel placeholder="Return or bill number" maxLength={30} className="w-full max-md:order-3 md:ms-auto md:w-72" defaultValue={search} onSearch={(text) => { if (text.trim() !== search) show(text.trim(), 1); }} />
+        <SearchInput label="Search returns" hideLabel placeholder="Return or bill number" maxLength={30} className="w-full max-md:order-3 md:ms-auto md:w-72" key={cleared} defaultValue={cleared ? '' : search} onSearch={(text) => { if (text.trim() !== search) change({ search: text.trim() }); }} />
         <Button className="max-md:ms-auto" onClick={() => void navigate(ROUTES.invoices)}>New Return</Button>
       </header>
+      <SaleFilters filter={filter} paidLabel="Paid back by" />
       <AsyncView
         data={returns.data} isLoading={returns.isLoading} error={returns.error && getErrorMessage(returns.error)} onRetry={() => void returns.refetch()} isEmpty={({ total }) => total === 0}
-        empty={<div className="p-4 md:p-6">{search ? <NoResults /> : <EmptyState icon={Undo2} title="No returns yet" description="Open the bill of the customer and choose Return." action={start} />}</div>}
+        empty={<div className="p-4 md:p-6">{search || count ? <NoResults onClear={clearAll} /> : <EmptyState icon={Undo2} title="No returns yet" description="Open the bill of the customer and choose Return." action={start} />}</div>}
       >
         {({ items, total, pageSize }) => (
           <>
@@ -63,7 +65,7 @@ export function ReturnsPage() {
                 ))}
               </tbody>
             </table>
-            <PageNav page={page} pageSize={pageSize} total={total} count={items.length} onPage={(next) => show(search, next)} />
+            <PageNav page={page} pageSize={pageSize} total={total} count={items.length} onPage={(next) => change({ page: next > 1 ? String(next) : '' })} />
           </>
         )}
       </AsyncView>

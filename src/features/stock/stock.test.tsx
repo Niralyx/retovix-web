@@ -7,11 +7,12 @@ import { ConfirmProvider } from '@/components/shared/confirm';
 import { ROUTES } from '@/config/routes';
 import { checkRows, guessMapping, keyOf } from '@/features/import/utils/check-rows';
 import { ApiError } from '@/services/api-error';
-import { openShop } from '@/test/open-shop';
+import { CASHIER, openShop } from '@/test/open-shop';
 import { openingStockImport } from './data/opening-stock-import';
 import { AdjustmentFormPage } from './pages/AdjustmentFormPage';
 import { AdjustmentsPage } from './pages/AdjustmentsPage';
-import { stockService, type Adjustment, type StockRow } from './services/stock.service';
+import { StockHistoryPage } from './pages/StockHistoryPage';
+import { stockService, type Adjustment, type StockHistory, type StockRow } from './services/stock.service';
 
 vi.setConfig({ testTimeout: 30_000 });
 vi.mock('./services/stock.service');
@@ -39,7 +40,7 @@ function show(path: string) {
   render(
     <QueryClientProvider client={client}><ConfirmProvider><MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path={ROUTES.adjustments} element={<AdjustmentsPage />} /><Route path={ROUTES.newAdjustment} element={<AdjustmentFormPage />} /><Route path={ROUTES.adjustment} element={<AdjustmentsPage />} />
+        <Route path={ROUTES.stockHistory} element={<StockHistoryPage />} /><Route path={ROUTES.adjustments} element={<AdjustmentsPage />} /><Route path={ROUTES.newAdjustment} element={<AdjustmentFormPage />} /><Route path={ROUTES.adjustment} element={<AdjustmentsPage />} />
       </Routes>
     </MemoryRouter></ConfirmProvider></QueryClientProvider>,
   );
@@ -50,6 +51,42 @@ const choose = async (user: ReturnType<typeof userEvent.setup>, field: RegExp, o
   await user.click(await screen.findByRole('option', { name: option }));
 };
 const box = (name: string) => screen.getByRole('spinbutton', { name });
+
+const history: StockHistory = {
+  name: 'Shirt', unit: 'Piece', onHand: 7, stores: [{ id: 'b1', name: 'Main' }], variants: [{ id: 'v1', name: 'S' }, { id: 'v2', name: 'M' }], today: '2026-12-25', total: 4, page: 1, pageSize: 25,
+  items: [
+    { id: 'm4', at: '2026-12-25T06:00:00Z', forDate: null, store: 'Main', variant: 'S', change: 1, after: 7, source: 'sale', undone: true, refId: 's1', number: 'C1/26-27/00001', by: 'Ravi', reason: 'Billed twice' },
+    { id: 'm3', at: '2026-12-24T06:00:00Z', forDate: null, store: 'Main', variant: 'S', change: -1, after: 6, source: 'sale', undone: false, refId: 's1', number: 'C1/26-27/00001', by: 'Asha', reason: '' },
+    { id: 'm2', at: '2026-12-23T06:00:00Z', forDate: '2026-12-01', store: 'Main', variant: 'M', change: -2, after: 4, source: 'adjustment', undone: false, refId: 'a1', number: 'ADJ-00001', by: 'Asha', reason: 'damaged' },
+    { id: 'm1', at: '2026-12-22T06:00:00Z', forDate: null, store: 'Main', variant: 'S', change: 7, after: 7, source: 'import', undone: false, refId: 'i1', number: 'stock.xlsx', by: 'Asha', reason: '' },
+  ],
+};
+
+it('shows why the stock of an item changed, with links to the papers', async () => {
+  service.history.mockResolvedValue(history);
+  const user = show('/inventory/items/i1/history');
+  expect(await screen.findByRole('heading', { name: 'Stock History of Shirt' })).toBeVisible();
+  for (const text of ['Bill cancelled', 'Billed twice', 'Sold', 'Damaged', 'Opening stock imported']) expect(screen.getByText(text)).toBeVisible();
+  expect(screen.getAllByText('for 1 Dec 2026')[0]).toBeVisible();
+  expect((await screen.findAllByRole('link', { name: 'C1/26-27/00001' }))[0]).toHaveAttribute('href', '/sales/invoices/s1');
+  expect(screen.getByRole('link', { name: 'ADJ-00001' })).toHaveAttribute('href', '/inventory/adjustments/a1');
+  expect(screen.getByRole('link', { name: 'Back to the item' })).toHaveAttribute('href', '/inventory/items?item=i1');
+  expect(screen.queryByRole('combobox', { name: 'Store' })).toBeNull();
+  service.history.mockResolvedValue({ ...history, items: [], total: 0 });
+  await choose(user, /Variant/, /^M$/);
+  await waitFor(() => expect(service.history).toHaveBeenLastCalledWith('i1', { page: 1, variantId: 'v2' }, expect.anything()));
+  await user.click(await screen.findByRole('button', { name: 'Clear all' }));
+  await waitFor(() => expect(service.history).toHaveBeenLastCalledWith('i1', { page: 1 }, expect.anything()));
+});
+
+it('links only what the person may open', async () => {
+  openShop(CASHIER);
+  service.history.mockResolvedValue(history);
+  show('/inventory/items/i1/history');
+  expect(await screen.findByText('ADJ-00001')).toBeVisible();
+  await waitFor(() => expect(screen.getAllByRole('link', { name: 'C1/26-27/00001' })).toHaveLength(2));
+  for (const name of ['ADJ-00001', 'stock.xlsx']) expect(screen.queryByRole('link', { name })).toBeNull();
+});
 
 it('says what is missing, then saves a count', async () => {
   const user = show(ROUTES.newAdjustment);

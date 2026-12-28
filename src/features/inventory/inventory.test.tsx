@@ -226,6 +226,7 @@ it('opens an item beside the list and closes it again', async () => {
   // S has its own price, M the one of the item.
   for (const text of ['₹9.00', '₹10.00', '7']) expect(details.getByText(text)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Shirt', current: true })).toBeVisible();
+  expect(details.getByRole('button', { name: 'Stock History' })).toBeVisible();
   await user.click(details.getByRole('button', { name: 'Close the item' }));
   expect(screen.queryByRole('region', { name: 'Details of the item' })).toBeNull();
 });

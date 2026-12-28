@@ -48,6 +48,49 @@ export interface Adjustment extends AdjustmentRow {
   lines: { variantId: string; name: string; sku: string; unit: string; before: number; change: number; after: number; value: number }[];
   reversal: { at: string; by: string } | null;
 }
+/** One change of the stock of an item. */
+export interface StockMove {
+  id: string;
+  at: string;
+  /** Set when it was entered for another business day. */
+  forDate: string | null;
+  store: string;
+  /** Empty for an item without variants. */
+  variant: string;
+  /** Less than 0 went out. */
+  change: number;
+  /** In that store, after it. */
+  after: number;
+  source: 'adjustment' | 'import' | 'sale' | 'return';
+  /** A cancelled bill, or an adjustment or import that was undone. */
+  undone: boolean;
+  refId: string;
+  /** Of the bill, return or adjustment, or the file name of the import. */
+  number: string;
+  by: string;
+  reason: string;
+}
+export interface StockHistory {
+  name: string;
+  unit: string;
+  /** In the chosen stores and variants. */
+  onHand: number;
+  stores: { id: string; name: string }[];
+  /** Empty for an item without variants. */
+  variants: { id: string; name: string }[];
+  today: string;
+  items: StockMove[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+export interface StockHistoryQuery {
+  from?: string;
+  to?: string;
+  branchId?: string;
+  variantId?: string;
+  page: number;
+}
 export interface AdjustmentPage {
   items: AdjustmentRow[];
   total: number;
@@ -61,6 +104,7 @@ const data = async <T>(answer: Promise<ApiAnswer<T>>) => (await answer).data;
 export const stockService = {
   options: (signal?: AbortSignal) => data(api.get<ApiAnswer<StockOptions>>('/tenant/stock/options', { signal })),
   search: async (branchId: string, search: string, signal?: AbortSignal) => (await data(api.get<ApiAnswer<{ items: StockRow[] }>>('/tenant/stock', { query: { branchId, search }, signal }))).items,
+  history: (itemId: string, query: StockHistoryQuery, signal?: AbortSignal) => data(api.get<ApiAnswer<StockHistory>>(`/tenant/stock/history/${encodeURIComponent(itemId)}`, { query: { ...query }, signal })),
   adjustments: (query: { search: string; page: number }, signal?: AbortSignal) => data(api.get<ApiAnswer<AdjustmentPage>>('/tenant/stock/adjustments', { query, signal })),
   adjustment: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<Adjustment>>(`/tenant/stock/adjustments/${encodeURIComponent(id)}`, { signal })),
   /** The same `requestId` never changes the stock twice. */

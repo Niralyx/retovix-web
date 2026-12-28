@@ -219,9 +219,23 @@ export interface SalePage {
   pageSize: number;
 }
 export interface SalesQuery {
+  from?: string;
+  to?: string;
+  branchId?: string;
+  cashierId?: string;
+  method?: PaymentMethod;
   customerId?: string;
   search: string;
   page: number;
+}
+
+export interface SaleFilterOptions {
+  /** That the person may see. */
+  stores: { id: string; name: string }[];
+  /** Everyone who made a bill or return. */
+  cashiers: { id: string; name: string }[];
+  /** In the timezone of the business. */
+  today: string;
 }
 
 const data = async <T>(answer: Promise<ApiAnswer<T>>) => (await answer).data;
@@ -243,6 +257,7 @@ export const salesService = {
   deleteHeld: (id: string) => api.delete(`/tenant/pos/held/${encodeURIComponent(id)}`),
   settings: (signal?: AbortSignal) => data(api.get<ApiAnswer<BillingSettings>>('/tenant/billing-settings', { signal })),
   saveSettings: (settings: BillingSettings) => data(api.put<ApiAnswer<BillingSettings>>('/tenant/billing-settings', settings)),
+  filters: (signal?: AbortSignal) => data(api.get<ApiAnswer<SaleFilterOptions>>('/tenant/sale-filters', { signal })),
   list: (query: SalesQuery, signal?: AbortSignal) => data(api.get<ApiAnswer<SalePage>>('/tenant/sales', { query: { ...query }, signal })),
   get: (id: string, signal?: AbortSignal) => data(api.get<ApiAnswer<Sale>>(`/tenant/sales/${encodeURIComponent(id)}`, { signal })),
   cancel: (id: string, reason: string) => data(api.post<ApiAnswer<Sale>>(`/tenant/sales/${encodeURIComponent(id)}/cancel`, { reason })),

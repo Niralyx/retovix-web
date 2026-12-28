@@ -50,6 +50,7 @@ beforeEach(() => {
   service.checkout.mockResolvedValue(sale);
   service.list.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
   service.returns.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+  service.filters.mockResolvedValue({ stores: [{ id: 'b1', name: 'Main' }, { id: 'b2', name: 'Second' }], cashiers: [{ id: 'u1', name: 'Asha' }, { id: 'u2', name: 'Ravi' }], today: '2026-12-25' });
 });
 
 function show(path = '/pos/x1') {
@@ -262,6 +263,38 @@ it('takes one of two back as damaged, and prints the credit note', async () => {
   const paper = within(await screen.findByRole('article', { name: 'Return C1/26-27/R0001' }));
   for (const text of ['Credit Note', sale.number, 'Tax 18% · Damaged', 'Paid back by Cash']) expect(paper.getByText(text)).toBeVisible();
   expect(service.saveReturn).toHaveBeenLastCalledWith('s1', { sessionId: 'x1', lines: [{ variantId: 'v1', quantity: 1, restock: false }], reason: 'Broken', method: 'cash', reference: '', expectedTotal: 45.5 }, service.saveReturn.mock.calls[0]?.[2]);
+});
+
+it('limits the invoices by day, store, cashier and payment, and clears all of it', async () => {
+  const user = show('/sales/invoices?search=C1&page=3');
+  const choose = async (field: string, option: string) => {
+    await user.click(await screen.findByRole('combobox', { name: field }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  };
+  await choose('Store', 'Second');
+  // Another filter starts at the first page.
+  await waitFor(() => expect(service.list).toHaveBeenLastCalledWith({ search: 'C1', page: 1, branchId: 'b2' }, expect.anything()));
+  await choose('Cashier', 'Ravi');
+  await choose('Paid by', 'UPI');
+  await user.click(screen.getByRole('combobox', { name: /^Days/ }));
+  await user.click(await screen.findByRole('button', { name: 'Yesterday' }));
+  const all = { search: 'C1', page: 1, branchId: 'b2', cashierId: 'u2', method: 'upi', from: '2026-12-24', to: '2026-12-24' };
+  await waitFor(() => expect(service.list).toHaveBeenLastCalledWith(all, expect.anything()));
+  expect(screen.getByRole('button', { name: 'Filters (4)' })).toHaveAttribute('aria-expanded', 'false');
+  await choose('Store', 'Every store');
+  await waitFor(() => expect(service.list).toHaveBeenLastCalledWith({ search: 'C1', page: 1, cashierId: 'u2', method: 'upi', from: '2026-12-24', to: '2026-12-24' }, expect.anything()));
+  await user.click(await screen.findByRole('button', { name: 'Clear all' }));
+  await waitFor(() => expect(service.list).toHaveBeenLastCalledWith({ search: '', page: 1 }, expect.anything()));
+  expect(screen.getByRole('searchbox', { name: 'Search invoices' })).toHaveValue('');
+  expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+});
+
+it('takes the filters of returns from the address, and shows no choice of one', async () => {
+  service.filters.mockResolvedValue({ stores: [{ id: 'b1', name: 'Main' }], cashiers: [{ id: 'u1', name: 'Asha' }], today: '2026-12-25' });
+  show('/sales/returns?paid=cash&from=2026-12-01&to=2026-12-25');
+  expect(await screen.findByRole('combobox', { name: 'Paid back by' })).toHaveTextContent('Cash');
+  expect(service.returns).toHaveBeenLastCalledWith({ search: '', page: 1, method: 'cash', from: '2026-12-01', to: '2026-12-25' }, expect.anything());
+  for (const name of ['Store', 'Cashier']) expect(screen.queryByRole('combobox', { name })).toBeNull();
 });
 
 it('lists returns with their bills', async () => {

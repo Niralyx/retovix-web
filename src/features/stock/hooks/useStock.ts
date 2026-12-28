@@ -1,11 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { stockService, type Adjustment } from '../services/stock.service';
+import { stockService, type Adjustment, type StockHistoryQuery } from '../services/stock.service';
 
 const stockKeys = { all: ['stock'] as const, options: ['stock', 'options'] as const, list: (query: { search: string; page: number }) => ['stock', 'adjustments', query] as const, one: (id: string) => ['stock', 'adjustment', id] as const };
 
 /** Stores, and today's date in the shop. */
 export function useStockOptions() {
   return useQuery({ queryKey: stockKeys.options, queryFn: ({ signal }) => stockService.options(signal) });
+}
+
+export function useStockHistory(itemId: string, query: StockHistoryQuery) {
+  return useQuery({ queryKey: [...stockKeys.all, 'history', itemId, query], queryFn: ({ signal }) => stockService.history(itemId, query, signal), placeholderData: keepPreviousData });
 }
 
 export function useAdjustments(query: { search: string; page: number }) {

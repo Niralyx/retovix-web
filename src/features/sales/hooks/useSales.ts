@@ -63,6 +63,9 @@ export function useSaveBillingSettings() {
     } });
 }
 
+/** What the bills and returns can be limited to. */
+export const useSaleFilters = () => useQuery({ queryKey: ['sales', 'filters'], queryFn: ({ signal }) => salesService.filters(signal) });
+
 export const useSales = (query: SalesQuery) => useQuery({ queryKey: ['sales', 'list', query], queryFn: ({ signal }) => salesService.list(query, signal), placeholderData: keepPreviousData });
 
 export const useSale = (id: string) => useQuery({ queryKey: ['sales', 'one', id], queryFn: ({ signal }) => salesService.get(id, signal) });

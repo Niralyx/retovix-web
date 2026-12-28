@@ -18,6 +18,7 @@ export const ROUTES = {
   items: '/inventory/items',
   newItem: '/inventory/items/new',
   editItem: '/inventory/items/:itemId/edit',
+  stockHistory: '/inventory/items/:itemId/history',
   importItems: '/inventory/items/import',
   itemImportHistory: '/inventory/items/import/history',
   itemImport: '/inventory/items/import/history/:importId',

@@ -36,6 +36,9 @@ export const appRoutes: RouteObject[] = [
       needs('item.view', [
         { path: ROUTES.items, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemsPage')).ItemsPage }) },
       ]),
+      needs('stock.view', [
+        { path: ROUTES.stockHistory, lazy: async () => ({ Component: (await import('@/features/stock/pages/StockHistoryPage')).StockHistoryPage }) },
+      ]),
       needs('item.manage', [
         { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
         { path: ROUTES.editItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
