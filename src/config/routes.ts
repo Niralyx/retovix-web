@@ -22,6 +22,7 @@ export const ROUTES = {
   importItems: '/inventory/items/import',
   itemImportHistory: '/inventory/items/import/history',
   itemImport: '/inventory/items/import/history/:importId',
+  labels: '/inventory/labels',
   itemSetup: '/inventory/setup',
   itemSetupList: '/inventory/setup/:list',
   adjustments: '/inventory/adjustments',

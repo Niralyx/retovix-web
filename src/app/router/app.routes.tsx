@@ -42,6 +42,7 @@ export const appRoutes: RouteObject[] = [
       needs('item.manage', [
         { path: ROUTES.newItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
         { path: ROUTES.editItem, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemFormPage')).ItemFormPage }) },
+        { path: ROUTES.labels, lazy: async () => ({ Component: (await import('@/features/labels/pages/LabelsPage')).LabelsPage }) },
         { path: ROUTES.itemSetup, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemSetupPage')).ItemSetupPage }) },
         { path: ROUTES.itemSetupList, lazy: async () => ({ Component: (await import('@/features/inventory/pages/ItemSetupPage')).ItemSetupPage }) },
         onPlan('imports', [

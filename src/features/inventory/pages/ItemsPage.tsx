@@ -1,4 +1,4 @@
-import { ChevronDown, CircleCheck, CircleOff, Download, History, MoreVertical, Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, CircleCheck, CircleOff, Download, History, MoreVertical, Package, Pencil, Plus, Tag, Trash2 } from 'lucide-react';
 import { generatePath, Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { rowLink, SplitView } from '@/components/layout/split';
 import { useConfirm } from '@/components/shared/confirm';
@@ -122,6 +122,7 @@ function ItemTable({ data: { items, total, page, pageSize }, busy, openId, onClo
 
   const actions = ({ id, name, active }: ItemRow): MenuItem[] => [
     { label: 'Edit', icon: Pencil, onSelect: () => void navigate(generatePath(ROUTES.editItem, { itemId: id }), { state }) },
+    ...(active ? [{ label: 'Print labels', icon: Tag, onSelect: () => void navigate(`${ROUTES.labels}?item=${id}`) }] : []),
     {
       label: active ? 'Mark as inactive' : 'Mark as active', icon: active ? CircleOff : CircleCheck,
       onSelect: () => change.mutate(() => itemsService.setActive(id, !active), {

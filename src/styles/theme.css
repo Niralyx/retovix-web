@@ -6,6 +6,8 @@
   /* White paper on a light shade of the brand colour. */
   --color-page: #f8f5f7;
   --color-surface: #ffffff;
+  /* Labels: a printer that knows only black would turn any other colour into dots. */
+  --color-print: #000000;
   --color-subtle: #f2ecf0;
   --color-counter: #e9e0e6;
   --color-foreground: #24131d;
